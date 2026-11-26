@@ -75,6 +75,13 @@ export type MailStore = {
     status: string;
     requesterEmail: string;
   } | null>;
+  ticketByCode(code: string): Promise<{
+    id: string;
+    number: number;
+    code: string;
+    status: string;
+    requesterEmail: string;
+  } | null>;
   setSatisfaction(
     ticketId: string,
     satisfaction: 'satisfied' | 'neutral' | 'dissatisfied',
@@ -306,6 +313,24 @@ export function drizzleMailStore(database: Database): MailStore {
         })
         .from(ticket)
         .where(eq(ticket.number, number))
+        .limit(1);
+      const row = rows[0];
+      if (!row) return null;
+      return { ...row, requesterEmail: row.requesterEmail ?? '' };
+    },
+    async ticketByCode(code) {
+      const normalized = code.trim();
+      if (!/^\d{2}-\d{4}$/u.test(normalized)) return null;
+      const rows = await database.db
+        .select({
+          id: ticket.id,
+          number: ticket.number,
+          code: ticket.code,
+          status: ticket.status,
+          requesterEmail: ticket.requesterEmail,
+        })
+        .from(ticket)
+        .where(eq(ticket.code, normalized))
         .limit(1);
       const row = rows[0];
       if (!row) return null;

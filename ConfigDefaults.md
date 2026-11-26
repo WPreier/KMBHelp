@@ -86,6 +86,7 @@ Jeder Eintrag hat eine kurze Erklärung, ein Feld zum Ändern und einen eigenen 
 | `MAILCHECK_AI_URL` | `http://192.168.191.131:11434` | Lokaler Ollama-Server. Eine Abfrage wartet höchstens 5 Minuten. Neuer Host: `docs/ollama-debian.md`. |
 | `MAILCHECK_AI_MODEL` | `gemma4:12b` | Lokales Ollama-Modell. Die Auswahlliste auf KI-Mailtest kommt von `MAILCHECK_AI_URL` (`/api/tags`). |
 | `MAILCHECK_AI_PROMPT` | mitgelieferter SUPPORT/ANTWORT/SPAM-Text | Abfragetext für Mailprüfung und KI-Mailtest. Leer nutzt die Auslieferung. Nicht verwechseln mit `MAIL_AI_PROMPT`. |
+| `MAILCHECK_REGELN` | mitgelieferte Liste Action1/Dmarc/… | Vorregeln vor der KI. Eine Zeile `Regular Expression;Zielordner`. Fehlt der Ordner, Fehler im Log und Regel ignorieren. |
 | `MAIL_AI_PROMPT` | JA/NEIN-Auftrag | Alter Auftrag für Suche/Kenntnisse. Die Mailprüfung nutzt ihn nicht. |
 | `OPENROUTER_API_KEY` | leer | Geheimnis. Zusammen mit `OPENROUTER_MODEL` leitet die Mailprüfung an OpenRouter statt Ollama. |
 | `OPENROUTER_MODEL` | leer | OpenRouter-Modell-ID. Leer oder ohne Schlüssel: Ollama bleibt aktiv. |

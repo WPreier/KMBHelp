@@ -1,6 +1,12 @@
 import { regionAllowsProcessing, endpointAllowsProcessing } from '@kmbhelp/ai';
 import { createDatabase } from '@kmbhelp/db';
-import { configField, describeConfig, isMailcheckModel, mailcheckModels } from '@kmbhelp/shared';
+import {
+  configField,
+  describeConfig,
+  isMailcheckModel,
+  mailcheckModels,
+  parseMailcheckRules,
+} from '@kmbhelp/shared';
 import { directoryCertificate, ldapsConfigFromEnv, serviceBindWorks } from './directory.js';
 import { parseWorkerSchedule } from './worker-schedule.js';
 import { ldapsHost, peerFingerprint, tcpOpen } from './probes.js';
@@ -497,6 +503,25 @@ export async function checkConfigField(
           'ok',
           'Eigener Abfragetext für die Mailprüfung ist gesetzt.',
           'A custom mail-check query text is set.',
+        );
+  }
+  if (key === 'MAILCHECK_REGELN') {
+    const parsed = parseMailcheckRules(value);
+    if (!parsed.ok) {
+      return line(key, 'error', parsed.errorDe, parsed.errorEn);
+    }
+    return value.trim() === ''
+      ? line(
+          key,
+          'ok',
+          `Leer: ${parsed.rules.length} mitgelieferte Vorregeln gelten.`,
+          `Empty: ${parsed.rules.length} delivered pre-check rules apply.`,
+        )
+      : line(
+          key,
+          'ok',
+          `${parsed.rules.length} Vorregeln sind lesbar.`,
+          `${parsed.rules.length} pre-check rules are readable.`,
         );
   }
   if (key === 'OPENROUTER_MODEL') {

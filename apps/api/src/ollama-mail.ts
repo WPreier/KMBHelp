@@ -30,6 +30,10 @@ export type LocalMailResult = {
   category: string | null;
   priority: Priority | null;
   model: string;
+  /** Visible ticket code such as 26-0091 when the model returns ANTWORT. */
+  ticketCode?: string | null;
+  /** Body the worker appends when ANTWORT names an open ticket. */
+  replyText?: string | null;
 };
 
 export type MailAsk =
@@ -45,7 +49,11 @@ export type MailExchange = {
   answer: string;
 };
 
-type ParsedMail = Omit<LocalMailResult, 'model'> & { importanceSettled: boolean };
+type ParsedMail = Omit<LocalMailResult, 'model'> & {
+  importanceSettled: boolean;
+  ticketCode: string | null;
+  replyText: string | null;
+};
 
 const classWord: Record<string, LocalMailResult['kind']> = {
   support: 'support',
@@ -100,7 +108,47 @@ export function parseMailAnswer(text: string): ParsedMail | null {
   const first = lines[0]?.replace(/^[^a-zA-ZäöüÄÖÜ]+|[^a-zA-ZäöüÄÖÜ]+$/gu, '').toLowerCase() ?? '';
   const kind = classWord[first];
   if (!kind) return null;
-  if (kind !== 'support') return { kind, category: null, priority: null, importanceSettled: true };
+  if (kind === 'spam') {
+    return {
+      kind,
+      category: null,
+      priority: null,
+      importanceSettled: true,
+      ticketCode: null,
+      replyText: null,
+    };
+  }
+  if (kind === 'reply') {
+    const ticketCode = readTicketCode(lines.slice(1).join('\n')) ?? readTicketCode(text);
+    if (!ticketCode) {
+      return {
+        kind: 'support',
+        category: null,
+        priority: null,
+        importanceSettled: true,
+        ticketCode: null,
+        replyText: null,
+      };
+    }
+    return {
+      kind: 'reply',
+      category: null,
+      priority: null,
+      importanceSettled: true,
+      ticketCode,
+      replyText: readReplyText(lines.slice(1), ticketCode),
+    };
+  }
+  if (kind !== 'support') {
+    return {
+      kind,
+      category: null,
+      priority: null,
+      importanceSettled: true,
+      ticketCode: null,
+      replyText: null,
+    };
+  }
   let category: string | null = null;
   let priority: Priority | null = null;
   let importanceSettled = false;
@@ -116,7 +164,39 @@ export function parseMailAnswer(text: string): ParsedMail | null {
       importanceSettled = read.settled;
     }
   }
-  return { kind, category, priority, importanceSettled };
+  return {
+    kind,
+    category,
+    priority,
+    importanceSettled,
+    ticketCode: null,
+    replyText: null,
+  };
+}
+
+/** Visible code YY-NNNN, optionally labeled TICKET-ID. */
+export function readTicketCode(text: string): string | null {
+  const labeled =
+    /(?:ticket[\s_-]*id|ticket[\s_-]*nr\.?|ticket)\s*[:=]?\s*(\d{2}-\d{4})\b/iu.exec(text) ??
+    /\b(\d{2}-\d{4})\b/u.exec(text);
+  const code = labeled?.[1]?.trim() ?? '';
+  return /^\d{2}-\d{4}$/u.test(code) ? code : null;
+}
+
+function readReplyText(lines: readonly string[], ticketCode: string): string | null {
+  const parts: string[] = [];
+  for (const line of lines) {
+    if (/^(?:ticket[\s_-]*id|ticket[\s_-]*nr\.?|ticket)\s*[:=]/iu.test(line)) continue;
+    if (line === ticketCode) continue;
+    if (/^antwort(?:text)?\s*:\s*/iu.test(line)) {
+      const rest = line.replace(/^antwort(?:text)?\s*:\s*/iu, '').trim();
+      if (rest !== '') parts.push(rest);
+      continue;
+    }
+    parts.push(line);
+  }
+  const text = parts.join('\n').trim();
+  return text === '' ? null : text.slice(0, 8000);
 }
 
 export function importanceOf(text: string): Priority | null {
@@ -227,6 +307,8 @@ async function runAskOllama(options: {
     category: parsed.category,
     priority: parsed.priority,
     model,
+    ticketCode: parsed.ticketCode,
+    replyText: parsed.replyText,
   };
 }
 

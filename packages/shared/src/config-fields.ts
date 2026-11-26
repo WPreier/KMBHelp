@@ -1,4 +1,5 @@
 import { defaultMailcheckPrompt } from './mailcheck-prompt.js';
+import { defaultMailcheckRulesText } from './mailcheck-rules.js';
 import { defaultAiProvider, defaultInternalMailDomains, defaultMailPrompt } from './mail-prompt.js';
 import { defaultTicketFileBytes, defaultTicketFileTypes } from './ticket-file.js';
 
@@ -33,6 +34,7 @@ const shownWhenEmpty: Record<string, string> = {
   MAILCHECK_AI_MODEL: 'gemma4:12b',
   MAILCHECK_AI_ACTIVE: 'on',
   MAILCHECK_AI_PROMPT: defaultMailcheckPrompt,
+  MAILCHECK_REGELN: defaultMailcheckRulesText,
   MAIL_ERROR_TO: 'helpdesk@ppc.at',
   MAIL_SMTP_SERVER: '127.0.0.1',
   MAIL_SMTP_PORT: '25',
@@ -359,6 +361,14 @@ export const configFields: readonly ConfigField[] = [
       'Abfragetext für die Mailprüfung und den KI-Mailtest. Leer nutzt den mitgelieferten SUPPORT/ANTWORT/SPAM-Auftrag. Eine Änderung auf der Seite KI-Mailtest speichert diesen Eintrag.',
     textEn:
       'Query text for mail review and the model mail test. Empty uses the built-in SUPPORT/ANTWORT/SPAM instruction. A change on the model mail test page stores this field.',
+  },
+  {
+    key: 'MAILCHECK_REGELN',
+    secret: false,
+    textDe:
+      'Vorregeln vor der KI-Prüfung. Eine Zeile je Regel: „Regular Expression;Zielordner“, zum Beispiel „From:.*dmarc;Dmarc“. Treffer werden in den Unterordner des Posteingangs verschoben. Fehlt der Ordner, schreibt das Protokoll einen Fehler und die Regel entfällt. Leer nutzt die mitgelieferte Liste.',
+    textEn:
+      'Pre-check rules before the model runs. One line per rule: “regular expression;folder”, for example “From:.*dmarc;Dmarc”. Matches move into that inbox child folder. If the folder is missing, the log records an error and the rule is skipped. Empty uses the delivered list.',
   },
   {
     key: 'OPENROUTER_API_KEY',

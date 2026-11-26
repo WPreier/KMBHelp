@@ -48,18 +48,34 @@ describe('local mail review', () => {
       category: 'Netzwerkdrucker',
       priority: 'p1',
       importanceSettled: true,
+      ticketCode: null,
+      replyText: null,
     });
     expect(parseMailAnswer('ANTWORT')).toEqual({
+      kind: 'support',
+      category: null,
+      priority: null,
+      importanceSettled: true,
+      ticketCode: null,
+      replyText: null,
+    });
+    expect(
+      parseMailAnswer('ANTWORT\nTICKET-ID: 26-0091\nAntworttext: Bitte prüfen.'),
+    ).toEqual({
       kind: 'reply',
       category: null,
       priority: null,
       importanceSettled: true,
+      ticketCode: '26-0091',
+      replyText: 'Bitte prüfen.',
     });
     expect(parseMailAnswer('SPAM')).toEqual({
       kind: 'spam',
       category: null,
       priority: null,
       importanceSettled: true,
+      ticketCode: null,
+      replyText: null,
     });
     expect(parseMailAnswer('Abschluss')).toBeNull();
     expect(parseMailAnswer('FREMD')).toBeNull();
@@ -71,6 +87,8 @@ describe('local mail review', () => {
       category: 'Scanner',
       priority: null,
       importanceSettled: true,
+      ticketCode: null,
+      replyText: null,
     });
     expect(importanceOf('unklar')).toBeNull();
     expect(importanceOf('wichtig')).toBe('p2');
@@ -84,11 +102,11 @@ describe('local mail review', () => {
     expect(prompt).toContain('To: helpdesk@kmbcloud.at');
     expect(prompt).toContain('Subject: Drucker klemmt');
     expect(prompt).toContain('Message-ID: <once@example.com>');
-    expect(prompt).toContain('SUPPORT');
-    expect(prompt).toContain('ANTWORT');
-    expect(prompt).toContain('SPAM');
+    expect(prompt).toContain('SUPPORT = ist eine neue Support-Anfrage');
+    expect(prompt).toContain('ANTWORT = ist eine Antwort');
     expect(prompt).toContain('SPAM ist alles andere');
     expect(prompt).toContain('P4 alles andere');
+    expect(prompt).toContain('TICKET-ID');
     expect(prompt).not.toContain('ABSCHLUSS');
     expect(prompt).not.toContain('FREMD');
     expect(prompt).not.toContain('1234');
@@ -134,6 +152,8 @@ describe('local mail review', () => {
       category: 'Drucker',
       priority: null,
       model: 'gemma4:12b',
+      ticketCode: null,
+      replyText: null,
     });
     expect(calls).toHaveLength(1);
   });
@@ -168,6 +188,8 @@ describe('local mail review', () => {
       category: 'Drucker',
       priority: 'p3',
       model: 'google/gemma-3-12b-it',
+      ticketCode: null,
+      replyText: null,
     });
     expect(urls[0]).toContain('openrouter.ai/api/v1/chat/completions');
   });
@@ -192,6 +214,8 @@ describe('local mail review', () => {
       category: 'Drucker',
       priority: null,
       model: 'gemma4:12b',
+      ticketCode: null,
+      replyText: null,
     });
     expect(calls).toHaveLength(2);
 

@@ -50,7 +50,18 @@ export type Mailbox = {
   readMessage(graphId: string): Promise<InboundMail | null>;
   markRead(graphId: string): Promise<void>;
   setRead(graphId: string, isRead: boolean): Promise<void>;
+  /** Moves into an inbox child folder and creates the folder when missing (Tickets). */
   moveToInboxChild(graphId: string, folderName: string): Promise<void>;
+  /**
+   * Moves into an existing inbox child. Does not create the folder.
+   * Returns `missing` when the child folder is absent.
+   */
+  moveToInboxChildIfExists(
+    graphId: string,
+    folderName: string,
+  ): Promise<'moved' | 'missing'>;
+  /** Moves into the mailbox Junk-E-Mail / junkemail folder. */
+  moveToJunk(graphId: string): Promise<void>;
   /** Original MIME including attachments, or null when Graph cannot deliver it. */
   rawMime(graphId: string): Promise<Uint8Array | null>;
 };
@@ -306,7 +317,13 @@ export function mailboxFromEnv(env: NodeJS.ProcessEnv, fetchImpl: GraphFetch = f
       return changeRead(config, fetchImpl, graphId, isRead);
     },
     moveToInboxChild(graphId, folderName) {
-      return moveToChild(config, fetchImpl, graphId, folderName);
+      return moveToChild(config, fetchImpl, graphId, folderName, true);
+    },
+    moveToInboxChildIfExists(graphId, folderName) {
+      return moveToChildIfExists(config, fetchImpl, graphId, folderName);
+    },
+    moveToJunk(graphId) {
+      return moveToJunkFolder(config, fetchImpl, graphId);
     },
     rawMime(graphId) {
       return readRawMime(config, fetchImpl, graphId);
@@ -340,36 +357,70 @@ async function readRawMime(
 }
 
 const ticketFolderIds = new Map<string, string>();
+const missingInboxChildren = new Set<string>();
 
 async function moveToChild(
   config: GraphEnv | null,
   fetchImpl: GraphFetch,
   graphId: string,
   folderName: string,
+  createIfMissing: boolean,
 ): Promise<void> {
   if (!config) throw new Error('mail not configured');
   const started = Date.now();
   const fields = { detail: `ordner=${oneLine(folderName)}` };
-  let token: string;
   try {
-    token = await accessToken(config, fetchImpl);
-    const destinationId = await inboxChildId(config, fetchImpl, token, folderName);
-    const response = await fetchImpl(
-      `https://graph.microsoft.com/v1.0/users/${encodeURIComponent(config.mailbox)}/messages/${encodeURIComponent(graphId)}/move`,
-      {
-        method: 'POST',
-        headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json' },
-        body: JSON.stringify({ destinationId }),
-      },
+    const token = await accessToken(config, fetchImpl);
+    const destinationId = await inboxChildId(
+      config,
+      fetchImpl,
+      token,
+      folderName,
+      createIfMissing,
     );
-    mailboxAccess(
-      config.mailbox,
-      'verschoben',
-      response.ok ? 'ok' : 'fehler',
-      Date.now() - started,
-      { ...fields, http: response.status },
-    );
-    if (!response.ok) throw new Error('graph move failed');
+    if (!destinationId) throw new Error('graph folder missing');
+    await postMove(config, fetchImpl, token, graphId, destinationId, started, fields);
+  } catch (error) {
+    if (
+      !(error instanceof Error) ||
+      (error.message !== 'graph move failed' && error.message !== 'graph folder missing')
+    ) {
+      mailboxAccess(config.mailbox, 'verschoben', 'fehler', Date.now() - started, fields);
+    }
+    if (error instanceof Error && error.message === 'graph folder missing') {
+      mailboxAccess(config.mailbox, 'verschoben', 'fehler', Date.now() - started, {
+        ...fields,
+        detail: `ordner=${oneLine(folderName)} fehlt`,
+      });
+    }
+    throw error;
+  }
+}
+
+async function moveToChildIfExists(
+  config: GraphEnv | null,
+  fetchImpl: GraphFetch,
+  graphId: string,
+  folderName: string,
+): Promise<'moved' | 'missing'> {
+  if (!config) throw new Error('mail not configured');
+  const cacheKey = `${config.mailbox}\n${folderName}`;
+  if (missingInboxChildren.has(cacheKey)) return 'missing';
+  const started = Date.now();
+  const fields = { detail: `ordner=${oneLine(folderName)}` };
+  try {
+    const token = await accessToken(config, fetchImpl);
+    const destinationId = await inboxChildId(config, fetchImpl, token, folderName, false);
+    if (!destinationId) {
+      missingInboxChildren.add(cacheKey);
+      mailboxAccess(config.mailbox, 'verschoben', 'fehler', Date.now() - started, {
+        ...fields,
+        detail: `ordner=${oneLine(folderName)} fehlt`,
+      });
+      return 'missing';
+    }
+    await postMove(config, fetchImpl, token, graphId, destinationId, started, fields);
+    return 'moved';
   } catch (error) {
     if (!(error instanceof Error) || error.message !== 'graph move failed') {
       mailboxAccess(config.mailbox, 'verschoben', 'fehler', Date.now() - started, fields);
@@ -378,12 +429,60 @@ async function moveToChild(
   }
 }
 
+async function moveToJunkFolder(
+  config: GraphEnv | null,
+  fetchImpl: GraphFetch,
+  graphId: string,
+): Promise<void> {
+  if (!config) throw new Error('mail not configured');
+  const started = Date.now();
+  const fields = { detail: 'ordner=Junk-E-Mail' };
+  try {
+    const token = await accessToken(config, fetchImpl);
+    const destinationId = await junkFolderId(config, fetchImpl, token);
+    await postMove(config, fetchImpl, token, graphId, destinationId, started, fields);
+  } catch (error) {
+    if (!(error instanceof Error) || error.message !== 'graph move failed') {
+      mailboxAccess(config.mailbox, 'verschoben', 'fehler', Date.now() - started, fields);
+    }
+    throw error;
+  }
+}
+
+async function postMove(
+  config: GraphEnv,
+  fetchImpl: GraphFetch,
+  token: string,
+  graphId: string,
+  destinationId: string,
+  started: number,
+  fields: { detail: string },
+): Promise<void> {
+  const response = await fetchImpl(
+    `https://graph.microsoft.com/v1.0/users/${encodeURIComponent(config.mailbox)}/messages/${encodeURIComponent(graphId)}/move`,
+    {
+      method: 'POST',
+      headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json' },
+      body: JSON.stringify({ destinationId }),
+    },
+  );
+  mailboxAccess(
+    config.mailbox,
+    'verschoben',
+    response.ok ? 'ok' : 'fehler',
+    Date.now() - started,
+    { ...fields, http: response.status },
+  );
+  if (!response.ok) throw new Error('graph move failed');
+}
+
 async function inboxChildId(
   config: GraphEnv,
   fetchImpl: GraphFetch,
   token: string,
   folderName: string,
-): Promise<string> {
+  createIfMissing: boolean,
+): Promise<string | null> {
   const cacheKey = `${config.mailbox}\n${folderName}`;
   const cached = ticketFolderIds.get(cacheKey);
   if (cached) return cached;
@@ -398,6 +497,7 @@ async function inboxChildId(
     ticketFolderIds.set(cacheKey, existing);
     return existing;
   }
+  if (!createIfMissing) return null;
   const created = await fetchImpl(
     `https://graph.microsoft.com/v1.0/users/${encodeURIComponent(config.mailbox)}/mailFolders/inbox/childFolders`,
     {
@@ -409,6 +509,38 @@ async function inboxChildId(
   if (!created.ok) throw new Error('graph folder failed');
   const made: unknown = await created.json();
   const id = folderId(made);
+  if (!id) throw new Error('graph folder failed');
+  ticketFolderIds.set(cacheKey, id);
+  return id;
+}
+
+async function junkFolderId(
+  config: GraphEnv,
+  fetchImpl: GraphFetch,
+  token: string,
+): Promise<string> {
+  const cacheKey = `${config.mailbox}\njunkemail`;
+  const cached = ticketFolderIds.get(cacheKey);
+  if (cached) return cached;
+  const known = await fetchImpl(
+    `https://graph.microsoft.com/v1.0/users/${encodeURIComponent(config.mailbox)}/mailFolders/junkemail`,
+    { headers: { authorization: `Bearer ${token}` } },
+  );
+  if (known.ok) {
+    const body: unknown = await known.json();
+    const id = folderId(body);
+    if (id) {
+      ticketFolderIds.set(cacheKey, id);
+      return id;
+    }
+  }
+  const listed = await fetchImpl(
+    `https://graph.microsoft.com/v1.0/users/${encodeURIComponent(config.mailbox)}/mailFolders?$filter=${encodeURIComponent("displayName eq 'Junk-E-Mail'")}`,
+    { headers: { authorization: `Bearer ${token}` } },
+  );
+  if (!listed.ok) throw new Error('graph folder failed');
+  const body: unknown = await listed.json();
+  const id = folderId(body);
   if (!id) throw new Error('graph folder failed');
   ticketFolderIds.set(cacheKey, id);
   return id;

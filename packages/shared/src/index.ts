@@ -243,6 +243,15 @@ export {
   resolveMailcheckPrompt,
 } from './mailcheck-prompt.js';
 export {
+  defaultMailcheckRulesText,
+  firstMatchingMailcheckRule,
+  mailcheckRuleHaystack,
+  parseMailcheckRules,
+  resolveMailcheckRulesText,
+  type MailcheckRule,
+  type MailcheckRulesParse,
+} from './mailcheck-rules.js';
+export {
   adminAccessSchema,
   adminPasswordSchema,
   adminStaffSchema,

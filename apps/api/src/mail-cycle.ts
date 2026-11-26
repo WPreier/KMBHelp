@@ -16,9 +16,14 @@ import {
   defaultCalendarMinutes,
   defaultFallbackCategory,
   defaultWorkerSchedule,
+  firstMatchingMailcheckRule,
+  mailcheckRuleHaystack,
+  parseMailcheckRules,
   resolveMailcheckModel,
   resolveMailcheckPrompt,
+  resolveMailcheckRulesText,
   resolvePriority,
+  type MailcheckRule,
   type Priority,
 } from '@kmbhelp/shared';
 import {
@@ -210,11 +215,12 @@ export async function runMailCycle(options: {
   }
   const deps = await mailIngestDeps(database, options.env, at, fetchImpl);
   deps.ticketsOnly = true;
+  const remaining = await applyPrecheckRules(mails, settings.mailcheckRules, mailbox, deps, options.env);
   let created = 0;
   if (!settings.ollamaActive) {
     await noteExternal(options.env, 'informational', 'mailcheck ai inactive');
   } else {
-    for (const mail of mails) {
+    for (const mail of remaining) {
       try {
         if (!(await readMailcheckAiActive(database, options.env))) {
           await noteExternal(options.env, 'informational', 'mailcheck ai stopped');
@@ -223,18 +229,19 @@ export async function runMailCycle(options: {
         if ((await deps.store.lesson(mail.internetMessageId)) === 'ignored') continue;
         const result = await ingestMail(mail, deps);
         if (result === 'created') created += 1;
-        if (result === 'created' || result === 'duplicate') {
-          await mailbox.moveToInboxChild(mail.graphId, 'Tickets');
-          await noteExternal(options.env, 'informational', 'external graph move tickets');
-          await noteMail(deps, mail, 'In den Ordner Tickets verschoben.');
+        if (result === 'created' || result === 'duplicate' || result === 'replied') {
+          await moveCheckedMail(mailbox, deps, mail, 'Tickets', options.env);
           continue;
         }
-        if ((result === 'declined' || result === 'skip') && mail.internetMessageId.trim() !== '') {
-          await deps.store.rememberLesson({
-            internetMessageId: mail.internetMessageId,
-            outcome: 'ignored',
-            reason: result,
-          });
+        if (result === 'declined' || result === 'skip') {
+          if (mail.internetMessageId.trim() !== '') {
+            await deps.store.rememberLesson({
+              internetMessageId: mail.internetMessageId,
+              outcome: 'ignored',
+              reason: result,
+            });
+          }
+          await moveCheckedMail(mailbox, deps, mail, 'Junk-E-Mail', options.env);
         }
       } catch (error) {
         logError(`mail ingest: ${safeErrorText(error)}`, options.env);
@@ -264,7 +271,7 @@ export async function ingestMail(
   mail: InboundMail,
   deps: IngestDeps,
   manual?: { reason: string },
-): Promise<'created' | 'duplicate' | 'skip' | 'declined' | 'blocked' | 'retry'> {
+): Promise<'created' | 'duplicate' | 'skip' | 'declined' | 'blocked' | 'retry' | 'replied'> {
   if (!addressPattern.test(mail.fromEmail) || mail.internetMessageId.trim() === '') {
     await noteMail(deps, mail, 'Übersprungen. Absender oder Kennung fehlt.');
     return 'skip';
@@ -281,7 +288,7 @@ export async function ingestMail(
   const categories = await deps.store.categories();
   const text = `${mail.subject}\n${mail.body}`;
   const asked = manual ? null : await askLocal(mail, deps);
-  if (asked === 'retry' || asked === 'declined') return asked;
+  if (asked === 'retry' || asked === 'declined' || asked === 'replied') return asked;
   const timeout = asked === 'timeout';
   const support = asked && asked !== 'timeout' ? asked : null;
   let chosen = categories.find((category) => category.code === deps.fallbackCategory) ?? null;
@@ -399,7 +406,7 @@ export async function ingestMail(
 async function askLocal(
   mail: InboundMail,
   deps: IngestDeps,
-): Promise<LocalMailResult | 'timeout' | 'retry' | 'declined'> {
+): Promise<LocalMailResult | 'timeout' | 'retry' | 'declined' | 'replied'> {
   if (!deps.askMail) return 'retry';
   const asked = await deps.askMail(mail);
   const level =
@@ -420,61 +427,97 @@ async function askLocal(
     return 'timeout';
   }
   if (asked === 'unclear' || asked.kind === 'spam' || asked.kind === 'foreign') {
-    await tellMail(deps, mail, 'Kein Ticket. Die Mail bleibt ungelesen im Posteingang.', level);
-    return 'declined';
-  }
-  if (deps.ticketsOnly && (asked.kind === 'reply' || asked.kind === 'close')) {
-    const word = asked.kind === 'reply' ? 'eine Antwort' : 'ein Abschluss';
-    await tellMail(
-      deps,
-      mail,
-      `Die Prüfung erkennt ${word}. Es wird nur ein neues Ticket angelegt. Die Mail bleibt im Posteingang.`,
-      level,
-    );
-    return 'declined';
-  }
-  if (asked.kind === 'reply') {
-    await tellMail(deps, mail, 'Als Antwort erkannt.', level);
-    await attachReply(mail, deps);
+    await tellMail(deps, mail, 'Kein Ticket. Die Mail geht in Junk-E-Mail.', level);
     return 'declined';
   }
   if (asked.kind === 'close') {
-    await tellMail(deps, mail, 'Als Abschluss erkannt.', level);
-    await closeFromSender(mail, deps);
+    await tellMail(deps, mail, 'Kein SUPPORT und keine ANTWORT. Die Mail geht in Junk-E-Mail.', level);
     return 'declined';
+  }
+  if (asked.kind === 'reply') {
+    const attached = await attachReply(mail, deps, asked.ticketCode, asked.replyText);
+    if (attached === 'appended') {
+      await tellMail(deps, mail, 'Als Antwort erkannt und dem Ticket hinzugefügt.', level);
+      return 'replied';
+    }
+    await tellMail(
+      deps,
+      mail,
+      'Als Antwort erkannt, aber kein offenes Ticket gefunden. Wird als neues Ticket angelegt.',
+      level,
+    );
+    return {
+      kind: 'support',
+      category: null,
+      priority: null,
+      model: asked.model,
+      ticketCode: null,
+      replyText: null,
+    };
   }
   await tellMail(deps, mail, 'Als Ticket erkannt.', level);
   return asked;
 }
 
-async function attachReply(mail: InboundMail, deps: IngestDeps): Promise<void> {
-  const numbered = replyTicketNumber(mail.subject);
+async function attachReply(
+  mail: InboundMail,
+  deps: IngestDeps,
+  ticketCode?: string | null,
+  replyText?: string | null,
+): Promise<'appended' | 'missing'> {
+  const byCode = ticketCode ? await deps.store.ticketByCode(ticketCode) : null;
+  const numbered = byCode ? null : replyTicketNumber(mail.subject);
   const byNumber = numbered ? await deps.store.ticketByNumber(numbered) : null;
-  const referenced = byNumber ? null : await referencedTicket(mail, deps);
-  const target = byNumber ?? referenced;
-  if (!target) {
-    await noteMail(deps, mail, 'Als Antwort erkannt, aber kein passendes Ticket gefunden.');
-    return;
+  const referenced = byCode || byNumber ? null : await referencedTicket(mail, deps);
+  const target = byCode
+    ? {
+        id: byCode.id,
+        number: byCode.number,
+        status: byCode.status,
+      }
+    : byNumber
+      ? {
+          id: byNumber.id,
+          number: byNumber.number,
+          status: byNumber.status,
+        }
+      : referenced;
+  if (!target || target.status === 'closed' || target.status === 'expired') {
+    await noteMail(
+      deps,
+      mail,
+      target
+        ? `Ticket ${target.number} ist ${target.status}. Antwort wird als neues Ticket behandelt.`
+        : 'Als Antwort erkannt, aber kein passendes Ticket gefunden.',
+    );
+    return 'missing';
   }
-  const noteText = `${mail.fromName} <${mail.fromEmail}>\n${mail.subject}\n${mail.body}`.slice(
-    0,
-    8000,
-  );
+  const body =
+    replyText?.trim() ||
+    `${mail.fromName} <${mail.fromEmail}>\n${mail.subject}\n${mail.body}`.slice(0, 8000);
+  const noteText = `${mail.fromName} <${mail.fromEmail}>\n${mail.subject}\n${body}`.slice(0, 8000);
   await deps.store.appendReply(target.id, noteText);
   await noteMail(deps, mail, `Antwort an Ticket ${target.number} gehängt.`);
+  return 'appended';
 }
 
 async function referencedTicket(
   mail: InboundMail,
   deps: IngestDeps,
-): Promise<{ id: string; number: number } | null> {
+): Promise<{ id: string; number: number; status: string } | null> {
   const ids = `${mail.inReplyTo ?? ''} ${mail.references ?? ''}`
     .split(/\s+/u)
     .map((item) => item.trim())
     .filter((item) => item !== '');
   for (const id of ids) {
     const row = await deps.store.byMessageId(id);
-    if (row) return { id: row.id, number: row.number };
+    if (!row) continue;
+    const detail = await deps.store.ticketByNumber(row.number);
+    return {
+      id: row.id,
+      number: row.number,
+      status: detail?.status ?? 'open',
+    };
   }
   return null;
 }
@@ -813,6 +856,7 @@ async function readCycleSettings(database: Database, env: NodeJS.ProcessEnv) {
     'MAILCHECK_AI_MODEL',
     'MAILCHECK_AI_ACTIVE',
     'MAILCHECK_AI_PROMPT',
+    'MAILCHECK_REGELN',
     'OPENROUTER_MODEL',
     'MAIL_ERROR_TO',
     'MAIL_SMTP_SERVER',
@@ -865,6 +909,7 @@ async function readCycleSettings(database: Database, env: NodeJS.ProcessEnv) {
     ollamaModel: resolveMailcheckModel(value('MAILCHECK_AI_MODEL', defaultOllamaModel)),
     ollamaActive: mailcheckAiActive(value('MAILCHECK_AI_ACTIVE', 'on')),
     mailcheckPrompt: resolveMailcheckPrompt(value('MAILCHECK_AI_PROMPT', '')),
+    mailcheckRules: resolveMailcheckRules(value('MAILCHECK_REGELN', '')),
     openRouterModel: value('OPENROUTER_MODEL', ''),
     mailErrorTo: value('MAIL_ERROR_TO', defaultMailErrorTo),
     digestFlag: value('MAIL_NOTICE_DIGEST', ''),
@@ -904,6 +949,78 @@ async function readMailcheckAiActive(
     // Missing table uses the environment and the default.
   }
   return mailcheckAiActive(env.MAILCHECK_AI_ACTIVE);
+}
+
+function resolveMailcheckRules(value: string): MailcheckRule[] {
+  const parsed = parseMailcheckRules(resolveMailcheckRulesText(value));
+  return parsed.ok ? parsed.rules : [];
+}
+
+async function applyPrecheckRules(
+  mails: readonly InboundMail[],
+  rules: readonly MailcheckRule[],
+  mailbox: Mailbox,
+  deps: IngestDeps,
+  env: NodeJS.ProcessEnv,
+): Promise<InboundMail[]> {
+  if (rules.length === 0) return [...mails];
+  const remaining: InboundMail[] = [];
+  for (const mail of mails) {
+    const haystack = mailcheckRuleHaystack(mail);
+    const rule = firstMatchingMailcheckRule(haystack, rules);
+    if (!rule) {
+      remaining.push(mail);
+      continue;
+    }
+    try {
+      const moved = await mailbox.moveToInboxChildIfExists(mail.graphId, rule.folder);
+      if (moved === 'missing') {
+        logError(
+          `mail rule folder missing: ${rule.folder} (Regel ${rule.source})`,
+          env,
+        );
+        await noteMail(
+          deps,
+          mail,
+          `Vorregel: Ordner ${rule.folder} fehlt. Regel ignoriert.`,
+        );
+        await noteExternal(env, 'warning', `mail rule folder missing ${rule.folder}`);
+        remaining.push(mail);
+        continue;
+      }
+      await noteExternal(env, 'informational', `external graph move rule ${rule.folder}`);
+      await noteMail(
+        deps,
+        mail,
+        `Vorregel: In den Ordner ${rule.folder} verschoben.`,
+      );
+    } catch (error) {
+      logError(`mail rule move: ${safeErrorText(error)}`, env);
+      remaining.push(mail);
+    }
+  }
+  return remaining;
+}
+
+async function moveCheckedMail(
+  mailbox: Mailbox,
+  deps: IngestDeps,
+  mail: InboundMail,
+  folder: 'Tickets' | 'Junk-E-Mail',
+  env: NodeJS.ProcessEnv,
+): Promise<void> {
+  try {
+    if (folder === 'Junk-E-Mail') {
+      await mailbox.moveToJunk(mail.graphId);
+    } else {
+      await mailbox.moveToInboxChild(mail.graphId, folder);
+    }
+    await noteExternal(env, 'informational', `external graph move ${folder.toLowerCase()}`);
+    await noteMail(deps, mail, `In den Ordner ${folder} verschoben.`);
+  } catch (error) {
+    logError(`mail move ${folder}: ${safeErrorText(error)}`, env);
+    await noteMail(deps, mail, `Verschieben nach ${folder} ist fehlgeschlagen.`);
+  }
 }
 
 async function sendReopen(

@@ -114,6 +114,17 @@ function memoryStore(faqs: { slug: string; bodyDe: string }[] = []): MailStore &
         requesterEmail: row.requesterEmail,
       };
     },
+    ticketByCode: async (code) => {
+      const row = tickets.find((ticket) => ticket.code === code.trim());
+      if (!row) return null;
+      return {
+        id: row.id,
+        number: row.number,
+        code: row.code,
+        status: closed.includes(row.id) ? 'closed' : 'open',
+        requesterEmail: row.requesterEmail,
+      };
+    },
     async ensureCategory(label) {
       const text = label.trim().slice(0, 80);
       const folded = text.toLowerCase();
@@ -512,7 +523,7 @@ describe('ingestMail', () => {
     expect(store.events.some((event) => event.payload.reason === 'model_timeout')).toBe(true);
   });
 
-  it('appends a reply and closes the latest open ticket from the same sender', async () => {
+  it('appends a reply to an open ticket and treats close as junk', async () => {
     const store = memoryStore();
     const ports = doubles();
     const base = {
@@ -551,23 +562,19 @@ describe('ingestMail', () => {
             category: null,
             priority: null,
             model: 'gemma4:12b',
+            ticketCode: '26-0001',
+            replyText: 'Hier die Antwort.',
           }) as const,
       },
     );
-    expect(reply).toBe('declined');
+    expect(reply).toBe('replied');
     expect(
       (store.tickets[0] as StoredMailTicket & { workingMarkdown?: string }).workingMarkdown,
-    ).toContain('AW: Ticket 1');
+    ).toContain('Hier die Antwort.');
     expect(store.tickets[0]?.body).toBe('Die Meldung geht nicht raus.');
-    const closed = await ingestMail(
-      { ...mail, fromEmail: 'other@example.com', internetMessageId: '<other@example.com>' },
-      base,
-    );
-    expect(closed).toBe('created');
     const finish = await ingestMail(
       {
         ...mail,
-        fromEmail: 'other@example.com',
         internetMessageId: '<done@example.com>',
         subject: 'Erledigt',
       },
@@ -583,10 +590,10 @@ describe('ingestMail', () => {
       },
     );
     expect(finish).toBe('declined');
-    expect(store.closed).toEqual(['ticket-2']);
+    expect(store.closed).toEqual([]);
   });
 
-  it('does not attach a reply or close a ticket when only new tickets are kept', async () => {
+  it('creates a new ticket when the ANTWORT ticket is closed or missing', async () => {
     const store = memoryStore();
     const ports = doubles();
     const base = {
@@ -611,21 +618,28 @@ describe('ingestMail', () => {
         }) as const,
     };
     expect(await ingestMail(mail, base)).toBe('created');
+    store.closed.push(store.tickets[0]!.id);
     const reply = await ingestMail(
       {
         ...mail,
         internetMessageId: '<reply@example.com>',
-        subject: 'AW: Ticket 1',
-        inReplyTo: '<once@example.com>',
+        subject: 'AW: Ticket 26-0001',
       },
       {
         ...base,
         askMail: async () =>
-          ({ kind: 'reply', category: null, priority: null, model: 'gemma4:12b' }) as const,
+          ({
+            kind: 'reply',
+            category: null,
+            priority: null,
+            model: 'gemma4:12b',
+            ticketCode: '26-0001',
+            replyText: 'Noch etwas',
+          }) as const,
       },
     );
-    expect(reply).toBe('declined');
-    expect(store.tickets[0]?.body).toBe('Die Meldung geht nicht raus.');
+    expect(reply).toBe('created');
+    expect(store.tickets).toHaveLength(2);
     const finish = await ingestMail(
       { ...mail, internetMessageId: '<done@example.com>', subject: 'Erledigt' },
       {
@@ -635,6 +649,5 @@ describe('ingestMail', () => {
       },
     );
     expect(finish).toBe('declined');
-    expect(store.closed).toEqual([]);
   });
 });
