@@ -1,3 +1,6 @@
+// Copyright 2026 KMB Steuerberatung & Partner GmbH
+// SPDX-License-Identifier: Apache-2.0
+
 function ipv4(value: string): number | null {
   const parts = value.split('.');
   if (parts.length !== 4) return null;

@@ -1,3 +1,6 @@
+// Copyright 2026 KMB Steuerberatung & Partner GmbH
+// SPDX-License-Identifier: Apache-2.0
+
 export function readPort(value: string | undefined, fallback: number): number {
   if (value === undefined || value.trim() === '') return fallback;
   const port = Number(value);

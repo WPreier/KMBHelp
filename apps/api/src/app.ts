@@ -1,3 +1,6 @@
+// Copyright 2026 KMB Steuerberatung & Partner GmbH
+// SPDX-License-Identifier: Apache-2.0
+
 import { randomBytes } from 'node:crypto';
 import { modelProviderFromEnv, unconfiguredModel, type ModelProvider } from '@kmbhelp/ai';
 import { createDatabase, databaseReachable, type Database } from '@kmbhelp/db';

@@ -1,3 +1,6 @@
+// Copyright 2026 KMB Steuerberatung & Partner GmbH
+// SPDX-License-Identifier: Apache-2.0
+
 export { createDatabase, databaseReachable, type Database } from './client.js';
 export { seedCatalog } from './seed.js';
 export {

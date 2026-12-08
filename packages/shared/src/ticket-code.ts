@@ -1,3 +1,6 @@
+// Copyright 2026 KMB Steuerberatung & Partner GmbH
+// SPDX-License-Identifier: Apache-2.0
+
 const ticketCodePattern = /^(\d{2})-(\d{4})$/;
 
 export function formatTicketCode(year: number, sequence: number): string {

@@ -1,3 +1,6 @@
+// Copyright 2026 KMB Steuerberatung & Partner GmbH
+// SPDX-License-Identifier: Apache-2.0
+
 import { expect, test } from '@playwright/test';
 
 test('files a ticket, hides the description, and switches language and theme', async ({ page }) => {

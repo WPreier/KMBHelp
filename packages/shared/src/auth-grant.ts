@@ -1,3 +1,6 @@
+// Copyright 2026 KMB Steuerberatung & Partner GmbH
+// SPDX-License-Identifier: Apache-2.0
+
 export const defaultAuthDomains = 'kmbcloud.at,kmb-steuerberatung.at,krottendorfer.com,ght.at';
 
 export const grantSeconds = 30 * 24 * 60 * 60;

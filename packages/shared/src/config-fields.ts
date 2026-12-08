@@ -1,3 +1,6 @@
+// Copyright 2026 KMB Steuerberatung & Partner GmbH
+// SPDX-License-Identifier: Apache-2.0
+
 import { defaultMailcheckPrompt } from './mailcheck-prompt.js';
 import { defaultMailcheckRulesText } from './mailcheck-rules.js';
 import { defaultAiProvider, defaultInternalMailDomains, defaultMailPrompt } from './mail-prompt.js';

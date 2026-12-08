@@ -1,3 +1,6 @@
+// Copyright 2026 KMB Steuerberatung & Partner GmbH
+// SPDX-License-Identifier: Apache-2.0
+
 const maxTicketFileBytes = 10 * 1024 * 1024;
 
 export { maxTicketFileBytes };

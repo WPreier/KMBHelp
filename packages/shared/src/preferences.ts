@@ -1,3 +1,6 @@
+// Copyright 2026 KMB Steuerberatung & Partner GmbH
+// SPDX-License-Identifier: Apache-2.0
+
 export const LANG_COOKIE = 'kmbhelp_lang';
 export const THEME_COOKIE = 'kmbhelp_theme';
 

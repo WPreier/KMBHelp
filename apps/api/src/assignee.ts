@@ -1,3 +1,6 @@
+// Copyright 2026 KMB Steuerberatung & Partner GmbH
+// SPDX-License-Identifier: Apache-2.0
+
 import { eq, sql } from 'drizzle-orm';
 import { staff, type Database } from '@kmbhelp/db';
 import { assigneeEmailOrDefault, helpdeskAssigneeEmail } from '@kmbhelp/shared';

@@ -1,3 +1,6 @@
+// Copyright 2026 KMB Steuerberatung & Partner GmbH
+// SPDX-License-Identifier: Apache-2.0
+
 import type { Database } from '../client.js';
 
 const nilStaff = '00000000-0000-0000-0000-000000000000';

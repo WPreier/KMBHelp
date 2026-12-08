@@ -1,3 +1,6 @@
+// Copyright 2026 KMB Steuerberatung & Partner GmbH
+// SPDX-License-Identifier: Apache-2.0
+
 import { lookup } from 'node:dns/promises';
 import { connect } from 'node:net';
 import tls from 'node:tls';

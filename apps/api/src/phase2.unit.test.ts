@@ -1,3 +1,6 @@
+// Copyright 2026 KMB Steuerberatung & Partner GmbH
+// SPDX-License-Identifier: Apache-2.0
+
 import { describe, expect, it } from 'vitest';
 import request from 'supertest';
 import { readRuntimeAuth, TEST_STAFF_HEADER } from './auth.js';

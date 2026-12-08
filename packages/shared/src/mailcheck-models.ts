@@ -1,3 +1,6 @@
+// Copyright 2026 KMB Steuerberatung & Partner GmbH
+// SPDX-License-Identifier: Apache-2.0
+
 export const defaultMailcheckModel = 'gemma4:12b';
 
 /** Max characters of the mail (headers + body) sent to the MAILCHECK model. */

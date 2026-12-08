@@ -1,3 +1,6 @@
+// Copyright 2026 KMB Steuerberatung & Partner GmbH
+// SPDX-License-Identifier: Apache-2.0
+
 import { publicErrors, vocabularySchema, type Vocabulary } from '@kmbhelp/shared';
 import { useEffect, useState } from 'react';
 import { deleteJson, getJson, postJson, RequestFailed } from './api.js';

@@ -1,3 +1,6 @@
+// Copyright 2026 KMB Steuerberatung & Partner GmbH
+// SPDX-License-Identifier: Apache-2.0
+
 const displayDate = /^(\d{2})\.(\d{2})\.(\d{4})$/;
 
 export function displayDateToIso(value: string): string | null {

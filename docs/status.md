@@ -212,6 +212,7 @@ Die App ist in Betrieb. Diese Phase härtet sie, prüft sie an echten Vorgängen
 - [x] `mail_lesson` speichert `ignored`. `mail.log` nennt Absender, Empfänger, Betreff und das Ergebnis auf Deutsch. `activity.log` nennt die Seite auf Deutsch und lässt die Adresse am Zeilenende weg
 - [x] Designsprache Leitstand fest. Dokumentation in `docs/design/`. IBM Plex Sans lokal unter `apps/web/public/fonts/`
 - [x] Konfiguration: `MAILCHECK_AI_*` statt `MAILCHECK_KI_*`, Gruppen nach Präfix mit Rahmen und Auf-/Zuklappen
+- [x] Apache License 2.0: `LICENSE`, `NOTICE`, `docs/lizenz.md`, SPDX in den Quelldateien, `license` in den Paketen
 - [ ] Härtung, Praxistest und Notfallblatt
 
 Start: `pnpm dev`. Die Seiten stehen auf `http://127.0.0.1:5173/verwaltung/tests`. Ein Benutzer ohne Helpdesk-Gruppe erhält von der API 401.

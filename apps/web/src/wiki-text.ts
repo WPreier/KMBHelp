@@ -1,3 +1,6 @@
+// Copyright 2026 KMB Steuerberatung & Partner GmbH
+// SPDX-License-Identifier: Apache-2.0
+
 export function htmlToMarkdown(html: string): string {
   const document = new DOMParser().parseFromString(`<div id="root">${html}</div>`, 'text/html');
   const root = document.getElementById('root');

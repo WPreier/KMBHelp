@@ -2,6 +2,8 @@
 
 Paket für **KMB Steuerberatung & Partner GmbH**.
 
+**Lizenz:** [Apache License 2.0](LICENSE) — Open Source. Details in [`docs/lizenz.md`](docs/lizenz.md) und [`NOTICE`](NOTICE).
+
 Markenname der Anwendung: **KMBHelp**
 Host und DNS-Name: `helpdesk.kmbcloud.at`
 Postfach: `helpdesk@kmbcloud.at`
@@ -20,6 +22,8 @@ Die fachliche Vorgabe steht in `docs/` und in `PROMPT.md`. Phase 3 meldet Staff 
 | [docs/schnittstellen.md](docs/schnittstellen.md) | Mail, Web, Admin, API, MCP, Graph, AD. |
 | [docs/ticketkatalog.md](docs/ticketkatalog.md) | Fachfälle, Priorität, Katalog. |
 | [docs/prozesse/](docs/prozesse/) | Ein Markdown pro Prozess. |
+| [docs/lizenz.md](docs/lizenz.md) | Apache-2.0-Lizenz, NOTICE, SPDX in den Quelldateien. |
+| [LICENSE](LICENSE) | Volltext der Apache License 2.0. |
 
 ## Entwicklung
 

@@ -1,3 +1,6 @@
+// Copyright 2026 KMB Steuerberatung & Partner GmbH
+// SPDX-License-Identifier: Apache-2.0
+
 import { ticketFileExtensions } from './ticket-code.js';
 
 export const defaultTicketFileBytes = 10 * 1024 * 1024;

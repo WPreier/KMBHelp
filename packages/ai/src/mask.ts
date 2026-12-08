@@ -1,3 +1,6 @@
+// Copyright 2026 KMB Steuerberatung & Partner GmbH
+// SPDX-License-Identifier: Apache-2.0
+
 const svnrPattern = /\b(\d{4})[ -]?(\d{2})(\d{2})(\d{2})\b/gu;
 const ibanPattern = /\b[A-Z]{2}\d{2}(?:[ ]?[A-Z0-9]{4}){2,7}[ ]?[A-Z0-9]{0,4}\b/gu;
 const cardPattern = /\b(?:\d[ -]?){13,19}\b/gu;

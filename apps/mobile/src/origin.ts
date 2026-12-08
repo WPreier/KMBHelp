@@ -1,3 +1,6 @@
+// Copyright 2026 KMB Steuerberatung & Partner GmbH
+// SPDX-License-Identifier: Apache-2.0
+
 const productionOrigin = 'https://helpdesk.kmbcloud.at';
 
 export function apiOrigin(env: { EXPO_PUBLIC_API_ORIGIN?: string }): string {

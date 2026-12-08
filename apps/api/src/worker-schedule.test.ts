@@ -1,3 +1,6 @@
+// Copyright 2026 KMB Steuerberatung & Partner GmbH
+// SPDX-License-Identifier: Apache-2.0
+
 import { describe, expect, it } from 'vitest';
 import { defaultWorkerSchedule } from '@kmbhelp/shared';
 import { parseWorkerSchedule, shouldPollGraph } from './worker-schedule.js';

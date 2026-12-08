@@ -1,3 +1,6 @@
+// Copyright 2026 KMB Steuerberatung & Partner GmbH
+// SPDX-License-Identifier: Apache-2.0
+
 import { z } from 'zod';
 import { BUSINESS_TIME_ZONE, calendarDate } from './domain.js';
 

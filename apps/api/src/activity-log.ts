@@ -1,3 +1,6 @@
+// Copyright 2026 KMB Steuerberatung & Partner GmbH
+// SPDX-License-Identifier: Apache-2.0
+
 import { and, desc, gte, ilike, lte, or, type SQL } from 'drizzle-orm';
 import { activityLog, type Database } from '@kmbhelp/db';
 import { enqueueFileLog, logFilePath } from './file-log.js';

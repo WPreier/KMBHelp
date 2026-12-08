@@ -1,3 +1,6 @@
+// Copyright 2026 KMB Steuerberatung & Partner GmbH
+// SPDX-License-Identifier: Apache-2.0
+
 export const helpdeskAssigneeEmail = 'helpdesk@kmbcloud.at';
 
 export function assigneeEmailOrDefault(value: string | null | undefined): string {

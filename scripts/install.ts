@@ -1,3 +1,6 @@
+// Copyright 2026 KMB Steuerberatung & Partner GmbH
+// SPDX-License-Identifier: Apache-2.0
+
 import { createInterface } from 'node:readline/promises';
 import { stdin, stdout } from 'node:process';
 import { createDatabase } from '@kmbhelp/db';

@@ -1,3 +1,6 @@
+// Copyright 2026 KMB Steuerberatung & Partner GmbH
+// SPDX-License-Identifier: Apache-2.0
+
 import { handleRpc } from './rpc.js';
 
 const origin = process.env.KMBHELP_API_ORIGIN?.trim() || 'http://127.0.0.1:3000';

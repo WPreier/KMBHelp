@@ -1,3 +1,6 @@
+// Copyright 2026 KMB Steuerberatung & Partner GmbH
+// SPDX-License-Identifier: Apache-2.0
+
 import { maskPersonalData, parseSupportAnswer, unconfiguredModel, type ModelProvider } from '@kmbhelp/ai';
 import { appSetting, type Database } from '@kmbhelp/db';
 import { aiProviderName, internalMailDomains, mailPromptText, type AiProviderName } from '@kmbhelp/shared';

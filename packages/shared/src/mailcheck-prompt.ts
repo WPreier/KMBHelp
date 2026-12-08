@@ -1,3 +1,6 @@
+// Copyright 2026 KMB Steuerberatung & Partner GmbH
+// SPDX-License-Identifier: Apache-2.0
+
 /** Default instructions for the automatic mail check and KI-Mailtest. */
 export const defaultMailcheckPrompt = [
   'Lies diese E-Mail. Antworte mit:',
