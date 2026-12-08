@@ -2,6 +2,8 @@
 
 Zielrechner der Entwicklung: ein Arbeitsplatz der IT, nicht der Produktivserver. Produktion ist ein Linux-Rechner mit dem Namen `helpdesk.kmbcloud.at`. Bauen und Review passieren in Cursor. Grok ist das Modell. GitHub ist die einzige Quelle des Codes.
 
+Hersteller: Ing. Wolfgang Preier, Penguin Power Communication (`https://ppc.at`, `preier@ppc.at`, +43 664 8585826). Co-Autor: Auto (Cursor Composer). Siehe `docs/hersteller.md`.
+
 ## 1. Werkzeuge auf dem Arbeitsplatz
 
 | Werkzeug | Version | Wozu |

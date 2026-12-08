@@ -8,6 +8,6 @@ Keine echten Mandantendaten, keine Geheimnisse, keine Passwörter in Code, Logs,
 
 Code auf Englisch, fachliche Oberfläche Deutsch und Englisch, Dokumentation in `docs/` auf Deutsch.
 
-KMBHelp steht unter der Apache License 2.0 (`LICENSE`, `NOTICE`, `docs/lizenz.md`). Neue Quelldateien tragen denselben SPDX-Kopf `Apache-2.0`.
+KMBHelp steht unter der Apache License 2.0 (`LICENSE`, `NOTICE`, `docs/lizenz.md`). Neue Quelldateien tragen denselben SPDX-Kopf `Apache-2.0`. Hersteller und Autoren stehen in `docs/hersteller.md` und `NOTICE` (Ing. Wolfgang Preier / Penguin Power Communication; Co-Autor Auto / Cursor Composer).
 
 Wenn ein externer Zugang fehlt: Interface und Test-Double, dann stoppen und die Frage aus `PROMPT.md` stellen. Nicht erfinden.

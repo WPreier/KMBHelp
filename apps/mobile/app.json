@@ -17,6 +17,11 @@
   },
   "plugins": ["expo-local-authentication", "expo-secure-store"],
   "extra": {
-    "apiOrigin": "https://helpdesk.kmbcloud.at"
+    "apiOrigin": "https://helpdesk.kmbcloud.at",
+    "manufacturer": "Ing. Wolfgang Preier, Penguin Power Communication",
+    "manufacturerWeb": "https://ppc.at",
+    "manufacturerEmail": "preier@ppc.at",
+    "manufacturerPhone": "+43 664 8585826",
+    "authors": ["Ing. Wolfgang Preier", "Auto (Cursor Composer)"]
   }
 }

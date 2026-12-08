@@ -31,5 +31,21 @@
     "vite": "^7.1.12",
     "vitest": "catalog:"
   },
-  "license": "Apache-2.0"
+  "license": "Apache-2.0",
+  "author": {
+    "name": "Ing. Wolfgang Preier",
+    "email": "preier@ppc.at",
+    "url": "https://ppc.at"
+  },
+  "contributors": [
+    {
+      "name": "Ing. Wolfgang Preier",
+      "email": "preier@ppc.at",
+      "url": "https://ppc.at"
+    },
+    {
+      "name": "Auto (Cursor Composer)",
+      "url": "https://cursor.com"
+    }
+  ]
 }
