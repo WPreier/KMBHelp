@@ -215,7 +215,11 @@ Die App ist in Betrieb. Diese Phase härtet sie, prüft sie an echten Vorgängen
 - [x] Apache License 2.0: `LICENSE`, `NOTICE`, `docs/lizenz.md`, SPDX in den Quelldateien, `license` in den Paketen
 - [x] Hersteller und Autoren in `docs/hersteller.md`, `NOTICE`, README und `package.json` (Ing. Wolfgang Preier / Penguin Power Communication; Co-Autor Auto / Cursor Composer)
 - [x] Shop-Schnittstelle `/api/v1/partner/shop` mit HMAC-Signatur, Nonce, IP-Liste, Idempotenz über `shop_ref`, Abschluss per `PATCH` und signierten Meldungen an den Shop über `partner_outbox`. Beschrieben in `docs/schnittstellen.md` Abschnitt 19. Die Schlüssel `PARTNER_SHOP_SECRET` und `PARTNER_SHOP_WEBHOOK_SECRET` trägt Wolfgang auf dem Server ein
-- [ ] Härtung, Praxistest und Notfallblatt
+- [x] Sicherheitsreport: `docs/sicherheitsreport.md`, `pnpm security:report` (eigenes Krypto + `pnpm audit` / outdated)
+- [x] WebAuthn-Registrierung bevorzugt Ed25519, dann ES256, dann RS256 (`supportedAlgorithmIDs`)
+- [x] nginx/Apache-Vorlagen: nur TLS 1.2 und 1.3, moderne ECDHE-AEAD-Cipher
+- [x] `drizzle-orm` ≥ 0.45.4 in API und DB-Paket (Audit Identifier-Injection)
+- [ ] Härtung, Praxistest und Notfallblatt (Rest: u. a. TOTP-SHA-256-Pfad, Notfallblatt)
 
 Start: `pnpm dev`. Die Seiten stehen auf `http://127.0.0.1:5173/verwaltung/tests`. Ein Benutzer ohne Helpdesk-Gruppe erhält von der API 401.
 

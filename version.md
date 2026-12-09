@@ -1,6 +1,6 @@
 # Version
 
-Aktueller Stand: **V 0.4.31**
+Aktueller Stand: **V 0.4.32**
 
 | | |
 |---|---|
@@ -17,13 +17,17 @@ Die Fassung wird `V 0.1.1` geschrieben. Die drei Stellen sind Major, Minor und P
 |---|---|---|
 | 0 | Major | Erst wenn der Kunde tatsächlich mit KMBHelp arbeitet. |
 | 4 | Minor | Nur wenn Wolfgang das ausdrücklich sagt. Am 07.11.2026 Minor 2, am 26.11.2026 Minor 3, am 08.12.2026 Minor 4. |
-| 30 | Patch | Bei jedem Update, das auf den Server `kmbhelp` kommt. Der Patchstand läuft weiter und beginnt nicht wieder bei 0. |
+| 32 | Patch | Bei jedem Update, das auf den Server `kmbhelp` kommt. Der Patchstand läuft weiter und beginnt nicht wieder bei 0. |
 
-Ein Update ist ein Commit, der auf `kmbhelp` eingespielt wird. Im selben Commit steht der neue Abschnitt in dieser Datei. Die nächste Änderung wird **V 0.4.32**. Die Minor-Stelle bleibt 4, bis Wolfgang eine weitere Minor freigibt. Die Major-Stelle bleibt 0, bis der Kunde damit arbeitet. Die erste Major danach heißt **V 1.0.0**.
+Ein Update ist ein Commit, der auf `kmbhelp` eingespielt wird. Im selben Commit steht der neue Abschnitt in dieser Datei. Die nächste Änderung wird **V 0.4.33**. Die Minor-Stelle bleibt 4, bis Wolfgang eine weitere Minor freigibt. Die Major-Stelle bleibt 0, bis der Kunde damit arbeitet. Die erste Major danach heißt **V 1.0.0**.
 
 Gezählt wird nur diese Datei. Die `version` in `package.json` bleibt `0.0.0` und ist keine Kundenfassung.
 
 ## Änderungen
+
+### V 0.4.32 — 09.12.2026
+
+Sicherheitsreport und Krypto-Migration: `docs/sicherheitsreport.md`, `pnpm security:report`. WebAuthn bevorzugt Ed25519, dann ES256, dann RS256. nginx/Apache-Vorlagen nur TLS 1.2/1.3. `drizzle-orm` auf ^0.45.4.
 
 ### V 0.4.31 — 09.12.2026
 

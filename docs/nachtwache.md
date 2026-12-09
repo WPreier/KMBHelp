@@ -2,7 +2,7 @@
 
 Stand 08.11.2026, Fassung V 0.2.13, Zweig `phase/12-haerten`.
 
-Diese Nachtwache ist das Sicherheitsbild der laufenden App. Sie sagt, welche Tür schon einen Riegel hat, wo jemand noch ansetzen könnte, und was dagegen hält. Sie ist keine Rechtsberatung und kein Angriffshandbuch. Die verbindlichen Regeln stehen in `docs/sicherheit.md`. Was hier als offen steht, ist in diesem Stand nicht eingebaut. Phase 12 bleibt offen, bis Härtung, Praxistest und Notfallblatt erledigt sind.
+Diese Nachtwache ist das Sicherheitsbild der laufenden App. Sie sagt, welche Tür schon einen Riegel hat, wo jemand noch ansetzen könnte, und was dagegen hält. Sie ist keine Rechtsberatung und kein Angriffshandbuch. Die verbindlichen Regeln stehen in `docs/sicherheit.md`. Krypto-Inventar, RSA/ECDSA-Migrationspfad und der jederzeitige Abhängigkeitsreport stehen in `docs/sicherheitsreport.md` (`pnpm security:report`). Was hier als offen steht, ist in diesem Stand nicht eingebaut. Phase 12 bleibt offen, bis Härtung, Praxistest und Notfallblatt erledigt sind.
 
 Geprüft wurde der Code, der am 08.11.2026 auf `phase/12-haerten` liegt: Anmeldung, Sitzung, öffentliche Tickets, Mail, Modell, Dateien, Verwaltung und die neuen Admin-Seiten. Es wurde kein Einbruch gegen den laufenden Server versucht.
 

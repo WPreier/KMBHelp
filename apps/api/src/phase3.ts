@@ -380,6 +380,8 @@ export function registerPhase3(app: FastifyInstance, options: Phase3Options): vo
       userName: current.email,
       userID: new TextEncoder().encode(current.staffId),
       attestationType: 'none',
+      // Prefer Ed25519, then ES256 (ECDSA), then RS256 (RSA). See docs/sicherheitsreport.md.
+      supportedAlgorithmIDs: [-8, -7, -257],
       excludeCredentials: existing.map((item) => ({
         id: item.credentialId,
         type: 'public-key' as const,

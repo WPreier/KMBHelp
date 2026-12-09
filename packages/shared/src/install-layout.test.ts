@@ -18,6 +18,8 @@ describe('linux install layout', () => {
       expect(text(path), path).toContain('/.well-known/acme-challenge/');
       expect(text(path), path).toContain('/var/www/acme');
     }
+    expect(text('infra/nginx/helpdesk.conf')).toContain('ssl_protocols TLSv1.2 TLSv1.3');
+    expect(text('infra/apache/helpdesk.conf')).toContain('SSLProtocol all -SSLv3 -TLSv1 -TLSv1.1');
   });
 
   it('runs API and worker from the environment file', () => {
