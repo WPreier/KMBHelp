@@ -478,7 +478,10 @@ function mailTestInputError(error: ZodError): PublicError {
   });
 }
 
-function describeAsk(result: MailAsk, provider: 'ollama' | 'openrouter'): {
+function describeAsk(
+  result: MailAsk,
+  provider: 'ollama' | 'openrouter',
+): {
   textDe: string;
   textEn: string;
 } {

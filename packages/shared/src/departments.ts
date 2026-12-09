@@ -8,6 +8,7 @@ export const departmentCodes = [
   'access',
   'security',
   'procurement',
+  'shop',
 ] as const;
 
 export type DepartmentCode = (typeof departmentCodes)[number];
@@ -19,6 +20,7 @@ export const departmentLabels: Record<DepartmentCode, { de: string; en: string }
   access: { de: 'Zugriff', en: 'Access' },
   security: { de: 'Sicherheit', en: 'Security' },
   procurement: { de: 'Beschaffung', en: 'Procurement' },
+  shop: { de: 'Shop', en: 'Shop' },
 };
 
 export function departmentLabel(code: string): { de: string; en: string } {

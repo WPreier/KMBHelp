@@ -12,6 +12,10 @@
       "types": "./src/ticket-archive.ts",
       "default": "./src/ticket-archive.ts"
     },
+    "./partner-shop": {
+      "types": "./src/partner-shop.ts",
+      "default": "./src/partner-shop.ts"
+    },
     "./log-rotate": {
       "types": "./src/log-rotate.ts",
       "default": "./src/log-rotate.ts"

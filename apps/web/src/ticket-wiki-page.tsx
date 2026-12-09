@@ -210,7 +210,7 @@ export function TicketWikiPage() {
   const [staff, setStaff] = useState(false);
   const [mayClose, setMayClose] = useState(true);
   const [mayAssign, setMayAssign] = useState(false);
-  const [markdown, setMarkdown] = useState('');
+  const [, setMarkdown] = useState('');
   const [first, setFirst] = useState('');
   const [requester, setRequester] = useState('');
   const [files, setFiles] = useState<StoredFile[]>([]);

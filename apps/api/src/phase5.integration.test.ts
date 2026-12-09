@@ -6,7 +6,12 @@ import type { FastifyInstance } from 'fastify';
 import request from 'supertest';
 import { afterAll, afterEach, describe, expect, it } from 'vitest';
 import { createDatabase, seedCatalog } from '@kmbhelp/db';
-import { applyMigrations, createTestResidue, createTestStaff, deleteTestResidue } from '@kmbhelp/db/testing';
+import {
+  applyMigrations,
+  createTestResidue,
+  createTestStaff,
+  deleteTestResidue,
+} from '@kmbhelp/db/testing';
 import { loadWorkstationEnv } from '@kmbhelp/shared/env';
 import { TEST_STAFF_HEADER } from './auth.js';
 import { buildApp } from './app.js';

@@ -43,7 +43,10 @@ describe('env example', () => {
     expect(text).toContain('PUBLIC_ORIGIN=http://127.0.0.1:5173');
     expect(text).not.toContain('kmbhelp-dev-only');
     expect(text).not.toContain('kmbhelp-ci-only');
-    const server = readFileSync(new URL('../../../infra/kmbhelp.env.example', import.meta.url), 'utf8');
+    const server = readFileSync(
+      new URL('../../../infra/kmbhelp.env.example', import.meta.url),
+      'utf8',
+    );
     expect(assignmentKeys(server)).toEqual(keys);
     expect(server).toContain('API_HOST=192.0.2.10');
     expect(server).toContain('PUBLIC_ORIGIN=https://helpdesk.kmbcloud.at');

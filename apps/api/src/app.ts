@@ -23,6 +23,7 @@ import { registerActivity } from './activity-routes.js';
 import { registerDashboard } from './dashboard-routes.js';
 import { registerStaffTicket } from './ticket-view-routes.js';
 import { registerAdminTests } from './admin-test-routes.js';
+import { registerPartnerShop, type PartnerShopConfig } from './partner-shop.js';
 import type { Mailbox, Mailer } from './graph.js';
 
 export type BuildAppOptions = {
@@ -45,6 +46,7 @@ export type BuildAppOptions = {
   model?: ModelProvider | undefined;
   mailer?: Mailer | undefined;
   mailbox?: Mailbox | undefined;
+  partnerShop?: PartnerShopConfig | undefined;
 };
 
 export function buildApp(options: BuildAppOptions = {}): FastifyInstance {
@@ -199,6 +201,13 @@ export function buildApp(options: BuildAppOptions = {}): FastifyInstance {
     adminAllowlist,
     now: options.now,
     mailbox: options.mailbox,
+  });
+
+  registerPartnerShop(app, {
+    database,
+    now: options.now,
+    config: options.partnerShop,
+    apiHost: process.env.API_HOST?.trim() ?? '',
   });
 
   app.get('/api/docs', async () => openApiDocument);

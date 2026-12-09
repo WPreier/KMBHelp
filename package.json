@@ -51,6 +51,10 @@
     {
       "name": "Auto (Cursor Composer)",
       "url": "https://cursor.com"
+    },
+    {
+      "name": "Claude (Anthropic), shop interface",
+      "url": "https://claude.ai/code"
     }
   ]
 }

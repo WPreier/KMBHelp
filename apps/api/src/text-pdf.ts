@@ -9,10 +9,10 @@ const winAnsi: Record<string, number> = {
   '†': 0x86,
   '‡': 0x87,
   '‰': 0x89,
-  'Š': 0x8a,
+  Š: 0x8a,
   '‹': 0x8b,
-  'Œ': 0x8c,
-  'Ž': 0x8e,
+  Œ: 0x8c,
+  Ž: 0x8e,
   '‘': 0x91,
   '’': 0x92,
   '“': 0x93,
@@ -22,11 +22,11 @@ const winAnsi: Record<string, number> = {
   '—': 0x97,
   '˜': 0x98,
   '™': 0x99,
-  'š': 0x9a,
+  š: 0x9a,
   '›': 0x9b,
-  'œ': 0x9c,
-  'ž': 0x9e,
-  'Ÿ': 0x9f,
+  œ: 0x9c,
+  ž: 0x9e,
+  Ÿ: 0x9f,
   ß: 0xdf,
   ä: 0xe4,
   ö: 0xf6,
@@ -62,7 +62,8 @@ export function renderTextPdf(title: string, lines: readonly string[]): Buffer {
     const clean = line.replace(/[\r\n]/gu, ' ');
     if (clean.length <= 90) wrapped.push(clean);
     else {
-      for (let index = 0; index < clean.length; index += 90) wrapped.push(clean.slice(index, index + 90));
+      for (let index = 0; index < clean.length; index += 90)
+        wrapped.push(clean.slice(index, index + 90));
     }
   }
   const pages: string[][] = [];

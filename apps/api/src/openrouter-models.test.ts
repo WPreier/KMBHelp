@@ -11,19 +11,31 @@ describe('openrouter models', () => {
         {
           id: 'expensive/text',
           name: 'Expensive',
-          architecture: { modality: 'text->text', input_modalities: ['text'], output_modalities: ['text'] },
+          architecture: {
+            modality: 'text->text',
+            input_modalities: ['text'],
+            output_modalities: ['text'],
+          },
           pricing: { prompt: '0.000002', completion: '0.000004' },
         },
         {
           id: 'cheap/text',
           name: 'Cheap',
-          architecture: { modality: 'text->text', input_modalities: ['text'], output_modalities: ['text'] },
+          architecture: {
+            modality: 'text->text',
+            input_modalities: ['text'],
+            output_modalities: ['text'],
+          },
           pricing: { prompt: '0.0000001', completion: '0.0000002' },
         },
         {
           id: 'image/out',
           name: 'Image',
-          architecture: { modality: 'text->image', input_modalities: ['text'], output_modalities: ['image'] },
+          architecture: {
+            modality: 'text->image',
+            input_modalities: ['text'],
+            output_modalities: ['image'],
+          },
           pricing: { prompt: '0.00000001', completion: '0' },
         },
       ],

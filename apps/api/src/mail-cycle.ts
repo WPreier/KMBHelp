@@ -218,7 +218,13 @@ export async function runMailCycle(options: {
   }
   const deps = await mailIngestDeps(database, options.env, at, fetchImpl);
   deps.ticketsOnly = true;
-  const remaining = await applyPrecheckRules(mails, settings.mailcheckRules, mailbox, deps, options.env);
+  const remaining = await applyPrecheckRules(
+    mails,
+    settings.mailcheckRules,
+    mailbox,
+    deps,
+    options.env,
+  );
   let created = 0;
   if (!settings.ollamaActive) {
     await noteExternal(options.env, 'informational', 'mailcheck ai inactive');
@@ -434,7 +440,12 @@ async function askLocal(
     return 'declined';
   }
   if (asked.kind === 'close') {
-    await tellMail(deps, mail, 'Kein SUPPORT und keine ANTWORT. Die Mail geht in Junk-E-Mail.', level);
+    await tellMail(
+      deps,
+      mail,
+      'Kein SUPPORT und keine ANTWORT. Die Mail geht in Junk-E-Mail.',
+      level,
+    );
     return 'declined';
   }
   if (asked.kind === 'reply') {
@@ -523,17 +534,6 @@ async function referencedTicket(
     };
   }
   return null;
-}
-
-async function closeFromSender(mail: InboundMail, deps: IngestDeps): Promise<void> {
-  const target = await deps.store.latestOpenFrom(mail.fromEmail);
-  if (!target) {
-    await noteMail(deps, mail, 'Als Abschluss erkannt, aber kein passendes Ticket gefunden.');
-    return;
-  }
-  await deps.store.closeTicket(target.id);
-  await deps.store.addEvent(target.id, 'closed', { source: 'mail' });
-  await noteMail(deps, mail, `Ticket ${target.number} geschlossen.`);
 }
 
 async function notifyModelTimeout(mail: InboundMail, deps: IngestDeps): Promise<void> {
@@ -936,10 +936,7 @@ function boundedMinutes(text: string, fallback: number, min: number, max: number
   return parsed;
 }
 
-async function readMailcheckAiActive(
-  database: Database,
-  env: NodeJS.ProcessEnv,
-): Promise<boolean> {
+async function readMailcheckAiActive(database: Database, env: NodeJS.ProcessEnv): Promise<boolean> {
   try {
     const rows = await database.db
       .select({ value: appSetting.value })
@@ -978,25 +975,14 @@ async function applyPrecheckRules(
     try {
       const moved = await mailbox.moveToInboxChildIfExists(mail.graphId, rule.folder);
       if (moved === 'missing') {
-        logError(
-          `mail rule folder missing: ${rule.folder} (Regel ${rule.source})`,
-          env,
-        );
-        await noteMail(
-          deps,
-          mail,
-          `Vorregel: Ordner ${rule.folder} fehlt. Regel ignoriert.`,
-        );
+        logError(`mail rule folder missing: ${rule.folder} (Regel ${rule.source})`, env);
+        await noteMail(deps, mail, `Vorregel: Ordner ${rule.folder} fehlt. Regel ignoriert.`);
         await noteExternal(env, 'warning', `mail rule folder missing ${rule.folder}`);
         remaining.push(mail);
         continue;
       }
       await noteExternal(env, 'informational', `external graph move rule ${rule.folder}`);
-      await noteMail(
-        deps,
-        mail,
-        `Vorregel: In den Ordner ${rule.folder} verschoben.`,
-      );
+      await noteMail(deps, mail, `Vorregel: In den Ordner ${rule.folder} verschoben.`);
     } catch (error) {
       logError(`mail rule move: ${safeErrorText(error)}`, env);
       remaining.push(mail);

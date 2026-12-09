@@ -115,3 +115,12 @@ Beim Öffnen von `/verwaltung` liest die API die Gruppe `HelpdeskAdmins`. Der Sc
 ## Dateien
 
 Die Auslieferung enthält keine gefüllte Geheimdatei. Auf diesem Entwicklungsrechner liegen Passwort und Zertifikat unter `%LOCALAPPDATA%\kmbhelp\secrets.json`. Die übrigen Werte stehen in `.env` im Projektordner. Diese Datei ist von Git ausgeschlossen. Passwort und Zertifikat gehören nicht hinein, weil der Projektordner auf Google Drive liegt. In Produktion ist der vorgesehene Ort `/etc/kmbhelp/api.env`, Modus `0600`, Benutzer `kmbhelp`.
+
+## Shop-Schnittstelle
+
+| Wert | Auslieferung | Bedeutung |
+|---|---|---|
+| `PARTNER_SHOP_SECRET` | leer | Schlüssel für Anfragen des Shops, mindestens 32 Zeichen. Leer schaltet `/api/v1/partner/shop` ab (503). |
+| `PARTNER_SHOP_IP_ALLOWLIST` | leer | Adressen des Shops. Leer sperrt die Schnittstelle (403). |
+| `PARTNER_SHOP_WEBHOOK_URL` | leer | Ziel der Meldungen an den Shop. Leer sendet nichts. |
+| `PARTNER_SHOP_WEBHOOK_SECRET` | leer | Schlüssel für Meldungen an den Shop, mindestens 32 Zeichen, anderer Wert als `PARTNER_SHOP_SECRET`. |

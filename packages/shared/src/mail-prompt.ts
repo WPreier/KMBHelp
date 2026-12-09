@@ -7,8 +7,7 @@ export const aiProviderNames = ['grok', 'gemini', 'deepseek', 'other'] as const;
 
 export type AiProviderName = (typeof aiProviderNames)[number];
 
-export const defaultInternalMailDomains =
-  'kmb-steuerberatung.at,ght.at,koller-rohrschach.at';
+export const defaultInternalMailDomains = 'kmb-steuerberatung.at,ght.at,koller-rohrschach.at';
 
 /** Legacy JA/NEIN prompt for search/knowledge paths — not used by the mail check. */
 export const defaultMailPrompt = [

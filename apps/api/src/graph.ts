@@ -59,10 +59,7 @@ export type Mailbox = {
    * Moves into an existing inbox child. Does not create the folder.
    * Returns `missing` when the child folder is absent.
    */
-  moveToInboxChildIfExists(
-    graphId: string,
-    folderName: string,
-  ): Promise<'moved' | 'missing'>;
+  moveToInboxChildIfExists(graphId: string, folderName: string): Promise<'moved' | 'missing'>;
   /** Moves into the mailbox Junk-E-Mail / junkemail folder. */
   moveToJunk(graphId: string): Promise<void>;
   /** Original MIME including attachments, or null when Graph cannot deliver it. */
@@ -162,10 +159,16 @@ export function mailerFromEnv(env: NodeJS.ProcessEnv, fetchImpl: GraphFetch = fe
           }),
         },
       );
-      mailboxAccess(config.mailbox, 'entwurf', response.ok ? 'ok' : 'fehler', Date.now() - started, {
-        ...fields,
-        http: response.status,
-      });
+      mailboxAccess(
+        config.mailbox,
+        'entwurf',
+        response.ok ? 'ok' : 'fehler',
+        Date.now() - started,
+        {
+          ...fields,
+          http: response.status,
+        },
+      );
       if (!response.ok) throw new Error('graph draft failed');
       const created: unknown = await response.json().catch(() => null);
       if (
@@ -207,10 +210,16 @@ export function mailerFromEnv(env: NodeJS.ProcessEnv, fetchImpl: GraphFetch = fe
           }),
         },
       );
-      mailboxAccess(config.mailbox, 'versand', response.ok ? 'ok' : 'fehler', Date.now() - started, {
-        ...fields,
-        http: response.status,
-      });
+      mailboxAccess(
+        config.mailbox,
+        'versand',
+        response.ok ? 'ok' : 'fehler',
+        Date.now() - started,
+        {
+          ...fields,
+          http: response.status,
+        },
+      );
       if (!response.ok) throw new Error('graph send failed');
     },
   };
@@ -374,13 +383,7 @@ async function moveToChild(
   const fields = { detail: `ordner=${oneLine(folderName)}` };
   try {
     const token = await accessToken(config, fetchImpl);
-    const destinationId = await inboxChildId(
-      config,
-      fetchImpl,
-      token,
-      folderName,
-      createIfMissing,
-    );
+    const destinationId = await inboxChildId(config, fetchImpl, token, folderName, createIfMissing);
     if (!destinationId) throw new Error('graph folder missing');
     await postMove(config, fetchImpl, token, graphId, destinationId, started, fields);
   } catch (error) {
@@ -469,13 +472,10 @@ async function postMove(
       body: JSON.stringify({ destinationId }),
     },
   );
-  mailboxAccess(
-    config.mailbox,
-    'verschoben',
-    response.ok ? 'ok' : 'fehler',
-    Date.now() - started,
-    { ...fields, http: response.status },
-  );
+  mailboxAccess(config.mailbox, 'verschoben', response.ok ? 'ok' : 'fehler', Date.now() - started, {
+    ...fields,
+    http: response.status,
+  });
   if (!response.ok) throw new Error('graph move failed');
 }
 

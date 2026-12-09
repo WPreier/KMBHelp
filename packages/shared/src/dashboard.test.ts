@@ -76,7 +76,11 @@ describe('dashboard periods', () => {
     expect(own.medianFirstResponseMinutes).toBe(20);
     expect(own.medianResolutionMinutes).toBe(60);
     expect(own.remoteOverruns).toEqual([]);
-    expect(own.slices.find((slice) => slice.key === 'done')).toEqual({ key: 'done', count: 1, percent: 100 });
+    expect(own.slices.find((slice) => slice.key === 'done')).toEqual({
+      key: 'done',
+      count: 1,
+      percent: 100,
+    });
     expect(own.slices.reduce((sum, slice) => sum + slice.percent, 0)).toBe(100);
     const firm = buildDashboard({
       range: 'day',

@@ -14,6 +14,7 @@ import {
   primaryKey,
   text,
   timestamp,
+  uniqueIndex,
   uuid,
 } from 'drizzle-orm/pg-core';
 import type { ChecklistItem } from '@kmbhelp/shared';
@@ -558,3 +559,66 @@ export const appSetting = pgTable('app_setting', {
   key: text('key').primaryKey(),
   value: text('value').notNull(),
 });
+
+export const partnerTicketRef = pgTable(
+  'partner_ticket_ref',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    partner: text('partner').notNull(),
+    shopRef: text('shop_ref').notNull(),
+    ticketId: uuid('ticket_id')
+      .notNull()
+      .references(() => ticket.id),
+    customerNumber: text('customer_number').notNull(),
+    lastState: text('last_state').notNull().default('offen'),
+    lastEventAt: timestamp('last_event_at', { withTimezone: true, mode: 'date' })
+      .notNull()
+      .defaultNow(),
+    createdAt: createdAtColumn(),
+  },
+  (table) => [
+    uniqueIndex('partner_ticket_ref_shop_ref_idx').on(table.partner, table.shopRef),
+    index('partner_ticket_ref_ticket_idx').on(table.ticketId),
+    index('partner_ticket_ref_customer_idx').on(table.partner, table.customerNumber),
+  ],
+);
+
+export const partnerNonce = pgTable(
+  'partner_nonce',
+  {
+    partner: text('partner').notNull(),
+    nonce: text('nonce').notNull(),
+    seenAt: timestamp('seen_at', { withTimezone: true, mode: 'date' }).notNull().defaultNow(),
+  },
+  (table) => [
+    primaryKey({ columns: [table.partner, table.nonce] }),
+    index('partner_nonce_seen_idx').on(table.seenAt),
+  ],
+);
+
+export const partnerOutbox = pgTable(
+  'partner_outbox',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    partner: text('partner').notNull(),
+    ticketId: uuid('ticket_id')
+      .notNull()
+      .references(() => ticket.id),
+    event: text('event').notNull(),
+    payload: jsonb('payload').$type<Record<string, unknown>>().notNull(),
+    attempts: integer('attempts').notNull().default(0),
+    nextAttemptAt: timestamp('next_attempt_at', { withTimezone: true, mode: 'date' })
+      .notNull()
+      .defaultNow(),
+    deliveredAt: timestamp('delivered_at', { withTimezone: true, mode: 'date' }),
+    lastError: text('last_error'),
+    createdAt: createdAtColumn(),
+  },
+  (table) => [
+    index('partner_outbox_due_idx').on(table.deliveredAt, table.nextAttemptAt),
+    check(
+      'partner_outbox_event',
+      sql`${table.event} in ('ticket.status_geaendert', 'ticket.antwort', 'ticket.geschlossen', 'ticket.frist')`,
+    ),
+  ],
+);

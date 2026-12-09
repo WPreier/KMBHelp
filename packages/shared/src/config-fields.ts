@@ -294,6 +294,38 @@ export const configFields: readonly ConfigField[] = [
       'After how many days IP rows in access_log are deleted. The default is 90. The review button on the process page deletes older rows. Public search terms are not stored.',
   },
   {
+    key: 'PARTNER_SHOP_IP_ALLOWLIST',
+    secret: false,
+    textDe:
+      'Adressen oder Netze, die die Shop-Schnittstelle unter /api/v1/partner/shop nutzen dürfen, durch Komma getrennt. Leer sperrt die Schnittstelle.',
+    textEn:
+      'Addresses or networks allowed to use the shop interface under /api/v1/partner/shop, separated by commas. Empty blocks the interface.',
+  },
+  {
+    key: 'PARTNER_SHOP_SECRET',
+    secret: true,
+    textDe:
+      'Gemeinsamer Schlüssel für Anfragen vom Shop an KMBHelp (HMAC-SHA-256). Mindestens 32 Zeichen. Er wird nicht angezeigt und liegt nicht im Git. Leer schaltet die Schnittstelle ab.',
+    textEn:
+      'Shared key for requests from the shop to KMBHelp (HMAC-SHA-256). At least 32 characters. It is not shown and is not stored in git. Empty turns the interface off.',
+  },
+  {
+    key: 'PARTNER_SHOP_WEBHOOK_SECRET',
+    secret: true,
+    textDe:
+      'Gemeinsamer Schlüssel, mit dem der Worker Meldungen an den Shop signiert. Mindestens 32 Zeichen und ein anderer Wert als PARTNER_SHOP_SECRET. Leer sendet keine Meldungen.',
+    textEn:
+      'Shared key the worker uses to sign messages to the shop. At least 32 characters and different from PARTNER_SHOP_SECRET. Empty sends no messages.',
+  },
+  {
+    key: 'PARTNER_SHOP_WEBHOOK_URL',
+    secret: false,
+    textDe:
+      'Adresse, an die der Worker Statusänderungen, Rückfragen und Abschlüsse der Shop-Tickets sendet. Leer sendet keine Meldungen.',
+    textEn:
+      'Address where the worker sends status changes, questions and closures of shop tickets. Empty sends no messages.',
+  },
+  {
     key: 'PUBLIC_ORIGIN',
     secret: false,
     textDe:

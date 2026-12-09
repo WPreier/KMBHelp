@@ -487,7 +487,11 @@ export function MailboxAdminPage() {
       <h2>{copy.mailboxAdminTitle}</h2>
       <p>{copy.mailboxAdminLead}</p>
       <p>
-        <button type="button" disabled={loading || busy !== null} onClick={() => void loadMailbox()}>
+        <button
+          type="button"
+          disabled={loading || busy !== null}
+          onClick={() => void loadMailbox()}
+        >
           {copy.mailboxReload}
         </button>
       </p>
@@ -646,5 +650,9 @@ function htmlToPlain(html: string): string {
   const doc = new DOMParser().parseFromString(html, 'text/html');
   doc.querySelectorAll('script,style').forEach((node) => node.remove());
   const text = doc.body?.textContent ?? '';
-  return text.replace(/\u00a0/gu, ' ').replace(/[ \t]+\n/gu, '\n').replace(/\n{3,}/gu, '\n\n').trim();
+  return text
+    .replace(/\u00a0/gu, ' ')
+    .replace(/[ \t]+\n/gu, '\n')
+    .replace(/\n{3,}/gu, '\n\n')
+    .trim();
 }

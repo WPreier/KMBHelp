@@ -127,6 +127,13 @@
       "when": 1794100000000,
       "tag": "0018_mail_lesson_ignored",
       "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1794200000000,
+      "tag": "0019_partner_shop",
+      "breakpoints": true
     }
   ]
 }

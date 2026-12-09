@@ -192,3 +192,27 @@ Jeder externe Schritt schreibt Syslog: Modellprüfung, Klassifikation, Abruf und
 Automatisch geschlossen wird nur, wenn die Kategorie in `SEARCH_AI_AUTO_REPLY_CATEGORIES` steht, die Konfidenz mindestens 0,85 ist, das Modell zustimmt, der Text keine der maskierten Daten enthält und `faq_slug` eine veröffentlichte FAQ mit Text ist. Die Antwort ist dieser FAQ-Text plus die Ticketnummer. Sonst bleibt das Ticket beim Menschen. Eine Regel-Priorität wird vom Modell nicht herabgestuft.
 
 `GET /api/v1/search` bleibt begrenzt. Öffentlich geht der Suchtext nicht an ein Modell und nicht ins Protokoll. Für einen angemeldeten Mitarbeiter kann das Modell einen Begründungssatz liefern. Treffer auf Tickets verlinken `/mitarbeit/ticket/{nummer}`. Der gespeicherte Suchsatz hängt am Hash der Anfrage, nicht am Klartext.
+
+## 19. Shop-Schnittstelle
+
+Der Webshop legt für jede Entscheidung, die sein Administrator treffen muss, ein Ticket an und schließt es wieder, sobald die Sache im Shop erledigt ist. Basis ist `/api/v1/partner/shop`. Der Code steht in `apps/api/src/partner-shop.ts`. Die ausführliche Beschreibung mit Einrichtung und Tests steht in `docs/shop-schnittstelle.md`.
+
+Jede Anfrage braucht drei Kopfzeilen. `X-PPC-Zeit` ist die Unix-Zeit in Sekunden. `X-PPC-Nonce` ist eine Zufallsfolge aus 16 bis 128 Zeichen (`A-Z a-z 0-9 _ -`). `X-PPC-Signatur` ist HMAC-SHA-256 in Hex mit `PARTNER_SHOP_SECRET` über fünf Zeilen, getrennt durch `\n`: Methode in Großbuchstaben, Pfad mit Abfrage, Zeit, Nonce und SHA-256 des Körpers in Hex (leerer Körper: SHA-256 der leeren Zeichenfolge). Die Zeit darf höchstens 300 Sekunden abweichen. Eine Nonce gilt einmal, sie bleibt 24 Stunden in `partner_nonce`. Zusätzlich muss die Adresse in `PARTNER_SHOP_IP_ALLOWLIST` stehen. Leer sperrt die Schnittstelle. Je Adresse gelten 120 Anfragen pro Minute. Ohne `PARTNER_SHOP_SECRET` mit mindestens 32 Zeichen antwortet jede Anfrage mit 503.
+
+| Aufruf | Zweck |
+|---|---|
+| `GET /health` | Prüft Erreichbarkeit und Signatur. |
+| `POST /tickets` | Legt ein Ticket an. Körper: `shop_ref` (1 bis 64 Zeichen, eindeutig je Shop), `kunde` mit `nummer` und optional `name`, `kategorie` (`admin_entscheidung`, `bestellung`, `kunde`), `prioritaet` (`P1` bis `P4`), `betreff`, `text`, optional `bezug` mit `art`, `id`, `url` und `fristhinweis` als `YYYY-MM-DD`. Unbekannte Felder werden abgelehnt. Antwort 201. Dieselbe `shop_ref` erzeugt kein zweites Ticket, die Antwort ist dann 200 mit `neu: false`. |
+| `GET /tickets/{id}` | Stand eines Shop-Tickets. `{id}` ist die Ticket-ID wie `26-0091`. Tickets ohne Shop-Bezug antworten mit 404. |
+| `GET /tickets?kunde={nummer}` | Alle Shop-Tickets eines Kunden. |
+| `POST /tickets/{id}/kommentare` | Hängt `text` (optional `autor`) an die Bearbeitung an. Ein geschlossenes Ticket antwortet mit 409. |
+| `PATCH /tickets/{id}` | `status` ist `erledigt`, `hinfaellig` oder `offen`, optional `kommentar`. `erledigt` und `hinfaellig` merken den Abschluss vor wie der Knopf Fertig, der Kommentar wird Fazit, wenn noch keines da ist. Der Worker schließt das Ticket am nächsten Werktag um 23:00 Uhr mit Archiv. Ein zweiter Aufruf ändert nichts. `offen` nimmt die Vormerkung zurück und öffnet inaktive oder abgelaufene Tickets. Ein geschlossenes Ticket bleibt geschlossen und antwortet mit 409. |
+| `DELETE /kunden/{nummer}` | Löscht den Kundenbezug: Melder wird „Shop-Kunde (gelöscht)“, die Kundennummer verschwindet. |
+
+Jede Antwort zu einem Ticket enthält `ticket_id`, `nummer`, `shop_ref`, `status` (`offen`, `in_arbeit`, `inaktiv`, `abgelaufen`, `erledigt`, `geschlossen`), `prioritaet`, `kategorie`, `betreff`, `link` auf `/mitarbeit/ticket/{nummer}`, `erstellt`, `geaendert`, `geschlossen` und `neu`. Der Shop speichert `ticket_id` und `link` an seiner Admin-Aktion und zeigt den Link „IT-Ticket {ticket_id}“.
+
+Shop-Tickets haben die Quelle `api`, den Typ `request` und eine der Kategorien `shop_admin_decision`, `shop_order` oder `shop_customer` in der Gruppe Shop. P1 und P2 bleiben, P3 und P4 werden P3. E-Mail und Telefon des Kunden kommen nicht ins Ticket, der Kontakt läuft über den Shop. Der Melder ist „Shop-Kunde {nummer}“, so geht auch keine Mail aus KMBHelp an den Kunden.
+
+Meldungen an den Shop schickt der Worker in jedem Durchlauf. Er vergleicht den Stand jedes offenen Shop-Tickets mit dem zuletzt gemeldeten und schreibt Änderungen in `partner_outbox`. `ticket.status_geaendert` meldet einen neuen Status, `ticket.frist` einen abgelaufenen, `ticket.geschlossen` den Abschluss, jeweils mit `vorher` und `fazit`. `ticket.antwort` meldet eine Rückfrage eines Mitarbeiters mit Text. Was der Shop selbst geändert hat, kommt nicht zurück. Ziel ist `PARTNER_SHOP_WEBHOOK_URL`, Körper `{ id, event, zeit, daten }`, signiert wie oben mit `PARTNER_SHOP_WEBHOOK_SECRET` über den Pfad der Zieladresse. Antwortet der Shop nicht mit 2xx, versucht es der Worker nach 1, 2, 4 Minuten und so weiter, höchstens alle 6 Stunden, und schreibt den Fehler in `error.log`. Die `id` bleibt bei Wiederholungen gleich, damit der Shop doppelte Meldungen erkennt. Ohne Adresse oder Schlüssel sendet der Worker nichts und sammelt auch nichts.
+
+Anhänge nimmt die Schnittstelle noch nicht an.

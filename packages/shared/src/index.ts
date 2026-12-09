@@ -241,10 +241,7 @@ export {
   resolveMailcheckModel,
   type MailcheckModel,
 } from './mailcheck-models.js';
-export {
-  defaultMailcheckPrompt,
-  resolveMailcheckPrompt,
-} from './mailcheck-prompt.js';
+export { defaultMailcheckPrompt, resolveMailcheckPrompt } from './mailcheck-prompt.js';
 export {
   defaultMailcheckRulesText,
   firstMatchingMailcheckRule,
