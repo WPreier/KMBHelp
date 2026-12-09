@@ -77,9 +77,7 @@ export function resolveMailcheckRulesText(value: string | undefined): string {
 
 function parseRuleLine(
   line: string,
-):
-  | { ok: true; pattern: string; folder: string }
-  | { ok: false; errorDe: string; errorEn: string } {
+): { ok: true; pattern: string; folder: string } | { ok: false; errorDe: string; errorEn: string } {
   const quoted = /^"((?:\\.|[^"\\])*)"\s*;\s*"((?:\\.|[^"\\])*)"\s*$/u.exec(line);
   if (quoted) {
     const pattern = unquote(quoted[1] ?? '');
@@ -102,7 +100,10 @@ function parseRuleLine(
     };
   }
   const pattern = line.slice(0, semi).trim().replace(/^"|"$/gu, '');
-  const folder = line.slice(semi + 1).trim().replace(/^"|"$/gu, '');
+  const folder = line
+    .slice(semi + 1)
+    .trim()
+    .replace(/^"|"$/gu, '');
   if (pattern === '' || folder === '') {
     return {
       ok: false,

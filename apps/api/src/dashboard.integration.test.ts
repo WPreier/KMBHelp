@@ -5,8 +5,20 @@ import { randomUUID } from 'node:crypto';
 import type { FastifyInstance } from 'fastify';
 import request from 'supertest';
 import { afterAll, afterEach, describe, expect, it } from 'vitest';
-import { createDatabase, remoteSupportDetail, seedCatalog, supplier, ticket, ticketEvent } from '@kmbhelp/db';
-import { applyMigrations, createTestResidue, createTestStaff, deleteTestResidue } from '@kmbhelp/db/testing';
+import {
+  createDatabase,
+  remoteSupportDetail,
+  seedCatalog,
+  supplier,
+  ticket,
+  ticketEvent,
+} from '@kmbhelp/db';
+import {
+  applyMigrations,
+  createTestResidue,
+  createTestStaff,
+  deleteTestResidue,
+} from '@kmbhelp/db/testing';
 import { loadWorkstationEnv } from '@kmbhelp/shared/env';
 import { TEST_STAFF_HEADER } from './auth.js';
 import { buildApp } from './app.js';
@@ -138,9 +150,12 @@ describe.skipIf(!databaseUrl)('phase 7 against postgres', () => {
     expect(agentView.body.effortMinutes).toBe(25);
     expect(agentView.body.medianFirstResponseMinutes).toBe(15);
     expect(agentView.body.remoteOverruns).toEqual([]);
-    expect(agentView.body.slices.reduce((sum: number, slice: { percent: number }) => sum + slice.percent, 0)).toBe(
-      100,
-    );
+    expect(
+      agentView.body.slices.reduce(
+        (sum: number, slice: { percent: number }) => sum + slice.percent,
+        0,
+      ),
+    ).toBe(100);
     expect(agentView.body.subject).toBeUndefined();
     const leadView = await request(app.server)
       .get('/api/v1/staff/dashboard?range=day')
@@ -154,9 +169,12 @@ describe.skipIf(!databaseUrl)('phase 7 against postgres', () => {
     );
     expect(overrun?.supplierName).toBe(`Dash ${suffix}`);
     expect(overrun?.categoryCode).toBe('printer');
-    expect(leadView.body.slices.reduce((sum: number, slice: { percent: number }) => sum + slice.percent, 0)).toBe(
-      100,
-    );
+    expect(
+      leadView.body.slices.reduce(
+        (sum: number, slice: { percent: number }) => sum + slice.percent,
+        0,
+      ),
+    ).toBe(100);
     expect(JSON.stringify(leadView.body)).not.toContain('bleibt intern');
     const hidden = await request(app.server).get(`/api/v1/staff/tickets/${foreign.number}`);
     expect(hidden.status).toBe(401);

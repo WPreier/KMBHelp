@@ -168,8 +168,7 @@ function memoryStore(faqs: { slug: string; bodyDe: string }[] = []): MailStore &
     },
     async appendReply(ticketId, text) {
       const row = tickets.find((ticket) => ticket.id === ticketId) as
-        | (StoredMailTicket & { workingMarkdown?: string })
-        | undefined;
+        (StoredMailTicket & { workingMarkdown?: string }) | undefined;
       if (!row) return;
       const current = row.workingMarkdown ?? '';
       row.workingMarkdown = `${current}${current.trim() === '' ? '' : '\n\n---\n'}${text}`;
@@ -274,9 +273,7 @@ describe('ingestMail', () => {
     expect(ports.mailer.sent).toHaveLength(2);
     expect(ports.mailer.sent[0]?.subject).toContain('KMBHelp Ticket "26-0001"');
     expect(ports.mailer.sent[0]?.text).toContain('Hallo,');
-    expect(ports.mailer.sent[0]?.text).toContain(
-      'https://helpdesk.kmbcloud.at/mitarbeit/ticket/1',
-    );
+    expect(ports.mailer.sent[0]?.text).toContain('https://helpdesk.kmbcloud.at/mitarbeit/ticket/1');
     expect(ports.mailer.sent[0]?.text).toContain('Die Meldung geht nicht raus.');
     expect(ports.mailer.sent[0]?.attachments?.[0]?.name).toBe('original.eml');
     expect(ports.mailer.sent[1]?.to).toBe('bea@example.com');

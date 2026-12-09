@@ -1,9 +1,19 @@
 // Copyright 2026 KMB Steuerberatung & Partner GmbH
 // SPDX-License-Identifier: Apache-2.0
 
-import { maskPersonalData, parseSupportAnswer, unconfiguredModel, type ModelProvider } from '@kmbhelp/ai';
+import {
+  maskPersonalData,
+  parseSupportAnswer,
+  unconfiguredModel,
+  type ModelProvider,
+} from '@kmbhelp/ai';
 import { appSetting, type Database } from '@kmbhelp/db';
-import { aiProviderName, internalMailDomains, mailPromptText, type AiProviderName } from '@kmbhelp/shared';
+import {
+  aiProviderName,
+  internalMailDomains,
+  mailPromptText,
+  type AiProviderName,
+} from '@kmbhelp/shared';
 import { inArray } from 'drizzle-orm';
 
 export type MailExclusion = 'helpdesk' | 'staff' | 'domain';
@@ -46,7 +56,8 @@ export async function reviewInboundMail(
     helpdeskMailbox: string;
     staffEmails: readonly string[];
     providerName?: AiProviderName | string | undefined;
-    syslog?: ((category: 'informational' | 'warning', message: string) => Promise<void>) | undefined;
+    syslog?:
+      ((category: 'informational' | 'warning', message: string) => Promise<void>) | undefined;
     lessons?: readonly { outcome: 'accepted' | 'rejected'; reason: string }[] | undefined;
   },
 ): Promise<MailVerdict> {
@@ -71,8 +82,9 @@ export async function reviewInboundMail(
   }
   const learned = (deps.lessons ?? [])
     .slice(0, 20)
-    .map((lesson) =>
-      `${lesson.outcome === 'accepted' ? 'JA' : 'NEIN'}: ${maskPersonalData(lesson.reason).slice(0, 200)}`,
+    .map(
+      (lesson) =>
+        `${lesson.outcome === 'accepted' ? 'JA' : 'NEIN'}: ${maskPersonalData(lesson.reason).slice(0, 200)}`,
     )
     .filter((line) => line.length > 4)
     .join('\n');
@@ -94,12 +106,15 @@ export async function reviewInboundMail(
   const parsed = parseSupportAnswer(answer.answer);
   if (!parsed) {
     await deps.syslog?.('warning', `external ${name} review unparsed`);
-    return { is_support: false, excluded: false, held: false, reason: 'unparsed', model: answer.model };
+    return {
+      is_support: false,
+      excluded: false,
+      held: false,
+      reason: 'unparsed',
+      model: answer.model,
+    };
   }
-  await deps.syslog?.(
-    'informational',
-    `external ${name} review ${parsed.support ? 'JA' : 'NEIN'}`,
-  );
+  await deps.syslog?.('informational', `external ${name} review ${parsed.support ? 'JA' : 'NEIN'}`);
   return {
     is_support: parsed.support,
     excluded: false,
@@ -119,7 +134,12 @@ export async function loadReviewSettings(database: Database, env: NodeJS.Process
   const rows = await database.db
     .select({ key: appSetting.key, value: appSetting.value })
     .from(appSetting)
-    .where(inArray(appSetting.key, names.map((name) => `config.${name}`)));
+    .where(
+      inArray(
+        appSetting.key,
+        names.map((name) => `config.${name}`),
+      ),
+    );
   for (const row of rows) stored.set(row.key.slice('config.'.length), row.value);
   const value = (key: string) => stored.get(key) ?? env[key];
   return {

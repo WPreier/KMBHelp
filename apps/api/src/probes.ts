@@ -40,7 +40,13 @@ export function ldapsHost(url: string | undefined): { host: string; port: number
 
 export async function peerFingerprint(host: string, port: number): Promise<string | null> {
   return new Promise((resolve) => {
-    const socket = tls.connect({ host, port, servername: host, rejectUnauthorized: false, timeout: 4000 });
+    const socket = tls.connect({
+      host,
+      port,
+      servername: host,
+      rejectUnauthorized: false,
+      timeout: 4000,
+    });
     const finish = (value: string | null) => {
       socket.destroy();
       resolve(value);

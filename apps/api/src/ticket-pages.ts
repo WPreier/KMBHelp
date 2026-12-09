@@ -442,11 +442,7 @@ export async function sendAssigneeNotice(
   const name = people[0]?.displayName.trim() || email;
   const text = row.body.trim() || row.workingMarkdown?.trim() || '';
   const priority =
-    row.priority === 'p1'
-      ? 'Sehr wichtig'
-      : row.priority === 'p2'
-        ? 'wichtig'
-        : 'bei Gelegenheit';
+    row.priority === 'p1' ? 'Sehr wichtig' : row.priority === 'p2' ? 'wichtig' : 'bei Gelegenheit';
   const created = new Intl.DateTimeFormat('de-AT', {
     timeZone: 'Europe/Vienna',
     dateStyle: 'short',

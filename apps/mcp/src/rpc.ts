@@ -35,7 +35,11 @@ export async function handleRpc(
     const params = message.params;
     const name = params && typeof params === 'object' && 'name' in params ? params.name : '';
     const args =
-      params && typeof params === 'object' && 'arguments' in params && params.arguments && typeof params.arguments === 'object'
+      params &&
+      typeof params === 'object' &&
+      'arguments' in params &&
+      params.arguments &&
+      typeof params.arguments === 'object'
         ? (params.arguments as Record<string, unknown>)
         : {};
     if (typeof name !== 'string') {

@@ -39,12 +39,7 @@ export type LocalMailResult = {
   replyText?: string | null;
 };
 
-export type MailAsk =
-  | LocalMailResult
-  | 'timeout'
-  | 'unreachable'
-  | 'rate_limited'
-  | 'unclear';
+export type MailAsk = LocalMailResult | 'timeout' | 'unreachable' | 'rate_limited' | 'unclear';
 
 export type MailExchange = {
   kind: 'classify' | 'retry' | 'importance';
@@ -257,17 +252,13 @@ async function runAskOllama(options: {
 }): Promise<MailAsk> {
   const openRouterKey = options.openRouterApiKey?.trim() ?? '';
   const useOpenRouter = openRouterKey !== '';
-  const base = useOpenRouter
-    ? openRouterApiUrl
-    : options.baseUrl.trim().replace(/\/$/u, '');
+  const base = useOpenRouter ? openRouterApiUrl : options.baseUrl.trim().replace(/\/$/u, '');
   if (!useOpenRouter && (!/^https?:\/\/[^/\s]+/u.test(base) || base.includes('@'))) {
     return 'unreachable';
   }
   const fetchImpl = options.fetchImpl ?? fetch;
   const timeoutMs = options.timeoutMs ?? mailQueryLimitMs;
-  const model = useOpenRouter
-    ? options.model.trim()
-    : options.model.trim() || defaultOllamaModel;
+  const model = useOpenRouter ? options.model.trim() : options.model.trim() || defaultOllamaModel;
   if (model === '') return 'unreachable';
   if (!(await stillActive(options.continueWhen))) return 'unreachable';
   const target: ChatTarget = {
@@ -295,11 +286,7 @@ async function runAskOllama(options: {
     const importanceText = importancePrompt(options.mail);
     const importance = await chat(fetchImpl, target, importanceText, timeoutMs, 'importance');
     options.trace?.push({ kind: 'importance', prompt: importanceText, answer: shown(importance) });
-    if (
-      importance === 'timeout' ||
-      importance === 'unreachable' ||
-      importance === 'rate_limited'
-    ) {
+    if (importance === 'timeout' || importance === 'unreachable' || importance === 'rate_limited') {
       return importance;
     }
     const read = readImportance(importance);
@@ -337,7 +324,12 @@ async function runProbeOllamaModel(options: {
   if (model === '') return 'missing';
   const openRouterKey = options.openRouterApiKey?.trim() ?? '';
   if (openRouterKey !== '') {
-    return probeOpenRouterModel(options.fetchImpl ?? fetch, openRouterKey, model, options.timeoutMs);
+    return probeOpenRouterModel(
+      options.fetchImpl ?? fetch,
+      openRouterKey,
+      model,
+      options.timeoutMs,
+    );
   }
   const base = options.baseUrl.trim().replace(/\/$/u, '');
   if (!/^https?:\/\/[^/\s]+/u.test(base) || base.includes('@')) return 'unreachable';
@@ -351,9 +343,7 @@ async function runProbeOllamaModel(options: {
     const body: unknown = await response.json();
     const names = modelNames(body);
     if (names.length === 0) return 'unreachable';
-    return names.some((name) => name === model || name.startsWith(`${model}:`))
-      ? 'ok'
-      : 'missing';
+    return names.some((name) => name === model || name.startsWith(`${model}:`)) ? 'ok' : 'missing';
   } catch {
     return 'unreachable';
   }

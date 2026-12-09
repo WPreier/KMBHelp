@@ -62,9 +62,7 @@ describe('local mail review', () => {
       ticketCode: null,
       replyText: null,
     });
-    expect(
-      parseMailAnswer('ANTWORT\nTICKET-ID: 26-0091\nAntworttext: Bitte prüfen.'),
-    ).toEqual({
+    expect(parseMailAnswer('ANTWORT\nTICKET-ID: 26-0091\nAntworttext: Bitte prüfen.')).toEqual({
       kind: 'reply',
       category: null,
       priority: null,
@@ -83,9 +81,7 @@ describe('local mail review', () => {
     expect(parseMailAnswer('Abschluss')).toBeNull();
     expect(parseMailAnswer('FREMD')).toBeNull();
     expect(parseMailAnswer('vielleicht')).toBeNull();
-    expect(
-      parseMailAnswer('SUPPORT\nKATEGORIE: Scanner\nWICHTIGKEIT: P4'),
-    ).toEqual({
+    expect(parseMailAnswer('SUPPORT\nKATEGORIE: Scanner\nWICHTIGKEIT: P4')).toEqual({
       kind: 'support',
       category: 'Scanner',
       priority: null,

@@ -5,7 +5,12 @@ import { randomUUID } from 'node:crypto';
 import request from 'supertest';
 import { afterAll, afterEach, describe, expect, it } from 'vitest';
 import { createDatabase, mailLesson, seedCatalog, ticket } from '@kmbhelp/db';
-import { applyMigrations, createTestResidue, createTestStaff, deleteTestResidue } from '@kmbhelp/db/testing';
+import {
+  applyMigrations,
+  createTestResidue,
+  createTestStaff,
+  deleteTestResidue,
+} from '@kmbhelp/db/testing';
 import { eq } from 'drizzle-orm';
 import { loadWorkstationEnv } from '@kmbhelp/shared/env';
 import { buildApp } from './app.js';
@@ -87,7 +92,10 @@ describe.skipIf(!databaseUrl)('phase 9 against postgres', () => {
       .post(`/api/v1/staff/tickets/${row.number}/done`)
       .set(TEST_STAFF_HEADER, email);
     expect(blocked.status).toBe(503);
-    const still = await database.db.select({ status: ticket.status }).from(ticket).where(eq(ticket.id, row.id));
+    const still = await database.db
+      .select({ status: ticket.status })
+      .from(ticket)
+      .where(eq(ticket.id, row.id));
     expect(still[0]?.status).toBe('open');
 
     connected = true;
@@ -113,7 +121,11 @@ describe.skipIf(!databaseUrl)('phase 9 against postgres', () => {
         body: 'kein Ticket',
         internetMessageId: `<${randomUUID()}@example.com>`,
       })
-      .returning({ id: ticket.id, number: ticket.number, internetMessageId: ticket.internetMessageId });
+      .returning({
+        id: ticket.id,
+        number: ticket.number,
+        internetMessageId: ticket.internetMessageId,
+      });
     const wrong = other[0];
     if (!wrong?.internetMessageId) throw new Error('ticket missing');
     residue.ticketIds.push(wrong.id);
@@ -122,14 +134,19 @@ describe.skipIf(!databaseUrl)('phase 9 against postgres', () => {
       .set(TEST_STAFF_HEADER, email)
       .send({ reason: 'Newsletter' });
     expect(removed.status).toBe(200);
-    const gone = await database.db.select({ id: ticket.id }).from(ticket).where(eq(ticket.id, wrong.id));
+    const gone = await database.db
+      .select({ id: ticket.id })
+      .from(ticket)
+      .where(eq(ticket.id, wrong.id));
     expect(gone).toHaveLength(0);
     const lesson = await database.db
       .select({ outcome: mailLesson.outcome, reason: mailLesson.reason })
       .from(mailLesson)
       .where(eq(mailLesson.internetMessageId, wrong.internetMessageId));
     expect(lesson[0]).toEqual({ outcome: 'rejected', reason: 'Newsletter' });
-    await database.db.delete(mailLesson).where(eq(mailLesson.internetMessageId, wrong.internetMessageId));
+    await database.db
+      .delete(mailLesson)
+      .where(eq(mailLesson.internetMessageId, wrong.internetMessageId));
     await app.close();
   });
 });

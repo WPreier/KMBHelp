@@ -5,7 +5,13 @@ import { rename, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { eq } from 'drizzle-orm';
 import { appSetting, type Database } from '@kmbhelp/db';
-import { enqueueFileLog, flushFileLogs, logDirectory, logFilePath, type LogFile } from './file-log.js';
+import {
+  enqueueFileLog,
+  flushFileLogs,
+  logDirectory,
+  logFilePath,
+  type LogFile,
+} from './file-log.js';
 import { noteExternal, syslogOffset } from './syslog.js';
 
 const files: LogFile[] = ['activity', 'error', 'mail', 'ki'];

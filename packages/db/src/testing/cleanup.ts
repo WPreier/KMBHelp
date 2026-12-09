@@ -23,7 +23,10 @@ export async function rememberTicketNumber(
   number: number,
   residue: TestResidue,
 ): Promise<void> {
-  const found = await database.pool.query<{ id: string }>('select id from ticket where number = $1', [number]);
+  const found = await database.pool.query<{ id: string }>(
+    'select id from ticket where number = $1',
+    [number],
+  );
   const id = found.rows[0]?.id;
   if (id && !residue.ticketIds.includes(id)) residue.ticketIds.push(id);
 }
@@ -61,7 +64,10 @@ export async function sweepTestArtifacts(database: Database): Promise<void> {
   await deleteTracked(database, createTestResidue(), true);
 }
 
-export async function deleteTickets(database: Database, ticketIds: readonly string[]): Promise<void> {
+export async function deleteTickets(
+  database: Database,
+  ticketIds: readonly string[],
+): Promise<void> {
   if (ticketIds.length === 0) return;
   await deleteTracked(
     database,
@@ -76,7 +82,11 @@ export async function deleteTickets(database: Database, ticketIds: readonly stri
   );
 }
 
-async function deleteTracked(database: Database, residue: TestResidue, sweep: boolean): Promise<void> {
+async function deleteTracked(
+  database: Database,
+  residue: TestResidue,
+  sweep: boolean,
+): Promise<void> {
   const client = await database.pool.connect();
   try {
     await client.query('begin');
@@ -139,9 +149,10 @@ async function deleteTracked(database: Database, residue: TestResidue, sweep: bo
       await client.query(
         `delete from mail_lesson where internet_message_id ~* '@example\\.(com|invalid)>?$'`,
       );
-      await client.query(`delete from faq_article where slug like 'phase6-%' or slug = any($1::text[])`, [
-        textList(residue.faqSlugs),
-      ]);
+      await client.query(
+        `delete from faq_article where slug like 'phase6-%' or slug = any($1::text[])`,
+        [textList(residue.faqSlugs)],
+      );
       await client.query(
         `delete from knowledge_article
           where (title = 'Intern' and body = 'Rohtext')
@@ -149,18 +160,30 @@ async function deleteTracked(database: Database, residue: TestResidue, sweep: bo
       );
       await client.query('delete from access_log where user_agent = $1', ['a'.repeat(160)]);
     } else if (residue.faqSlugs.length > 0) {
-      await client.query('delete from faq_article where slug = any($1::text[])', [residue.faqSlugs]);
+      await client.query('delete from faq_article where slug = any($1::text[])', [
+        residue.faqSlugs,
+      ]);
     }
 
     await client.query(
       'update knowledge_article set source_ticket_id = null where source_ticket_id = any($1::uuid[])',
       [uuidList(ticketIds)],
     );
-    await client.query('delete from access_log where ticket_id = any($1::uuid[])', [uuidList(ticketIds)]);
-    await client.query('delete from ticket_event where ticket_id = any($1::uuid[])', [uuidList(ticketIds)]);
-    await client.query('delete from procurement where ticket_id = any($1::uuid[])', [uuidList(ticketIds)]);
-    await client.query('delete from change_detail where ticket_id = any($1::uuid[])', [uuidList(ticketIds)]);
-    await client.query('delete from backup_test_detail where ticket_id = any($1::uuid[])', [uuidList(ticketIds)]);
+    await client.query('delete from access_log where ticket_id = any($1::uuid[])', [
+      uuidList(ticketIds),
+    ]);
+    await client.query('delete from ticket_event where ticket_id = any($1::uuid[])', [
+      uuidList(ticketIds),
+    ]);
+    await client.query('delete from procurement where ticket_id = any($1::uuid[])', [
+      uuidList(ticketIds),
+    ]);
+    await client.query('delete from change_detail where ticket_id = any($1::uuid[])', [
+      uuidList(ticketIds),
+    ]);
+    await client.query('delete from backup_test_detail where ticket_id = any($1::uuid[])', [
+      uuidList(ticketIds),
+    ]);
     await client.query('delete from security_incident_detail where ticket_id = any($1::uuid[])', [
       uuidList(ticketIds),
     ]);
@@ -168,31 +191,54 @@ async function deleteTracked(database: Database, residue: TestResidue, sweep: bo
       'delete from remote_support_detail where ticket_id = any($1::uuid[]) or supplier_id = any($2::uuid[])',
       [uuidList(ticketIds), uuidList(supplierIds)],
     );
-    await client.query('delete from ticket_history where ticket_id = any($1::uuid[])', [uuidList(ticketIds)]);
-    await client.query('delete from ticket_file where ticket_id = any($1::uuid[])', [uuidList(ticketIds)]);
-    await client.query('delete from partner_outbox where ticket_id = any($1::uuid[])', [uuidList(ticketIds)]);
-    await client.query('delete from partner_ticket_ref where ticket_id = any($1::uuid[])', [uuidList(ticketIds)]);
+    await client.query('delete from ticket_history where ticket_id = any($1::uuid[])', [
+      uuidList(ticketIds),
+    ]);
+    await client.query('delete from ticket_file where ticket_id = any($1::uuid[])', [
+      uuidList(ticketIds),
+    ]);
+    await client.query('delete from partner_outbox where ticket_id = any($1::uuid[])', [
+      uuidList(ticketIds),
+    ]);
+    await client.query('delete from partner_ticket_ref where ticket_id = any($1::uuid[])', [
+      uuidList(ticketIds),
+    ]);
     await client.query('delete from ticket where id = any($1::uuid[])', [uuidList(ticketIds)]);
     await client.query(
       'update supplier set approved_by_staff_id = null where approved_by_staff_id = any($1::uuid[])',
       [uuidList(staffIds)],
     );
     await client.query('delete from supplier where id = any($1::uuid[])', [uuidList(supplierIds)]);
-    await client.query('delete from staff_skill where staff_id = any($1::uuid[])', [uuidList(staffIds)]);
-    await client.query('delete from staff_category where staff_id = any($1::uuid[])', [uuidList(staffIds)]);
-    await client.query('delete from session where staff_id = any($1::uuid[])', [uuidList(staffIds)]);
-    await client.query('delete from webauthn_credential where staff_id = any($1::uuid[])', [uuidList(staffIds)]);
-    await client.query('delete from webauthn_challenge where staff_id = any($1::uuid[])', [uuidList(staffIds)]);
-    await client.query('delete from staff_search where staff_id = any($1::uuid[])', [uuidList(staffIds)]);
-    await client.query('update ticket_event set actor_staff_id = null where actor_staff_id = any($1::uuid[])', [
+    await client.query('delete from staff_skill where staff_id = any($1::uuid[])', [
       uuidList(staffIds),
     ]);
-    await client.query('update certificate set owner_staff_id = null where owner_staff_id = any($1::uuid[])', [
+    await client.query('delete from staff_category where staff_id = any($1::uuid[])', [
       uuidList(staffIds),
     ]);
-    await client.query('update portal set owner_staff_id = null where owner_staff_id = any($1::uuid[])', [
+    await client.query('delete from session where staff_id = any($1::uuid[])', [
       uuidList(staffIds),
     ]);
+    await client.query('delete from webauthn_credential where staff_id = any($1::uuid[])', [
+      uuidList(staffIds),
+    ]);
+    await client.query('delete from webauthn_challenge where staff_id = any($1::uuid[])', [
+      uuidList(staffIds),
+    ]);
+    await client.query('delete from staff_search where staff_id = any($1::uuid[])', [
+      uuidList(staffIds),
+    ]);
+    await client.query(
+      'update ticket_event set actor_staff_id = null where actor_staff_id = any($1::uuid[])',
+      [uuidList(staffIds)],
+    );
+    await client.query(
+      'update certificate set owner_staff_id = null where owner_staff_id = any($1::uuid[])',
+      [uuidList(staffIds)],
+    );
+    await client.query(
+      'update portal set owner_staff_id = null where owner_staff_id = any($1::uuid[])',
+      [uuidList(staffIds)],
+    );
     await client.query(
       'update retention_location set owner_staff_id = null where owner_staff_id = any($1::uuid[])',
       [uuidList(staffIds)],
@@ -201,7 +247,9 @@ async function deleteTracked(database: Database, residue: TestResidue, sweep: bo
       'delete from login_audit where staff_id = any($1::uuid[]) or lower(email) = any($2::text[])',
       [uuidList(staffIds), textList(emails)],
     );
-    await client.query('delete from activity_log where lower(actor) = any($1::text[])', [textList(emails)]);
+    await client.query('delete from activity_log where lower(actor) = any($1::text[])', [
+      textList(emails),
+    ]);
     await client.query('delete from staff where id = any($1::uuid[])', [uuidList(staffIds)]);
 
     await client.query('alter table ticket_event enable trigger ticket_event_append_only');

@@ -100,7 +100,14 @@ export function zonedDateTime(
   for (let attempt = 0; attempt < 4; attempt += 1) {
     const date = new Date(utc);
     const parts = zoneParts(date, timeZone);
-    const seen = Date.UTC(parts.year, parts.month - 1, parts.day, parts.hour, parts.minute, parts.second);
+    const seen = Date.UTC(
+      parts.year,
+      parts.month - 1,
+      parts.day,
+      parts.hour,
+      parts.minute,
+      parts.second,
+    );
     const wanted = Date.UTC(year, month - 1, day, hour, minute, 0);
     if (seen === wanted) return date;
     utc += wanted - seen;
@@ -130,7 +137,11 @@ export function periodBounds(
   if (range === 'week') {
     const index = weekdayMondayIndex(zonedDateTime(year, month, day, 12, 0, timeZone), timeZone);
     const monday = shiftDate(today, -index);
-    const [mondayYear, mondayMonth, mondayDay] = monday.split('-').map(Number) as [number, number, number];
+    const [mondayYear, mondayMonth, mondayDay] = monday.split('-').map(Number) as [
+      number,
+      number,
+      number,
+    ];
     return { from: zonedDateTime(mondayYear, mondayMonth, mondayDay, 0, 0, timeZone), to: now };
   }
   if (range === 'month') return { from: zonedDateTime(year, month, 1, 0, 0, timeZone), to: now };
@@ -205,7 +216,10 @@ function sharePercents(counts: readonly number[]): number[] {
   let left = 100 - floors.reduce((sum, value) => sum + value, 0);
   const order = exact
     .map((value, index) => ({ index, fraction: value - Math.floor(value) }))
-    .sort((leftItem, rightItem) => rightItem.fraction - leftItem.fraction || leftItem.index - rightItem.index);
+    .sort(
+      (leftItem, rightItem) =>
+        rightItem.fraction - leftItem.fraction || leftItem.index - rightItem.index,
+    );
   for (const item of order) {
     if (left <= 0) break;
     const current = floors[item.index] ?? 0;

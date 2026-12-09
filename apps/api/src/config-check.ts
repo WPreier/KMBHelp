@@ -559,12 +559,7 @@ export async function checkConfigField(
   if (key === 'MAILCHECK_AI_MODEL' || key === 'SEARCH_MODEL_NAME') {
     const model = value.trim();
     if (key === 'SEARCH_MODEL_NAME' && model === '') {
-      return line(
-        key,
-        'ok',
-        'Noch kein Suchmodell gesetzt.',
-        'No search model is set yet.',
-      );
+      return line(key, 'ok', 'Noch kein Suchmodell gesetzt.', 'No search model is set yet.');
     }
     const chosen = model || 'gemma4:12b';
     if (key === 'MAILCHECK_AI_MODEL') {
@@ -614,7 +609,9 @@ export async function checkConfigField(
       value.trim() === ''
         ? 'Kein SMTP-Benutzer. Das passt zu MAIL_SMTP_LOGIN none.'
         : 'Ein SMTP-Benutzer ist gesetzt.',
-      value.trim() === '' ? 'No SMTP user. That matches MAIL_SMTP_LOGIN none.' : 'An SMTP user is set.',
+      value.trim() === ''
+        ? 'No SMTP user. That matches MAIL_SMTP_LOGIN none.'
+        : 'An SMTP user is set.',
     );
   }
   if (key === 'MAIL_SMTP_PASSWD') {

@@ -75,12 +75,8 @@
           "name": "access_log_ticket_id_ticket_id_fk",
           "tableFrom": "access_log",
           "tableTo": "ticket",
-          "columnsFrom": [
-            "ticket_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["ticket_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         }
@@ -237,12 +233,8 @@
           "name": "backup_test_detail_ticket_id_ticket_id_fk",
           "tableFrom": "backup_test_detail",
           "tableTo": "ticket",
-          "columnsFrom": [
-            "ticket_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["ticket_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         }
@@ -319,12 +311,8 @@
           "name": "catalog_item_category_code_category_code_fk",
           "tableFrom": "catalog_item",
           "tableTo": "category",
-          "columnsFrom": [
-            "category_code"
-          ],
-          "columnsTo": [
-            "code"
-          ],
+          "columnsFrom": ["category_code"],
+          "columnsTo": ["code"],
           "onDelete": "no action",
           "onUpdate": "no action"
         },
@@ -332,12 +320,8 @@
           "name": "catalog_item_skill_code_skill_code_fk",
           "tableFrom": "catalog_item",
           "tableTo": "skill",
-          "columnsFrom": [
-            "skill_code"
-          ],
-          "columnsTo": [
-            "code"
-          ],
+          "columnsFrom": ["skill_code"],
+          "columnsTo": ["code"],
           "onDelete": "no action",
           "onUpdate": "no action"
         }
@@ -389,12 +373,8 @@
           "name": "category_default_skill_code_skill_code_fk",
           "tableFrom": "category",
           "tableTo": "skill",
-          "columnsFrom": [
-            "default_skill_code"
-          ],
-          "columnsTo": [
-            "code"
-          ],
+          "columnsFrom": ["default_skill_code"],
+          "columnsTo": ["code"],
           "onDelete": "no action",
           "onUpdate": "no action"
         }
@@ -441,12 +421,8 @@
           "name": "certificate_owner_staff_id_staff_id_fk",
           "tableFrom": "certificate",
           "tableTo": "staff",
-          "columnsFrom": [
-            "owner_staff_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["owner_staff_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         }
@@ -517,12 +493,8 @@
           "name": "change_detail_ticket_id_ticket_id_fk",
           "tableFrom": "change_detail",
           "tableTo": "ticket",
-          "columnsFrom": [
-            "ticket_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["ticket_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         }
@@ -703,12 +675,8 @@
           "name": "knowledge_article_source_ticket_id_ticket_id_fk",
           "tableFrom": "knowledge_article",
           "tableTo": "ticket",
-          "columnsFrom": [
-            "source_ticket_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["source_ticket_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         }
@@ -890,12 +858,8 @@
           "name": "procurement_ticket_id_ticket_id_fk",
           "tableFrom": "procurement",
           "tableTo": "ticket",
-          "columnsFrom": [
-            "ticket_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["ticket_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         },
@@ -903,12 +867,8 @@
           "name": "procurement_supplier_id_supplier_id_fk",
           "tableFrom": "procurement",
           "tableTo": "supplier",
-          "columnsFrom": [
-            "supplier_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["supplier_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         }
@@ -1005,12 +965,8 @@
           "name": "remote_support_detail_ticket_id_ticket_id_fk",
           "tableFrom": "remote_support_detail",
           "tableTo": "ticket",
-          "columnsFrom": [
-            "ticket_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["ticket_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         },
@@ -1018,12 +974,8 @@
           "name": "remote_support_detail_supplier_id_supplier_id_fk",
           "tableFrom": "remote_support_detail",
           "tableTo": "supplier",
-          "columnsFrom": [
-            "supplier_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["supplier_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         }
@@ -1149,12 +1101,8 @@
           "name": "security_incident_detail_ticket_id_ticket_id_fk",
           "tableFrom": "security_incident_detail",
           "tableTo": "ticket",
-          "columnsFrom": [
-            "ticket_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["ticket_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         }
@@ -1213,12 +1161,8 @@
           "name": "session_staff_id_staff_id_fk",
           "tableFrom": "session",
           "tableTo": "staff",
-          "columnsFrom": [
-            "staff_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["staff_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         }
@@ -1337,9 +1281,7 @@
         "staff_email_unique": {
           "name": "staff_email_unique",
           "nullsNotDistinct": false,
-          "columns": [
-            "email"
-          ]
+          "columns": ["email"]
         }
       },
       "policies": {},
@@ -1406,12 +1348,8 @@
           "name": "staff_search_staff_id_staff_id_fk",
           "tableFrom": "staff_search",
           "tableTo": "staff",
-          "columnsFrom": [
-            "staff_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["staff_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         }
@@ -1445,12 +1383,8 @@
           "name": "staff_skill_staff_id_staff_id_fk",
           "tableFrom": "staff_skill",
           "tableTo": "staff",
-          "columnsFrom": [
-            "staff_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["staff_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         },
@@ -1458,12 +1392,8 @@
           "name": "staff_skill_skill_code_skill_code_fk",
           "tableFrom": "staff_skill",
           "tableTo": "skill",
-          "columnsFrom": [
-            "skill_code"
-          ],
-          "columnsTo": [
-            "code"
-          ],
+          "columnsFrom": ["skill_code"],
+          "columnsTo": ["code"],
           "onDelete": "no action",
           "onUpdate": "no action"
         }
@@ -1471,10 +1401,7 @@
       "compositePrimaryKeys": {
         "staff_skill_staff_id_skill_code_pk": {
           "name": "staff_skill_staff_id_skill_code_pk",
-          "columns": [
-            "staff_id",
-            "skill_code"
-          ]
+          "columns": ["staff_id", "skill_code"]
         }
       },
       "uniqueConstraints": {},
@@ -1568,12 +1495,8 @@
           "name": "supplier_approved_by_staff_id_staff_id_fk",
           "tableFrom": "supplier",
           "tableTo": "staff",
-          "columnsFrom": [
-            "approved_by_staff_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["approved_by_staff_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         }
@@ -1812,12 +1735,8 @@
           "name": "ticket_category_code_category_code_fk",
           "tableFrom": "ticket",
           "tableTo": "category",
-          "columnsFrom": [
-            "category_code"
-          ],
-          "columnsTo": [
-            "code"
-          ],
+          "columnsFrom": ["category_code"],
+          "columnsTo": ["code"],
           "onDelete": "no action",
           "onUpdate": "no action"
         },
@@ -1825,12 +1744,8 @@
           "name": "ticket_catalog_code_catalog_item_code_fk",
           "tableFrom": "ticket",
           "tableTo": "catalog_item",
-          "columnsFrom": [
-            "catalog_code"
-          ],
-          "columnsTo": [
-            "code"
-          ],
+          "columnsFrom": ["catalog_code"],
+          "columnsTo": ["code"],
           "onDelete": "no action",
           "onUpdate": "no action"
         },
@@ -1838,12 +1753,8 @@
           "name": "ticket_assigned_staff_id_staff_id_fk",
           "tableFrom": "ticket",
           "tableTo": "staff",
-          "columnsFrom": [
-            "assigned_staff_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["assigned_staff_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         }
@@ -1853,23 +1764,17 @@
         "ticket_number_unique": {
           "name": "ticket_number_unique",
           "nullsNotDistinct": false,
-          "columns": [
-            "number"
-          ]
+          "columns": ["number"]
         },
         "ticket_internet_message_id_unique": {
           "name": "ticket_internet_message_id_unique",
           "nullsNotDistinct": false,
-          "columns": [
-            "internet_message_id"
-          ]
+          "columns": ["internet_message_id"]
         },
         "ticket_secret_token_unique": {
           "name": "ticket_secret_token_unique",
           "nullsNotDistinct": false,
-          "columns": [
-            "secret_token"
-          ]
+          "columns": ["secret_token"]
         }
       },
       "policies": {},
@@ -1963,12 +1868,8 @@
           "name": "ticket_event_ticket_id_ticket_id_fk",
           "tableFrom": "ticket_event",
           "tableTo": "ticket",
-          "columnsFrom": [
-            "ticket_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["ticket_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         },
@@ -1976,12 +1877,8 @@
           "name": "ticket_event_actor_staff_id_staff_id_fk",
           "tableFrom": "ticket_event",
           "tableTo": "staff",
-          "columnsFrom": [
-            "actor_staff_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["actor_staff_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         }
@@ -2040,12 +1937,8 @@
           "name": "webauthn_challenge_staff_id_staff_id_fk",
           "tableFrom": "webauthn_challenge",
           "tableTo": "staff",
-          "columnsFrom": [
-            "staff_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["staff_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         }

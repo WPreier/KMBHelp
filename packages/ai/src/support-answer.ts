@@ -11,9 +11,13 @@ export function parseSupportAnswer(text: string): { support: boolean; reason: st
   if (!first) return null;
   const token = first.replace(/^["„“]+|["“”]+$/gu, '').trim();
   const head = token.toUpperCase();
-  const support = head === 'JA' || head.startsWith('JA ') || head.startsWith('JA.') || head.startsWith('JA:');
+  const support =
+    head === 'JA' || head.startsWith('JA ') || head.startsWith('JA.') || head.startsWith('JA:');
   const reject =
-    head === 'NEIN' || head.startsWith('NEIN ') || head.startsWith('NEIN.') || head.startsWith('NEIN:');
+    head === 'NEIN' ||
+    head.startsWith('NEIN ') ||
+    head.startsWith('NEIN.') ||
+    head.startsWith('NEIN:');
   if (!support && !reject) return null;
   const inline = token.replace(/^(JA|NEIN)\b[:.\s-]*/iu, '').trim();
   const reason = (inline || lines.slice(1).join(' ')).replace(/\s+/gu, ' ').trim().slice(0, 300);
