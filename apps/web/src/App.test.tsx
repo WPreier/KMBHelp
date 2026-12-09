@@ -391,7 +391,7 @@ describe('placeholder page', () => {
         </LocaleProvider>
       </MemoryRouter>,
     );
-    expect(await screen.findByText('Die Daten konnten nicht geladen werden.')).toBeTruthy();
+    expect(await screen.findByText('Dafür ist eine Anmeldung nötig.')).toBeTruthy();
     expect(screen.queryByRole('heading', { name: 'Dienste' })).toBeNull();
     expect(screen.queryByRole('button', { name: 'Test jetzt durchführen und prüfen' })).toBeNull();
   });
@@ -481,6 +481,10 @@ describe('placeholder page', () => {
             prompt: 'Lies diese E-Mail.',
             model: 'gemma4:12b',
             models: ['gemma4:12b', 'gemma4:26b', 'qwen3.8:27b'],
+            openRouterModel: '',
+            openRouterModels: [],
+            openRouterReady: false,
+            provider: 'ollama',
             active: true,
           });
         }
