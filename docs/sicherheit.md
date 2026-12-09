@@ -79,6 +79,7 @@ Die Verwaltung liest `HelpdeskAdmins` und gleicht sie über die E-Mail-Adresse m
 8. Anhänge: Typallowlist, Größenlimit, kein Ausführen. Hinweis in der Oberfläche: keine Mandantenbelege in den Helpdesk, dafür den freigegebenen Mandantenkanal.
 9. Rate-Limit auf anonyme POST-Endpunkte und auf die KI-Suche.
 10. Audit-Ereignisse sind append-only. Kein Update, kein Delete aus der Anwendung heraus. Die einzige Ausnahme ist eine Fehlinterpretation: genau dieses Ticket aus einer Mail wird gelöscht, der Grund bleibt in `mail_lesson`, und künftig erzeugt diese Mail kein Ticket. Alle anderen Ereignisse bleiben append-only.
+11. Die Shop-Schnittstelle `/api/v1/partner/shop` nimmt nur signierte Anfragen (HMAC-SHA-256 mit `PARTNER_SHOP_SECRET`, Zeitfenster 300 Sekunden, Nonce einmalig für 24 Stunden) aus `PARTNER_SHOP_IP_ALLOWLIST` an. Leere Liste oder fehlender Schlüssel sperren sie. Sie sieht nur Tickets mit Shop-Bezug. Meldungen an den Shop signiert der Worker mit einem eigenen Schlüssel `PARTNER_SHOP_WEBHOOK_SECRET`. Beide Schlüssel liegen nur in der Serverkonfiguration, nicht im Git. Kontaktdaten der Shop-Kunden kommen nicht ins Ticket.
 
 ## Nachweise, die ein Ticket erzeugen können muss
 

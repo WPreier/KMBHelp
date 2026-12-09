@@ -257,6 +257,27 @@ export const categories: readonly CategorySeed[] = [
     labelEn: 'Software',
     defaultSkillCode: 'procurement',
   },
+  {
+    code: 'shop_admin_decision',
+    groupCode: 'shop',
+    labelDe: 'Shop: Admin-Entscheidung',
+    labelEn: 'Shop: admin decision',
+    defaultSkillCode: 'procurement',
+  },
+  {
+    code: 'shop_order',
+    groupCode: 'shop',
+    labelDe: 'Shop: Bestellung und Lieferant',
+    labelEn: 'Shop: order and supplier',
+    defaultSkillCode: 'procurement',
+  },
+  {
+    code: 'shop_customer',
+    groupCode: 'shop',
+    labelDe: 'Shop: Kundenanfrage',
+    labelEn: 'Shop: customer request',
+    defaultSkillCode: 'procurement',
+  },
 ];
 
 export const catalogItems: readonly CatalogItemSeed[] = [

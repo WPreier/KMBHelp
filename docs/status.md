@@ -214,6 +214,7 @@ Die App ist in Betrieb. Diese Phase härtet sie, prüft sie an echten Vorgängen
 - [x] Konfiguration: `MAILCHECK_AI_*` statt `MAILCHECK_KI_*`, Gruppen nach Präfix mit Rahmen und Auf-/Zuklappen
 - [x] Apache License 2.0: `LICENSE`, `NOTICE`, `docs/lizenz.md`, SPDX in den Quelldateien, `license` in den Paketen
 - [x] Hersteller und Autoren in `docs/hersteller.md`, `NOTICE`, README und `package.json` (Ing. Wolfgang Preier / Penguin Power Communication; Co-Autor Auto / Cursor Composer)
+- [x] Shop-Schnittstelle `/api/v1/partner/shop` mit HMAC-Signatur, Nonce, IP-Liste, Idempotenz über `shop_ref`, Abschluss per `PATCH` und signierten Meldungen an den Shop über `partner_outbox`. Beschrieben in `docs/schnittstellen.md` Abschnitt 19. Die Schlüssel `PARTNER_SHOP_SECRET` und `PARTNER_SHOP_WEBHOOK_SECRET` trägt Wolfgang auf dem Server ein
 - [ ] Härtung, Praxistest und Notfallblatt
 
 Start: `pnpm dev`. Die Seiten stehen auf `http://127.0.0.1:5173/verwaltung/tests`. Ein Benutzer ohne Helpdesk-Gruppe erhält von der API 401.

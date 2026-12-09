@@ -17,6 +17,8 @@ const secretKeys = [
   'SEARCH_AI_API_KEY',
   'OPENROUTER_API_KEY',
   'MCP_SERVICE_TOKEN',
+  'PARTNER_SHOP_SECRET',
+  'PARTNER_SHOP_WEBHOOK_SECRET',
   'LOCAL_ADMIN_PASSWORD',
   'MAIL_SMTP_PASSWD',
 ];
@@ -65,6 +67,8 @@ const shownKeys = [
   'MAIL_SMTP_TO',
   'MAIL_NOTICE_DIGEST',
   'MAIL_NOTICE_DIGEST_HOUR',
+  'PARTNER_SHOP_IP_ALLOWLIST',
+  'PARTNER_SHOP_WEBHOOK_URL',
 ];
 
 export type Check = ConfigurationReport['checks'][number];

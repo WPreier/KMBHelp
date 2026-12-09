@@ -6,6 +6,7 @@ import { adoptLegacyConfig, loadEnvFileIfPresent, loadWorkstationEnv } from '@km
 import { runMailCycle } from '@kmbhelp/api/mail-cycle';
 import { maybeRotateLogs } from '@kmbhelp/api/log-rotate';
 import { runTicketArchive } from '@kmbhelp/api/ticket-archive';
+import { runPartnerShop } from '@kmbhelp/api/partner-shop';
 import { workerStartupEvent } from './worker.js';
 
 loadEnvFileIfPresent(new URL('../../../.env', import.meta.url));
@@ -31,6 +32,7 @@ async function tick(): Promise<void> {
     if (result.slot) lastSlot = result.slot;
     await runTicketArchive({ database, env: process.env });
     await maybeRotateLogs({ database, env: process.env });
+    await runPartnerShop({ database, env: process.env });
   } catch {
     process.stderr.write(
       `${JSON.stringify({ level: 'error', component: 'kmbhelp-worker', event: 'cycle_failed' })}\n`,

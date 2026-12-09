@@ -82,6 +82,7 @@ async function deleteTracked(database: Database, residue: TestResidue, sweep: bo
     await client.query('begin');
     await client.query('alter table ticket_event disable trigger ticket_event_append_only');
     await client.query('alter table login_audit disable trigger login_audit_append_only');
+    await client.query('alter table ticket_history disable trigger ticket_history_append_only');
 
     const staff = await client.query<{ id: string; email: string }>(
       sweep
@@ -167,6 +168,10 @@ async function deleteTracked(database: Database, residue: TestResidue, sweep: bo
       'delete from remote_support_detail where ticket_id = any($1::uuid[]) or supplier_id = any($2::uuid[])',
       [uuidList(ticketIds), uuidList(supplierIds)],
     );
+    await client.query('delete from ticket_history where ticket_id = any($1::uuid[])', [uuidList(ticketIds)]);
+    await client.query('delete from ticket_file where ticket_id = any($1::uuid[])', [uuidList(ticketIds)]);
+    await client.query('delete from partner_outbox where ticket_id = any($1::uuid[])', [uuidList(ticketIds)]);
+    await client.query('delete from partner_ticket_ref where ticket_id = any($1::uuid[])', [uuidList(ticketIds)]);
     await client.query('delete from ticket where id = any($1::uuid[])', [uuidList(ticketIds)]);
     await client.query(
       'update supplier set approved_by_staff_id = null where approved_by_staff_id = any($1::uuid[])',
@@ -201,6 +206,7 @@ async function deleteTracked(database: Database, residue: TestResidue, sweep: bo
 
     await client.query('alter table ticket_event enable trigger ticket_event_append_only');
     await client.query('alter table login_audit enable trigger login_audit_append_only');
+    await client.query('alter table ticket_history enable trigger ticket_history_append_only');
     await client.query('commit');
   } catch (error) {
     await client.query('rollback');
