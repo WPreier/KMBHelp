@@ -525,17 +525,6 @@ async function referencedTicket(
   return null;
 }
 
-async function closeFromSender(mail: InboundMail, deps: IngestDeps): Promise<void> {
-  const target = await deps.store.latestOpenFrom(mail.fromEmail);
-  if (!target) {
-    await noteMail(deps, mail, 'Als Abschluss erkannt, aber kein passendes Ticket gefunden.');
-    return;
-  }
-  await deps.store.closeTicket(target.id);
-  await deps.store.addEvent(target.id, 'closed', { source: 'mail' });
-  await noteMail(deps, mail, `Ticket ${target.number} geschlossen.`);
-}
-
 async function notifyModelTimeout(mail: InboundMail, deps: IngestDeps): Promise<void> {
   const to = deps.mailErrorTo ?? defaultMailErrorTo;
   const subject = 'KMBHelp: Die KI-Prüfung hat zu lange gedauert';

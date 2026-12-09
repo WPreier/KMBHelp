@@ -21,5 +21,6 @@ KMBHelp entsteht im Auftrag der **KMB Steuerberatung & Partner GmbH**. Die Marke
 |---|---|
 | Autor / Hersteller | Ing. Wolfgang Preier (Penguin Power Communication) |
 | Co-Autor | Auto (Cursor Composer), Coding-Agent von Cursor |
+| Co-Autor Shop-Schnittstelle | Claude (Anthropic, Modell Claude Opus 5.5) über Claude Code: `apps/api/src/partner-shop.ts`, Tests, Migration 0019, `docs/shop-schnittstelle.md` (seit V 0.4.31) |
 
 Die Apache-2.0-Lizenz steht in [`LICENSE`](../LICENSE). Kurzfassung und SPDX: [`lizenz.md`](lizenz.md). Hinweisdatei: [`NOTICE`](../NOTICE).

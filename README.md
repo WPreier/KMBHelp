@@ -5,7 +5,7 @@ Paket für **KMB Steuerberatung & Partner GmbH**.
 **Lizenz:** [Apache License 2.0](LICENSE) — Open Source. Details in [`docs/lizenz.md`](docs/lizenz.md) und [`NOTICE`](NOTICE).
 
 **Hersteller:** Ing. Wolfgang Preier, Penguin Power Communication, Sportplatzgasse 3, 7441 Pilgersdorf, Österreich · https://ppc.at · preier@ppc.at · +43 664 8585826  
-**Autoren:** Ing. Wolfgang Preier · Co-Autor Auto (Cursor Composer) — siehe [`docs/hersteller.md`](docs/hersteller.md).
+**Autoren:** Ing. Wolfgang Preier · Co-Autor Auto (Cursor Composer) · Co-Autor der Shop-Schnittstelle Claude (Anthropic) — siehe [`docs/hersteller.md`](docs/hersteller.md).
 
 Markenname der Anwendung: **KMBHelp**
 Host und DNS-Name: `helpdesk.kmbcloud.at`
@@ -26,6 +26,7 @@ Die fachliche Vorgabe steht in `docs/` und in `PROMPT.md`. Phase 3 meldet Staff 
 | [docs/ticketkatalog.md](docs/ticketkatalog.md) | Fachfälle, Priorität, Katalog. |
 | [docs/prozesse/](docs/prozesse/) | Ein Markdown pro Prozess. |
 | [docs/lizenz.md](docs/lizenz.md) | Apache-2.0-Lizenz, NOTICE, SPDX in den Quelldateien. |
+| [docs/shop-schnittstelle.md](docs/shop-schnittstelle.md) | Schnittstelle zum Webshop: Aufrufe, Signatur, Meldungen, Einrichtung, Tests. |
 | [docs/hersteller.md](docs/hersteller.md) | Hersteller, Adresse, Web, E-Mail, Telefon, Autoren. |
 | [LICENSE](LICENSE) | Volltext der Apache License 2.0. |
 

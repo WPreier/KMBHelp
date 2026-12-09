@@ -986,29 +986,6 @@ async function assertAccount(
     .where(eq(staff.id, staffId));
 }
 
-async function requireMember(
-  directory: Directory,
-  database: Database,
-  request: FastifyRequest,
-  staffId: string,
-  email: string,
-  method: 'totp' | 'webauthn',
-): Promise<void> {
-  let membership: 'member' | 'absent';
-  try {
-    membership = await directory.assertMembership(email);
-  } catch (error) {
-    if (error instanceof DirectoryUnavailable) {
-      throw new PublicError(503, 'directory_unavailable', publicErrors.directoryUnavailable);
-    }
-    throw error;
-  }
-  if (membership !== 'member') {
-    await writeAudit(database, request, staffId, email, method, 'not_member');
-    throw denied();
-  }
-}
-
 async function replaceSession(
   database: Database,
   staffId: string,

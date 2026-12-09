@@ -195,7 +195,7 @@ Automatisch geschlossen wird nur, wenn die Kategorie in `SEARCH_AI_AUTO_REPLY_CA
 
 ## 19. Shop-Schnittstelle
 
-Der Webshop legt für jede Entscheidung, die sein Administrator treffen muss, ein Ticket an und schließt es wieder, sobald die Sache im Shop erledigt ist. Basis ist `/api/v1/partner/shop`. Der Code steht in `apps/api/src/partner-shop.ts`.
+Der Webshop legt für jede Entscheidung, die sein Administrator treffen muss, ein Ticket an und schließt es wieder, sobald die Sache im Shop erledigt ist. Basis ist `/api/v1/partner/shop`. Der Code steht in `apps/api/src/partner-shop.ts`. Die ausführliche Beschreibung mit Einrichtung und Tests steht in `docs/shop-schnittstelle.md`.
 
 Jede Anfrage braucht drei Kopfzeilen. `X-PPC-Zeit` ist die Unix-Zeit in Sekunden. `X-PPC-Nonce` ist eine Zufallsfolge aus 16 bis 128 Zeichen (`A-Z a-z 0-9 _ -`). `X-PPC-Signatur` ist HMAC-SHA-256 in Hex mit `PARTNER_SHOP_SECRET` über fünf Zeilen, getrennt durch `\n`: Methode in Großbuchstaben, Pfad mit Abfrage, Zeit, Nonce und SHA-256 des Körpers in Hex (leerer Körper: SHA-256 der leeren Zeichenfolge). Die Zeit darf höchstens 300 Sekunden abweichen. Eine Nonce gilt einmal, sie bleibt 24 Stunden in `partner_nonce`. Zusätzlich muss die Adresse in `PARTNER_SHOP_IP_ALLOWLIST` stehen. Leer sperrt die Schnittstelle. Je Adresse gelten 120 Anfragen pro Minute. Ohne `PARTNER_SHOP_SECRET` mit mindestens 32 Zeichen antwortet jede Anfrage mit 503.
 

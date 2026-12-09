@@ -8,9 +8,9 @@ import {
   syslogHostSetting,
   syslogNameSetting,
   syslogOffsetSetting,
-  syslogFacilities,
   syslogPortSetting,
 } from '@kmbhelp/shared';
+import type { syslogFacilities } from '@kmbhelp/shared';
 import { syslogAppName, syslogFacility, syslogOffset, syslogTarget } from './syslog.js';
 
 export type StoredSyslog = {

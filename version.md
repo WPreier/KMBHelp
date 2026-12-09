@@ -27,7 +27,7 @@ Gezählt wird nur diese Datei. Die `version` in `package.json` bleibt `0.0.0` un
 
 ### V 0.4.31 — 09.12.2026
 
-Shop-Schnittstelle `/api/v1/partner/shop` (Abschnitt 19 in `docs/schnittstellen.md`): Tickets aus dem Shop mit Signatur und Idempotenz, automatischer Abschluss per `PATCH` als erledigt, Meldungen an den Shop über den Worker. Neue Tabellen `partner_ticket_ref`, `partner_nonce`, `partner_outbox` (Migration 0019), Kategorien der Gruppe Shop, Konfiguration `PARTNER_SHOP_*`.
+Shop-Schnittstelle `/api/v1/partner/shop` (Abschnitt 19 in `docs/schnittstellen.md`): Tickets aus dem Shop mit Signatur und Idempotenz, automatischer Abschluss per `PATCH` als erledigt, Meldungen an den Shop über den Worker. Neue Tabellen `partner_ticket_ref`, `partner_nonce`, `partner_outbox` (Migration 0019), Kategorien der Gruppe Shop, Konfiguration `PARTNER_SHOP_*`. Ausführlich in `docs/shop-schnittstelle.md`. Co-Autor der Schnittstelle: Claude (Anthropic). Der Mail-Worker hat keine Mittagspause, der Test folgt jetzt `WORKER_SCHEDULE`. Fünf Lint-Fehler (ungenutzter Code) entfernt.
 
 ### V 0.4.30 — 08.12.2026
 

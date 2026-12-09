@@ -1,5 +1,6 @@
 // Copyright 2026 KMB Steuerberatung & Partner GmbH
 // SPDX-License-Identifier: Apache-2.0
+// Co-author of the shop interface: Claude (Anthropic) via Claude Code, see docs/hersteller.md.
 
 import { createHash, createHmac, randomBytes, timingSafeEqual } from 'node:crypto';
 import {
