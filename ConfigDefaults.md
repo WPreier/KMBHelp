@@ -79,6 +79,7 @@ Jeder Eintrag hat eine kurze Erklärung, ein Feld zum Ändern und einen eigenen 
 | `CALENDAR_DELAY_P1` | `0` | Minuten nach dem Anlegen, wann ein P1-Termin beginnt. |
 | `CALENDAR_DELAY_P2` | `60` | Minuten nach dem Anlegen, wann ein P2-Termin beginnt. |
 | `CALENDAR_DELAY_P3` | `240` | Minuten nach dem Anlegen, wann ein P3-Termin beginnt. |
+| `CRA_DIR` | leer / `/var/lib/kmbhelp/cra` | Ablage für CRA-Evidence und Seal-Nachweise. |
 | `WORKER_SCHEDULE` | `00:00-08:00=30,08:00-17:00=10,17:00-24:00=30` | Abruf bei Microsoft 365. `0` ist eine Pause. Die Uhr ist `SYSLOG_UTC_OFFSET`. |
 | `ACCESS_LOG_RETENTION_DAYS` | `90` | Danach löscht der Review-Lauf die IP-Zeilen in `access_log`. `activity_log` bleibt. |
 | `SEARCH_AI_PROVIDER` | `grok` | Nur der Name. Erlaubt sind grok, gemini, deepseek, other. Die Adresse ist `SEARCH_AI_ENDPOINT`. |
@@ -123,4 +124,7 @@ Die Auslieferung enthält keine gefüllte Geheimdatei. Auf diesem Entwicklungsre
 | `PARTNER_SHOP_SECRET` | leer | Schlüssel für Anfragen des Shops, mindestens 32 Zeichen. Leer schaltet `/api/v1/partner/shop` ab (503). |
 | `PARTNER_SHOP_IP_ALLOWLIST` | leer | Adressen des Shops. Leer sperrt die Schnittstelle (403). |
 | `PARTNER_SHOP_WEBHOOK_URL` | leer | Ziel der Meldungen an den Shop. Leer sendet nichts. |
+| `PPCSEAL_CLIENT` | leer | Mandanten-UUID für seals.ppc.at (Platzhalter). |
+| `PPCSEAL_SECRET` | leer | HMAC-Schlüssel hex 64 Zeichen; nur Serverdatei. |
+| `PPCSEAL_URL` | `https://seals.ppc.at` | Lokal/Test: `http://127.0.0.1:8092`. |
 | `PARTNER_SHOP_WEBHOOK_SECRET` | leer | Schlüssel für Meldungen an den Shop, mindestens 32 Zeichen, anderer Wert als `PARTNER_SHOP_SECRET`. |

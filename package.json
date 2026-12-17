@@ -24,10 +24,12 @@
     "catalog:import": "tsx scripts/catalog-transfer.ts import",
     "db:generate": "pnpm --filter @kmbhelp/db db:generate",
     "install:helpdesk": "tsx scripts/install.ts",
-    "security:report": "node scripts/security-report.mjs"
+    "security:report": "node scripts/security-report.mjs",
+    "cra:evidence": "tsx scripts/cra-evidence.ts"
   },
   "devDependencies": {
     "@kmbhelp/db": "workspace:*",
+    "@kmbhelp/ppcseal": "workspace:*",
     "@kmbhelp/shared": "workspace:*",
     "@eslint/js": "^9.39.1",
     "@types/node": "catalog:",

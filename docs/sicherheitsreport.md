@@ -36,6 +36,7 @@ pnpm outdated -r
 | Passkey WebAuthn `@simplewebauthn/*` | Authenticator wählt u. a. **ES256** (ECDSA P-256), **RS256** (RSA), **Ed25519** | gemischt | Registrierung bevorzugt Ed25519, dann ES256, dann RS256. Siehe Migrationspfad. |
 | Token-/Eingabe-Hashes | SHA-256 | ok | Nur Fingerabdruck, kein Passwort-Ersatz. |
 | Shop-Partner API | HMAC-SHA-256 (Anfrage + Webhook) | aktuell | Kein RSA; Schlüssel getrennt (`PARTNER_SHOP_SECRET` / `PARTNER_SHOP_WEBHOOK_SECRET`). |
+| CRA-Versiegelung | HMAC-SHA-256 an `ppc-sealservice` (`@kmbhelp/ppcseal`) | aktuell | Nur Hashes; siehe `docs/cra/versiegelung.md`. |
 | Zufall | `node:crypto` `randomBytes` | ok | |
 | LDAPS | TLS des Node-/OpenSSL-Stacks + CA-Datei `madc1.crt` | abhängig vom Host | Zertifikat des Domänencontrollers kann noch RSA sein; das steuert die Domäne, nicht KMBHelp-Code. |
 | HTTPS vor der App | nginx/Apache + Zertifikat unter `/etc/kmbhelp/tls/` | abhängig vom Host | Vorlagen: TLS 1.2/1.3 und moderne Cipher; Live-Config auf dem Server nach Deploy prüfen/übernehmen. |

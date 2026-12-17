@@ -44,6 +44,7 @@ const shownWhenEmpty: Record<string, string> = {
   MAIL_SMTP_LOGIN: 'none',
   MAIL_SMTP_TO: 'helpdesk@ppc.at',
   MAIL_NOTICE_DIGEST_HOUR: '7',
+  PPCSEAL_URL: 'https://seals.ppc.at',
   TICKET_FILE_TYPES: defaultTicketFileTypes,
   TICKET_FILE_MAX_BYTES: String(defaultTicketFileBytes),
 };
@@ -278,6 +279,14 @@ export const configFields: readonly ConfigField[] = [
       'Minutes after creation when a P3 appointment starts. The default is 240, four hours after creation.',
   },
   {
+    key: 'CRA_DIR',
+    secret: false,
+    textDe:
+      'Verzeichnis für CRA-Evidence und Siegel-Nachweise. Leer: Produktion /var/lib/kmbhelp/cra, Entwicklung %LOCALAPPDATA%\\kmbhelp\\cra. Siehe docs/cra/README.md.',
+    textEn:
+      'Directory for CRA evidence and seal proofs. Empty: production /var/lib/kmbhelp/cra, development %LOCALAPPDATA%\\kmbhelp\\cra. See docs/cra/README.md.',
+  },
+  {
     key: 'WORKER_SCHEDULE',
     secret: false,
     textDe:
@@ -324,6 +333,30 @@ export const configFields: readonly ConfigField[] = [
       'Adresse, an die der Worker Statusänderungen, Rückfragen und Abschlüsse der Shop-Tickets sendet. Leer sendet keine Meldungen.',
     textEn:
       'Address where the worker sends status changes, questions and closures of shop tickets. Empty sends no messages.',
+  },
+  {
+    key: 'PPCSEAL_CLIENT',
+    secret: false,
+    textDe:
+      'Mandanten-UUID für ppc-sealservice (seals.ppc.at). Leer: kein Versiegeln. Anlegen auf dem Seal-Server; Platzhalter bis dahin leer lassen.',
+    textEn:
+      'Tenant UUID for ppc-sealservice (seals.ppc.at). Empty: no sealing. Create on the seal server; leave empty as placeholder until then.',
+  },
+  {
+    key: 'PPCSEAL_SECRET',
+    secret: true,
+    textDe:
+      'HMAC-Schlüssel (64 Hex-Zeichen, 32 Bytes) für ppc-sealservice. Nur in /etc/kmbhelp/kmbhelp.env bzw. secrets.json, nicht im Git. Leer: kein Versiegeln.',
+    textEn:
+      'HMAC key (64 hex chars, 32 bytes) for ppc-sealservice. Only in /etc/kmbhelp/kmbhelp.env or secrets.json, not in git. Empty: no sealing.',
+  },
+  {
+    key: 'PPCSEAL_URL',
+    secret: false,
+    textDe:
+      'Basisadresse von ppc-sealservice. Produktion https://seals.ppc.at, lokal/Test http://127.0.0.1:8092.',
+    textEn:
+      'Base URL of ppc-sealservice. Production https://seals.ppc.at, local/test http://127.0.0.1:8092.',
   },
   {
     key: 'PUBLIC_ORIGIN',

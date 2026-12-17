@@ -85,6 +85,10 @@ Die Verwaltung liest `HelpdeskAdmins` und gleicht sie über die E-Mail-Adresse m
 
 Eigenes Krypto-Inventar, Migrationspfad für RSA/ECDSA (WebAuthn, TLS) und TOTP sowie der jederzeitige Report stehen in `docs/sicherheitsreport.md`. Erzeugen: `pnpm security:report`. Das laufende Sicherheitsbild bleibt in `docs/nachtwache.md`.
 
+## CRA (Cyber Resilience Act)
+
+KMBHelp als Produkt mit digitalen Elementen: Nachweisrahmen und Versiegelung über ppc-sealservice in `docs/cra/`. Evidence: `pnpm cra:evidence` (optional `--seal`). Ablage Produktion `/var/lib/kmbhelp/cra/`, nicht öffentlich. Meldeweg: `SECURITY.md`.
+
 ## Nachweise, die ein Ticket erzeugen können muss
 
 Zeitstempel, Wer, Quelle (mail, web, app, phone, walkin, api), Priorität und Begründung, Bearbeiter, jede Statusänderung, Kalendereintrag-Id, ob KI geantwortet hat, Schließung, Wiedereröffnung.

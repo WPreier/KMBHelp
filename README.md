@@ -23,6 +23,8 @@ Die fachliche Vorgabe steht in `docs/` und in `PROMPT.md`. Phase 3 meldet Staff 
 | [docs/stack-entscheidung.md](docs/stack-entscheidung.md) | Warum TypeScript, PostgreSQL, Fastify, Vite, Expo. |
 | [docs/sicherheit.md](docs/sicherheit.md) | WTBG, DSGVO, was öffentlich sein darf und was nicht. |
 | [docs/sicherheitsreport.md](docs/sicherheitsreport.md) | Krypto-Inventar, RSA/ECDSA-Migration, `pnpm security:report`. |
+| [docs/cra/](docs/cra/) | CRA-Nachweise, SBOM, Versiegelung mit ppc-sealservice (`pnpm cra:evidence`). |
+| [SECURITY.md](SECURITY.md) | Schwachstellen melden (Hersteller PPC). |
 | [docs/schnittstellen.md](docs/schnittstellen.md) | Mail, Web, Admin, API, MCP, Graph, AD. |
 | [docs/ticketkatalog.md](docs/ticketkatalog.md) | Fachfälle, Priorität, Katalog. |
 | [docs/prozesse/](docs/prozesse/) | Ein Markdown pro Prozess. |

@@ -1,0 +1,27 @@
+# Schwachstellenbewertungen (VEX-Vorstufe) für KMBHelp.
+# status: betroffen | nicht_betroffen | behoben | in_arbeit
+# Nach jeder Änderung: pnpm cra:evidence (und --seal bei gesetztem Mandanten).
+
+[[bewertung]]
+id = "drizzle-orm-sqli"
+paket = "drizzle-orm"
+status = "behoben"
+fassung = ">=0.45.4"
+begründung = "Identifier-Injection laut Advisory; Stand packages/db und apps/api ^0.45.4."
+frist = ""
+
+[[bewertung]]
+id = "expo-toolchain-bundle"
+paket = "expo (transitive)"
+status = "in_arbeit"
+fassung = "apps/mobile"
+begründung = "Viele pnpm-audit-Treffer hängen an der Expo-Toolchain. Produktion (api/web/worker) getrennt bewerten; Mobile-Major geplant."
+frist = "2027-03-31"
+
+[[bewertung]]
+id = "totp-hmac-sha1"
+paket = "apps/api totp"
+status = "in_arbeit"
+fassung = "RFC-6238-Default"
+begründung = "HMAC-SHA-1 ist Authenticator-Standard, kein Signatur-RSA. Migration SHA-256 laut docs/sicherheitsreport.md."
+frist = "2027-06-30"
