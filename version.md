@@ -1,6 +1,6 @@
 # Version
 
-Aktueller Stand: **V 0.4.35**
+Aktueller Stand: **V 0.4.36**
 
 | | |
 |---|---|
@@ -17,13 +17,17 @@ Die Fassung wird `V 0.1.1` geschrieben. Die drei Stellen sind Major, Minor und P
 |---|---|---|
 | 0 | Major | Erst wenn der Kunde tatsächlich mit KMBHelp arbeitet. |
 | 4 | Minor | Nur wenn Wolfgang das ausdrücklich sagt. Am 07.11.2026 Minor 2, am 26.11.2026 Minor 3, am 08.12.2026 Minor 4. |
-| 35 | Patch | Bei jedem Update, das auf den Server `kmbhelp` kommt. Der Patchstand läuft weiter und beginnt nicht wieder bei 0. |
+| 36 | Patch | Bei jedem Update, das auf den Server `kmbhelp` kommt. Der Patchstand läuft weiter und beginnt nicht wieder bei 0. |
 
-Ein Update ist ein Commit, der auf `kmbhelp` eingespielt wird. Im selben Commit steht der neue Abschnitt in dieser Datei. Die nächste Änderung wird **V 0.4.36**. Die Minor-Stelle bleibt 4, bis Wolfgang eine weitere Minor freigibt. Die Major-Stelle bleibt 0, bis der Kunde damit arbeitet. Die erste Major danach heißt **V 1.0.0**.
+Ein Update ist ein Commit, der auf `kmbhelp` eingespielt wird. Im selben Commit steht der neue Abschnitt in dieser Datei. Die nächste Änderung wird **V 0.4.37**. Die Minor-Stelle bleibt 4, bis Wolfgang eine weitere Minor freigibt. Die Major-Stelle bleibt 0, bis der Kunde damit arbeitet. Die erste Major danach heißt **V 1.0.0**.
 
 Gezählt wird nur diese Datei. Die `version` in `package.json` bleibt `0.0.0` und ist keine Kundenfassung.
 
 ## Änderungen
+
+### V 0.4.36 — 20.12.2026
+
+MCP und Shop werden Gegenstellen in einer Datei. Produktion `/etc/kmbhelp/peers.json`, Arbeitsplatz `%LOCALAPPDATA%\kmbhelp\peers.json`. Jede Gegenstelle hat einen eigenen Schlüssel, eine Allowlist und einen Bereich. `pnpm peers:convert` übernimmt `MCP_SERVICE_TOKEN` und die Shop-Werte, überschreibt eine vorhandene Datei nicht und gibt keine Geheimnisse aus. Solange die Datei fehlt, gelten die bisherigen Einzelwerte. Die API kann TLS und ein Client-Zertifikat laden. Ohne Zertifikatsdateien bleibt der interne Weg HTTP. Die interne CA verlangt ein Client-Zertifikat; dieses Zertifikat liegt hier nicht vor. SeDat und Seda auf dem Server werden von diesem Stand nicht umgeschrieben.
 
 ### V 0.4.35 — 20.12.2026
 

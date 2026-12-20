@@ -554,12 +554,68 @@ export const configFields: readonly ConfigField[] = [
       'The key of a provider that uses SEARCH_AI_ENDPOINT. It is not shown. Microsoft 365 Copilot has no such key. The Graph app client secret and the application token do not belong in this field.',
   },
   {
+    key: 'API_TLS_CERT',
+    secret: false,
+    textDe:
+      'Pfad zum Serverzertifikat der API. Leer lässt die API bei HTTP. Ein neuer Wert gilt nach dem Neustart. Das Zertifikat kommt von der internen Stelle, nicht aus diesem Feld als Text.',
+    textEn:
+      'Path to the API server certificate. Empty keeps the API on HTTP. A new value applies after a restart. The certificate comes from the internal issuer, not as text in this field.',
+  },
+  {
+    key: 'API_TLS_CLIENT_CA',
+    secret: false,
+    textDe:
+      'Pfad zur CA, die das Client-Zertifikat der Gegenstelle prüft. Leer verlangt kein Client-Zertifikat. Zusammen mit API_TLS_REQUIRE_CLIENT gilt der Wert nach dem Neustart.',
+    textEn:
+      'Path to the CA that checks the peer client certificate. Empty does not require a client certificate. Together with API_TLS_REQUIRE_CLIENT the value applies after a restart.',
+  },
+  {
+    key: 'API_TLS_KEY',
+    secret: false,
+    textDe:
+      'Pfad zum privaten Schlüssel der API. Die Datei bleibt außerhalb von Git. Leer lässt die API bei HTTP, solange auch API_TLS_CERT leer ist.',
+    textEn:
+      'Path to the API private key. The file stays out of git. Empty keeps the API on HTTP while API_TLS_CERT is also empty.',
+  },
+  {
+    key: 'API_TLS_REQUIRE_CLIENT',
+    secret: false,
+    textDe:
+      '1, on oder true verlangt ein Client-Zertifikat. Dafür muss API_TLS_CLIENT_CA gesetzt sein. Leer oder aus lässt die Verbindung ohne Client-Zertifikat zu, wenn die API TLS spricht.',
+    textEn:
+      '1, on or true requires a client certificate. API_TLS_CLIENT_CA must then be set. Empty or off accepts a TLS connection without a client certificate.',
+  },
+  {
+    key: 'API_TLS_REQUIRED',
+    secret: false,
+    textDe:
+      '1, on oder true lässt die API nicht starten, solange API_TLS_CERT oder API_TLS_KEY fehlt. Leer startet die API weiter mit HTTP, wenn keine TLS-Dateien gesetzt sind.',
+    textEn:
+      '1, on or true stops the API unless API_TLS_CERT and API_TLS_KEY are set. Empty still starts HTTP when no TLS files are set.',
+  },
+  {
+    key: 'MCP_IP_ALLOWLIST',
+    secret: false,
+    textDe:
+      'Adressen oder Netze für den MCP-Dienst nach der Konversion, durch Komma getrennt. Leer nimmt die Konversion ADMIN_IP_ALLOWLIST. Die API liest die Liste aus der Gegenstellen-Datei, nicht aus diesem Feld.',
+    textEn:
+      'Addresses or networks for the MCP service after conversion, separated by commas. Empty makes conversion use ADMIN_IP_ALLOWLIST. The API reads the list from the peers file, not from this field.',
+  },
+  {
     key: 'MCP_SERVICE_TOKEN',
     secret: true,
     textDe:
-      'Dienst-Token für die MCP-Werkzeuge. Mindestens 16 Zeichen. Er ist kein Mitarbeiter. Er wird nicht angezeigt und liegt nicht im Git. Die API liest ihn erst nach einem Neustart. Dieselbe Zeichenfolge steht in der Cursor-Konfiguration, nicht in diesem Feld als Klartext im Repository.',
+      'Dienst-Token für die MCP-Werkzeuge. Mindestens 16 Zeichen. Er ist kein Mitarbeiter. Er wird nicht angezeigt und liegt nicht im Git. Solange keine Gegenstellen-Datei da ist, gilt dieser Wert. Danach steht derselbe Wert in der Datei, und die Cursor-Konfiguration behält ihn.',
     textEn:
-      'Service token for the MCP tools. At least 16 characters. It is not a staff account. It is not shown and is not stored in git. The API reads it after a restart. The same value belongs in the Cursor configuration, not in the repository.',
+      'Service token for the MCP tools. At least 16 characters. It is not a staff account. It is not shown and is not stored in git. Until a peers file exists, this value applies. After that the same value lives in the file, and the Cursor configuration keeps it.',
+  },
+  {
+    key: 'PEERS_FILE',
+    secret: false,
+    textDe:
+      'Pfad zur Gegenstellen-Datei. Leer heißt lokal %LOCALAPPDATA%\\kmbhelp\\peers.json und auf dem Server /etc/kmbhelp/peers.json. Die Datei enthält die Schlüssel und liegt nicht im Git.',
+    textEn:
+      'Path to the peers file. Empty means %LOCALAPPDATA%\\kmbhelp\\peers.json locally and /etc/kmbhelp/peers.json on the server. The file holds the keys and stays out of git.',
   },
   {
     key: 'SEARCH_AI_AVV_REFERENCE',

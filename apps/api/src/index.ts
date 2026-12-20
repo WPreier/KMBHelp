@@ -3,8 +3,10 @@
 
 import { createDatabase } from '@kmbhelp/db';
 import { adoptLegacyConfig, loadEnvFileIfPresent, loadWorkstationEnv } from '@kmbhelp/shared/env';
+import { readApiTls } from './api-tls.js';
 import { readRuntimeAuth } from './auth.js';
 import { buildApp } from './app.js';
+import { loadServicePeers } from './peers.js';
 import { inspectConfiguration } from './configuration.js';
 import { reportChecks } from './operations.js';
 import { readPort } from './port.js';
@@ -24,6 +26,15 @@ try {
   process.exit(1);
 }
 
+let tlsEnabled = false;
+try {
+  tlsEnabled = readApiTls() !== null;
+} catch (error) {
+  const text = error instanceof Error ? error.message : 'API TLS configuration is invalid';
+  process.stderr.write(`${text}\n`);
+  process.exit(1);
+}
+
 const app = buildApp({
   databaseUrl: process.env.DATABASE_URL,
   logger: true,
@@ -35,6 +46,9 @@ const host = process.env.API_HOST?.trim() || '127.0.0.1';
 
 try {
   await app.listen({ port, host });
+  app.log.info(tlsEnabled ? 'api listens with TLS' : 'api listens without TLS');
+  const peers = loadServicePeers();
+  if (peers) app.log.info(`api reads ${peers.peers.length} service peers`);
 } catch (error) {
   app.log.error({ err: error }, 'api failed to start');
   process.exit(1);

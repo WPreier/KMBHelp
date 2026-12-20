@@ -18,6 +18,7 @@ import { z } from 'zod';
 import { logError } from './file-log.js';
 import { createRateLimiter, PublicError } from './http.js';
 import { ipAllowed, viewerAddress } from './network.js';
+import { shopPeerConfig } from './peers.js';
 import { proxyClientAddress } from './proxy-protocol.js';
 
 /** The only partner so far. The column stays generic for a later second partner. */
@@ -42,6 +43,8 @@ export type PartnerShopConfig = {
 };
 
 export function partnerShopConfigFromEnv(env: NodeJS.ProcessEnv): PartnerShopConfig {
+  const fromFile = shopPeerConfig(env);
+  if (fromFile) return fromFile;
   return {
     secret: env.PARTNER_SHOP_SECRET?.trim() ?? '',
     webhookSecret: env.PARTNER_SHOP_WEBHOOK_SECRET?.trim() ?? '',
@@ -241,7 +244,7 @@ export type PartnerShopOptions = {
 
 export function registerPartnerShop(app: FastifyInstance, options: PartnerShopOptions): void {
   const env = options.env ?? process.env;
-  const config = options.config ?? partnerShopConfigFromEnv(env);
+  const shopConfig = (): PartnerShopConfig => options.config ?? partnerShopConfigFromEnv(env);
   const now = options.now ?? (() => new Date());
   const limiter = createRateLimiter(120, 60_000);
 
@@ -271,6 +274,7 @@ export function registerPartnerShop(app: FastifyInstance, options: PartnerShopOp
       );
 
       scope.addHook('onRequest', async (request) => {
+        const config = shopConfig();
         if (config.secret.length < minimumSecretLength) {
           throw new PublicError(503, 'partner_not_configured', partnerErrors.notConfigured);
         }
@@ -306,7 +310,7 @@ export function registerPartnerShop(app: FastifyInstance, options: PartnerShopOp
         ) {
           throw new PublicError(401, 'invalid_signature', partnerErrors.signature);
         }
-        const expected = partnerSignature(config.secret, {
+        const expected = partnerSignature(shopConfig().secret, {
           method: request.method,
           path: request.url,
           time,

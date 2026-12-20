@@ -7,6 +7,10 @@
 # Die API darf nicht über 127.0.0.1 erreicht werden.
 # proxy_protocol.outbound bleibt global "v2". Die KMBHelp-API liest den
 # PROXY-Vorspann, wenn der Socket von API_HOST oder Loopback kommt.
+# Solange die API kein Zertifikat hat, bleibt der Upstream HTTP.
+# Nach API_TLS_CERT wird daraus https://192.0.2.10:3000 mit
+# upstream_mtls_cert, upstream_mtls_key und upstream_mtls_ca.
+# Die Live-Datei /etc/sedat/sedat.toml schreibt ein KMBHelp-Update nicht um.
 # /api/ von tannbru gehört nicht auf helpdesk.kmbcloud.at.
 
 [[routes.hosts]]

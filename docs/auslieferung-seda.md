@@ -1,6 +1,6 @@
 # Auslieferung über SeDat und Seda
 
-Stand: 20.12.2026, Fassung V 0.4.35. Gelesen wurden die lokalen Repositories `secure-acme-dns` 0.0.19, Seda 0.2.11, SeDat 0.3.3, M-Con 0.2.8 und tannbru 0.1.0.7. Die Vorlagen liegen unter `infra/seda/kmbhelp.toml` und `infra/sedat/kmbhelp.toml`. Die Live-Dateien `/etc/seda/seda.toml` und `/etc/sedat/sedat.toml` gehören nicht ins Git und werden von einem KMBHelp-Update nicht überschrieben. Auf `kmbhelp` kein `sedat --resetconfig` und kein `seda --resetconfig`.
+Stand: 20.12.2026, Fassung V 0.4.36. Gelesen wurden die lokalen Repositories `secure-acme-dns` 0.0.19, Seda 0.2.11, SeDat 0.3.3, M-Con 0.2.8 und tannbru 0.1.0.7. Die Vorlagen liegen unter `infra/seda/kmbhelp.toml` und `infra/sedat/kmbhelp.toml`. Die Live-Dateien `/etc/seda/seda.toml` und `/etc/sedat/sedat.toml` gehören nicht ins Git und werden von einem KMBHelp-Update nicht überschrieben. Auf `kmbhelp` kein `sedat --resetconfig` und kein `seda --resetconfig`.
 
 ## Was heute auf kmbhelp läuft
 
@@ -39,7 +39,7 @@ Weitere Bedingungen vor dem Reload von SeDat:
 
 ## Zertifikat
 
-Die API braucht kein eigenes Zertifikat. Sie spricht HTTP auf der internen Adresse. TLS endet an SeDat. Ein Zertifikat nur für die API wäre ein zweites, ungenutztes Paar.
+Die öffentliche Website behält das SeDat-Zertifikat. Die API kann ein eigenes Serverzertifikat tragen: `API_TLS_CERT` und `API_TLS_KEY`, dazu optional `API_TLS_CLIENT_CA` und `API_TLS_REQUIRE_CLIENT`. Solange diese Dateien fehlen, bleibt der interne Weg `http://192.168.36.55:3000`, damit SeDat die API weiter erreicht. Das alte Paar unter `/etc/kmbhelp/tls/` ist abgelaufen und wird nicht verwendet. Die interne Stelle `secure-acme-dns` auf `192.168.36.30:8080` verlangt für `/api/v1/ca/issue` und `/api/v1/ca/root.crt` ein Client-Zertifikat. Ohne dieses Client-Zertifikat oder den Ausgabe-Token wird kein API-Zertifikat erzeugt. Die Gegenstellen stehen in `/etc/kmbhelp/peers.json`.
 
 Das vorhandene Zertifikat für den Servernamen `kmbhelp.kmbcloud.at` reicht für die Website nicht. Der Browsername ist `helpdesk.kmbcloud.at`, und dieser Name fehlt in der aktuellen SAN-Liste. Dasselbe SeDat-Zertifikat trägt schon `ppc.at`, `malama.at`, `kmbhelp.kmbcloud.at` und die weiteren Namen dieses Listeners. Ein neues Zertifikat nur für `helpdesk.kmbcloud.at` würde die anderen Sites auf demselben Listener ungültig machen.
 
@@ -99,7 +99,9 @@ Die Content-Security-Policy von SeDat erlaubt nur `script-src 'self'`. Deshalb l
 
 Öffentlich bleibt `https://helpdesk.kmbcloud.at/api/v1`. Gesundheit: `/api/health`. Die öffentliche Ticketliste bleibt ohne Beschreibung, Absender und Kommentare.
 
-Die API selbst bekommt keine TLS-Dateien. Nach dem Einspielen von V 0.4.35: `sudo systemctl restart kmbhelp-api kmbhelp-worker`.
+V 0.4.36 legt die Gegenstellen-Datei an und lässt die API bei HTTP, solange `API_TLS_CERT` leer ist. Nach dem Einspielen: `sudo -u kmbhelp pnpm peers:convert` und `sudo systemctl restart kmbhelp-api kmbhelp-worker`. Die Live-Dateien `/etc/sedat/sedat.toml` und `/etc/seda/seda.toml` bleiben unverändert.
+
+Für den späteren TLS-Weg braucht die API ein Serverzertifikat der internen CA, und SeDat braucht ein Client-Zertifikat derselben CA. Der SeDat-Upstream wird dann `https://192.168.36.55:3000` mit `upstream_mtls_cert`, `upstream_mtls_key` und `upstream_mtls_ca`. SeDat 0.3.3 setzt bei einem HTTPS-Upstream keinen PROXY-Vorspann und keine Besucher-Kopfzeilen. Die API sieht dann die Adresse von SeDat. Bis SeDat die Besucheradresse weitergibt, dürfen Allowlists, die die echte Besucher-IP brauchen, nicht allein auf diesem Weg stehen. Die öffentliche Anmeldung bleibt davon getrennt: localhost-Admin gilt weiter nur für den Socket.
 
 ## M-Con und tannbru
 

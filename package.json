@@ -29,6 +29,7 @@
     "catalog:import": "tsx scripts/catalog-transfer.ts import",
     "db:generate": "pnpm --filter @kmbhelp/db db:generate",
     "install:helpdesk": "tsx scripts/install.ts",
+    "peers:convert": "tsx scripts/peers-convert.ts",
     "security:report": "node scripts/security-report.mjs",
     "cra:evidence": "tsx scripts/cra-evidence.ts"
   },

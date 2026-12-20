@@ -34,7 +34,8 @@ describe('linux install layout', () => {
     expect(seda).toContain('/opt/kmbhelp/apps/web/dist');
     expect(seda).toContain('127.0.0.1:8004');
     expect(text('docs/auslieferung-seda.md')).toContain('helpdesk.kmbcloud.at');
-    expect(text('docs/auslieferung-seda.md')).toContain('kein eigenes Zertifikat');
+    expect(text('docs/auslieferung-seda.md')).toContain('API_TLS_CERT');
+    expect(text('docs/auslieferung-seda.md')).toContain('peers.json');
   });
 
   it('runs API and worker from the environment file', () => {

@@ -40,8 +40,11 @@ sudo -u kmbhelp git pull --ff-only origin phase/12-haerten
 sudo -u kmbhelp pnpm install --frozen-lockfile
 sudo -u kmbhelp pnpm --filter @kmbhelp/web build
 sudo -u kmbhelp pnpm db:migrate
+sudo -u kmbhelp pnpm peers:convert
 sudo systemctl restart kmbhelp-api kmbhelp-worker
 ```
+
+`pnpm peers:convert` schreibt `/etc/kmbhelp/peers.json`, wenn die Datei fehlt. Die Ausgabe nennt nur die Kennungen, keine Schlüssel. Eine vorhandene Datei bleibt. Danach gelten die Gegenstellen `mcp` und `shop`. Die alten Werte in `/etc/kmbhelp/kmbhelp.env` bleiben stehen.
 
 Seda hält die gebaute Seite im RAM. Nach dem Web-Build, sobald die Site `kmbhelp` in `/etc/seda/seda.toml` steht, lädt root Seda neu: `sudo systemctl reload seda`. Die Vorlagen und die Zertifikatsfrage stehen in `docs/auslieferung-seda.md`. Ein KMBHelp-Update schreibt `/etc/sedat` und `/etc/seda` nicht um.
 
@@ -133,11 +136,13 @@ Geheimnisse schreibt die Konfigurationsseite lokal nach `secrets.json` und auf d
 - `PARTNER_SHOP_WEBHOOK_SECRET`
 - `DATABASE_URL` zusätzlich, weil der Serverprozess sie von dort liest
 
+Nach der Konversion liegen die Dienstschlüssel zusätzlich in `/etc/kmbhelp/peers.json`, Modus `0600`, Besitzer `kmbhelp`. Die Datei bleibt außerhalb von Git. Die API liest sie bei jedem Dienstaufruf neu. Der Worker liest den Shop-Schlüssel in jedem Durchlauf.
+
 `LOCAL_ADMIN_PASSWORD` bleibt nur für den einmaligen Befehl `pnpm install:helpdesk` in der Shell. Danach wird es nicht gespeichert.
 
 In der zentralen Datei `/etc/kmbhelp/kmbhelp.env` können alle übrigen Einträge stehen. Ein Wert ohne Geheimnis, der auf der Konfigurationsseite gespeichert ist, gilt danach vor der Datei. Das sind:
 
-`ALLOW_TEST_AUTH`, `EMAIL_AUTH_DOMAINS`, `ADMIN_IP_ALLOWLIST`, `API_HOST`, `API_PORT`, `PUBLIC_ORIGIN`, `LDAPS_URL`, `LDAPS_BIND_DN`, `LDAPS_BASE_DN`, `LDAPS_GROUP_DN`, `LDAPS_CA_FILE`, `SYSLOG_HOST`, `SYSLOG_PORT`, `SYSLOG_NAME`, `SYSLOG_FACILITY`, `SYSLOG_UTC_OFFSET`, `GRAPH_TENANT_ID`, `GRAPH_CLIENT_ID`, `GRAPH_MAILBOX`, `ONCALL_EMAIL`, `FALLBACK_CATEGORY`, `CALENDAR_DEFAULT_MINUTES`, `CALENDAR_DELAY_P1`, `CALENDAR_DELAY_P2`, `CALENDAR_DELAY_P3`, `WORKER_SCHEDULE`, `ACCESS_LOG_RETENTION_DAYS`, `LOG_ROTATE_DAYS`, `WEBAUTHN_RP_ID`, `WEBAUTHN_ORIGIN`, `SEARCH_AI_PROVIDER`, `INTERNAL_MAIL_DOMAINS`, `MAILCHECK_AI_URL`, `MAILCHECK_AI_MODEL`, `MAILCHECK_AI_ACTIVE`, `MAILCHECK_AI_PROMPT`, `MAILCHECK_REGELN`, `OPENROUTER_MODEL`, `MAIL_ERROR_TO`, `MAIL_SMTP_SERVER`, `MAIL_SMTP_PORT`, `MAIL_SMTP_USER`, `MAIL_SMTP_LOGIN`, `MAIL_SMTP_TO`, `MAIL_NOTICE_DIGEST`, `MAIL_NOTICE_DIGEST_HOUR`, `PARTNER_SHOP_IP_ALLOWLIST`, `PARTNER_SHOP_WEBHOOK_URL`, `MAIL_AI_PROMPT`, `SEARCH_AI_ENDPOINT`, `SEARCH_AI_REGION`, `SEARCH_AI_AVV_REFERENCE`, `SEARCH_AI_AUTO_REPLY_CATEGORIES`, `TICKET_FILE_TYPES`, `TICKET_FILE_MAX_BYTES`, `TICKET_ARCHIVE_DIR`, `SEARCH_MODEL_URL`, `SEARCH_MODEL_NAME`, `SEARCH_MODEL_INTERFACE`, `SEARCH_MODEL_CALL`, `SEARCH_MODEL_USER`, `SEARCH_MODEL_API_ID`, `LOCAL_ADMIN_USERNAME`.
+`ALLOW_TEST_AUTH`, `EMAIL_AUTH_DOMAINS`, `ADMIN_IP_ALLOWLIST`, `API_HOST`, `API_PORT`, `API_TLS_CERT`, `API_TLS_KEY`, `API_TLS_CLIENT_CA`, `API_TLS_REQUIRE_CLIENT`, `API_TLS_REQUIRED`, `MCP_IP_ALLOWLIST`, `PEERS_FILE`, `PUBLIC_ORIGIN`, `LDAPS_URL`, `LDAPS_BIND_DN`, `LDAPS_BASE_DN`, `LDAPS_GROUP_DN`, `LDAPS_CA_FILE`, `SYSLOG_HOST`, `SYSLOG_PORT`, `SYSLOG_NAME`, `SYSLOG_FACILITY`, `SYSLOG_UTC_OFFSET`, `GRAPH_TENANT_ID`, `GRAPH_CLIENT_ID`, `GRAPH_MAILBOX`, `ONCALL_EMAIL`, `FALLBACK_CATEGORY`, `CALENDAR_DEFAULT_MINUTES`, `CALENDAR_DELAY_P1`, `CALENDAR_DELAY_P2`, `CALENDAR_DELAY_P3`, `WORKER_SCHEDULE`, `ACCESS_LOG_RETENTION_DAYS`, `LOG_ROTATE_DAYS`, `WEBAUTHN_RP_ID`, `WEBAUTHN_ORIGIN`, `SEARCH_AI_PROVIDER`, `INTERNAL_MAIL_DOMAINS`, `MAILCHECK_AI_URL`, `MAILCHECK_AI_MODEL`, `MAILCHECK_AI_ACTIVE`, `MAILCHECK_AI_PROMPT`, `MAILCHECK_REGELN`, `OPENROUTER_MODEL`, `MAIL_ERROR_TO`, `MAIL_SMTP_SERVER`, `MAIL_SMTP_PORT`, `MAIL_SMTP_USER`, `MAIL_SMTP_LOGIN`, `MAIL_SMTP_TO`, `MAIL_NOTICE_DIGEST`, `MAIL_NOTICE_DIGEST_HOUR`, `PARTNER_SHOP_IP_ALLOWLIST`, `PARTNER_SHOP_WEBHOOK_URL`, `MAIL_AI_PROMPT`, `SEARCH_AI_ENDPOINT`, `SEARCH_AI_REGION`, `SEARCH_AI_AVV_REFERENCE`, `SEARCH_AI_AUTO_REPLY_CATEGORIES`, `TICKET_FILE_TYPES`, `TICKET_FILE_MAX_BYTES`, `TICKET_ARCHIVE_DIR`, `SEARCH_MODEL_URL`, `SEARCH_MODEL_NAME`, `SEARCH_MODEL_INTERFACE`, `SEARCH_MODEL_CALL`, `SEARCH_MODEL_USER`, `SEARCH_MODEL_API_ID`, `LOCAL_ADMIN_USERNAME`.
 
 `VITE_PUBLIC_URL_WWW`, `VITE_PUBLIC_URL_HOME` und `VITE_PUBLIC_URL_WIKI` liest nur der Bau der Webseite aus der `.env` im Projektordner. Auf dem Server ist das `/opt/kmbhelp/.env`. Die zentrale Datei liefert sie dem Bau nicht.
 

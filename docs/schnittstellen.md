@@ -3,7 +3,7 @@
 Basis-URL Produktion: `https://helpdesk.kmbcloud.at`
 API: `https://helpdesk.kmbcloud.at/api/v1`
 OpenAPI: `https://helpdesk.kmbcloud.at/api/docs`
-Gesundheit: `https://helpdesk.kmbcloud.at/api/health`. Die öffentliche Route hinter SeDat steht in `docs/auslieferung-seda.md`. Die API selbst spricht HTTP auf `API_HOST` und braucht kein eigenes Zertifikat. `smtp` ist `up`, wenn `MAIL_SMTP_SERVER` auf `MAIL_SMTP_PORT` eine Verbindung annimmt, sonst `down`. Das ändert den Status der Seite nicht.
+Gesundheit: `https://helpdesk.kmbcloud.at/api/health`. Die öffentliche Route hinter SeDat steht in `docs/auslieferung-seda.md`. Die API spricht auf `API_HOST`. Ohne `API_TLS_CERT` und `API_TLS_KEY` bleibt dieser Weg HTTP, damit der laufende Betrieb nicht abbricht. Mit beiden Dateien spricht die API TLS. `API_TLS_REQUIRE_CLIENT` verlangt zusätzlich ein Client-Zertifikat gegen `API_TLS_CLIENT_CA`. `smtp` ist `up`, wenn `MAIL_SMTP_SERVER` auf `MAIL_SMTP_PORT` eine Verbindung annimmt, sonst `down`. Das ändert den Status der Seite nicht.
 
 ## 1. E-Mail
 
@@ -140,7 +140,7 @@ Alle fachlichen Aktionen, die Web, App, Worker oder MCP auslösen, gehen durch `
 Ressourcen mindestens:
 
 - `POST /api/v1/tickets` anonym, begrenzt. Ein anonymer Aufruf nennt keinen Mitarbeiter. Inaktive Mitarbeiter werden abgelehnt.
-- `GET /api/v1/staff/assignable` und `GET /api/v1/staff/:id/availability` antworten nur mit fertiger Mitarbeitersitzung, auf dem Server selbst aus `127.0.0.0/8`, oder mit `Authorization: Bearer` und dem Wert von `MCP_SERVICE_TOKEN`. Ohne das ist die Antwort 401. Die Liste enthält nur aktive Mitarbeiter. Der Kalender erfindet ohne Microsoft-365-Freigabe keine Termine. Das öffentliche Formular zeigt weder Namen noch Kalender.
+- `GET /api/v1/staff/assignable` und `GET /api/v1/staff/:id/availability` antworten nur mit fertiger Mitarbeitersitzung, auf dem Server selbst aus `127.0.0.0/8`, oder mit `Authorization: Bearer` einer Gegenstelle mit Bereich `staff`. Solange keine Gegenstellen-Datei da ist, gilt `MCP_SERVICE_TOKEN`. Liegt die Datei, muss die Adresse zusätzlich in der Allowlist dieser Gegenstelle stehen. Eine leere Liste sperrt. Ohne das ist die Antwort 401. Die Liste enthält nur aktive Mitarbeiter. Der Kalender erfindet ohne Microsoft-365-Freigabe keine Termine. Das öffentliche Formular zeigt weder Namen noch Kalender.
 - `GET /api/v1/tickets/public` Arbeitsliste mit Nummer, Betreff, den ersten drei Zeichen der Mitarbeiter-E-Mail, Status, Priorität, Alter und Fälligkeit. Kein Beschreibungstext, kein Absender, keine Kommentare. Ein inaktiver Mitarbeiter bleibt an vorhandenen Tickets sichtbar.
 - `POST /api/v1/tickets/public/:number` schaltet offen und inaktiv, ändert die Priorität oder schließt dauerhaft
 - `POST /api/v1/tickets/public/:number/ask` legt von `GRAPH_MAILBOX` einen Entwurf an den zugeordneten Mitarbeiter: Betreff `Ticket` plus Nummer, der sichtbare Text, der Link `/mitarbeit/ticket/{nummer}` und der Satz „Benutzer fragt wann das gelöst ist“. Ohne Graph antwortet die API 503.
@@ -157,7 +157,7 @@ Bearbeitung unter `/mitarbeit/ticket/{nummer}`: `PATCH /api/v1/staff/tickets/{nu
 
 ## 15. MCP
 
-`apps/mcp` spricht nur die versionierte HTTP-API. Der Dienst-Token `MCP_SERVICE_TOKEN` hat mindestens 16 Zeichen. Er ist kein Mitarbeiter, sieht die Kanzlei und wird keinem Ticket zugewiesen. Ein Vorgang über den Token hat keinen Bearbeiter. Der Token liegt nicht im Git. Cursor startet den Server aus dem Repository mit `.cursor/mcp.json`. Das Beispiel ist `.cursor/mcp.json.example`. Die echte Datei bleibt ignoriert. `KMBHELP_API_ORIGIN` zeigt auf die API.
+`apps/mcp` spricht nur die versionierte HTTP-API. Der Dienst-Token `MCP_SERVICE_TOKEN` hat mindestens 16 Zeichen. Er ist kein Mitarbeiter, sieht die Kanzlei und wird keinem Ticket zugewiesen. Ein Vorgang über den Token hat keinen Bearbeiter. Der Token liegt nicht im Git. Nach `pnpm peers:convert` steht derselbe Wert in der Gegenstelle `mcp` mit Bereich `staff`. Cursor startet den Server aus dem Repository mit `.cursor/mcp.json`. Das Beispiel ist `.cursor/mcp.json.example`. Die echte Datei bleibt ignoriert. `KMBHELP_API_ORIGIN` zeigt auf die API. MCP spricht die API direkt an, nicht über die öffentliche Website.
 
 Werkzeuge zum Lesen: `health`, `list_categories`, `list_staff_tickets`, `get_ticket`, `dashboard`, `list_processes`. Werkzeuge für die Staff-Aktionen spiegeln die POST-Routen der Vorgänge. Es gibt keine SQL-Konsole, kein `review_mail` und keinen Zugriff auf die Admin-Routen. Die Mailprüfung ist kein Werkzeug.
 
@@ -197,7 +197,7 @@ Automatisch geschlossen wird nur, wenn die Kategorie in `SEARCH_AI_AUTO_REPLY_CA
 
 Der Webshop legt für jede Entscheidung, die sein Administrator treffen muss, ein Ticket an und schließt es wieder, sobald die Sache im Shop erledigt ist. Basis ist `/api/v1/partner/shop`. Der Code steht in `apps/api/src/partner-shop.ts`. Die ausführliche Beschreibung mit Einrichtung und Tests steht in `docs/shop-schnittstelle.md`.
 
-Jede Anfrage braucht drei Kopfzeilen. `X-PPC-Zeit` ist die Unix-Zeit in Sekunden. `X-PPC-Nonce` ist eine Zufallsfolge aus 16 bis 128 Zeichen (`A-Z a-z 0-9 _ -`). `X-PPC-Signatur` ist HMAC-SHA-256 in Hex mit `PARTNER_SHOP_SECRET` über fünf Zeilen, getrennt durch `\n`: Methode in Großbuchstaben, Pfad mit Abfrage, Zeit, Nonce und SHA-256 des Körpers in Hex (leerer Körper: SHA-256 der leeren Zeichenfolge). Die Zeit darf höchstens 300 Sekunden abweichen. Eine Nonce gilt einmal, sie bleibt 24 Stunden in `partner_nonce`. Zusätzlich muss die Adresse in `PARTNER_SHOP_IP_ALLOWLIST` stehen. Leer sperrt die Schnittstelle. Je Adresse gelten 120 Anfragen pro Minute. Ohne `PARTNER_SHOP_SECRET` mit mindestens 32 Zeichen antwortet jede Anfrage mit 503.
+Jede Anfrage braucht drei Kopfzeilen. `X-PPC-Zeit` ist die Unix-Zeit in Sekunden. `X-PPC-Nonce` ist eine Zufallsfolge aus 16 bis 128 Zeichen (`A-Z a-z 0-9 _ -`). `X-PPC-Signatur` ist HMAC-SHA-256 in Hex mit dem Anfrage-Schlüssel der Gegenstelle `shop` über fünf Zeilen, getrennt durch `\n`: Methode in Großbuchstaben, Pfad mit Abfrage, Zeit, Nonce und SHA-256 des Körpers in Hex (leerer Körper: SHA-256 der leeren Zeichenfolge). Solange keine Gegenstellen-Datei da ist, ist das `PARTNER_SHOP_SECRET`. Die Zeit darf höchstens 300 Sekunden abweichen. Eine Nonce gilt einmal, sie bleibt 24 Stunden in `partner_nonce`. Zusätzlich muss die Adresse in der Allowlist derselben Gegenstelle stehen, vorher `PARTNER_SHOP_IP_ALLOWLIST`. Leer sperrt die Schnittstelle. Je Adresse gelten 120 Anfragen pro Minute. Ohne Schlüssel mit mindestens 32 Zeichen antwortet jede Anfrage mit 503.
 
 | Aufruf | Zweck |
 |---|---|
@@ -213,6 +213,11 @@ Jede Antwort zu einem Ticket enthält `ticket_id`, `nummer`, `shop_ref`, `status
 
 Shop-Tickets haben die Quelle `api`, den Typ `request` und eine der Kategorien `shop_admin_decision`, `shop_order` oder `shop_customer` in der Gruppe Shop. P1 und P2 bleiben, P3 und P4 werden P3. E-Mail und Telefon des Kunden kommen nicht ins Ticket, der Kontakt läuft über den Shop. Der Melder ist „Shop-Kunde {nummer}“, so geht auch keine Mail aus KMBHelp an den Kunden.
 
-Meldungen an den Shop schickt der Worker in jedem Durchlauf. Er vergleicht den Stand jedes offenen Shop-Tickets mit dem zuletzt gemeldeten und schreibt Änderungen in `partner_outbox`. `ticket.status_geaendert` meldet einen neuen Status, `ticket.frist` einen abgelaufenen, `ticket.geschlossen` den Abschluss, jeweils mit `vorher` und `fazit`. `ticket.antwort` meldet eine Rückfrage eines Mitarbeiters mit Text. Was der Shop selbst geändert hat, kommt nicht zurück. Ziel ist `PARTNER_SHOP_WEBHOOK_URL`, Körper `{ id, event, zeit, daten }`, signiert wie oben mit `PARTNER_SHOP_WEBHOOK_SECRET` über den Pfad der Zieladresse. Antwortet der Shop nicht mit 2xx, versucht es der Worker nach 1, 2, 4 Minuten und so weiter, höchstens alle 6 Stunden, und schreibt den Fehler in `error.log`. Die `id` bleibt bei Wiederholungen gleich, damit der Shop doppelte Meldungen erkennt. Ohne Adresse oder Schlüssel sendet der Worker nichts und sammelt auch nichts.
+Meldungen an den Shop schickt der Worker in jedem Durchlauf. Er vergleicht den Stand jedes offenen Shop-Tickets mit dem zuletzt gemeldeten und schreibt Änderungen in `partner_outbox`. `ticket.status_geaendert` meldet einen neuen Status, `ticket.frist` einen abgelaufenen, `ticket.geschlossen` den Abschluss, jeweils mit `vorher` und `fazit`. `ticket.antwort` meldet eine Rückfrage eines Mitarbeiters mit Text. Was der Shop selbst geändert hat, kommt nicht zurück. Ziel ist die Webhook-Adresse der Gegenstelle `shop`, vorher `PARTNER_SHOP_WEBHOOK_URL`, Körper `{ id, event, zeit, daten }`, signiert wie oben mit dem eigenen Webhook-Schlüssel, vorher `PARTNER_SHOP_WEBHOOK_SECRET`, über den Pfad der Zieladresse. Antwortet der Shop nicht mit 2xx, versucht es der Worker nach 1, 2, 4 Minuten und so weiter, höchstens alle 6 Stunden, und schreibt den Fehler in `error.log`. Die `id` bleibt bei Wiederholungen gleich, damit der Shop doppelte Meldungen erkennt. Ohne Adresse oder Schlüssel sendet der Worker nichts und sammelt auch nichts.
 
 Anhänge nimmt die Schnittstelle noch nicht an.
+
+## 20. Gegenstellen
+
+Die Datei hat die Form `{ "peers": [ … ] }`. Ein Eintrag nennt `id`, `auth` (`bearer` oder `hmac`), `secret`, `ipAllowlist` und `scopes`. Der Shop trägt zusätzlich `webhookSecret` und `webhookUrl`. `pnpm peers:convert` legt die Datei an, wenn sie fehlt: `mcp` aus `MCP_SERVICE_TOKEN`, `shop` aus den bisherigen Shop-Werten. Eine vorhandene Datei bleibt unverändert. Danach gilt die Datei, nicht mehr der einzelne Umgebungswert. Die alten Werte dürfen stehen bleiben, damit ein Entfernen der Datei den bisherigen Weg wiederherstellt. Die Datei gehört nicht ins Git.
+

@@ -8,6 +8,7 @@ import { grantIsStale, grantSeconds, publicErrors } from '@kmbhelp/shared';
 import { session, staff, type Database } from '@kmbhelp/db';
 import { clientAddress, databaseDown, PublicError } from './http.js';
 import { ipAllowed } from './network.js';
+import { loadServicePeers } from './peers.js';
 
 export const TEST_STAFF_HEADER = 'x-kmbhelp-test-staff';
 export const SESSION_COOKIE = 'kmbhelp_session';
@@ -106,17 +107,31 @@ export async function staffFromSession(
 
 const localhostAdminId = '00000000-0000-0000-0000-000000000000';
 
+function sameSecret(presented: string, expected: string): boolean {
+  if (expected.length < 16 || presented.length !== expected.length) return false;
+  return timingSafeEqual(Buffer.from(presented), Buffer.from(expected));
+}
+
 export function serviceTokenMatches(
   request: FastifyRequest,
   env: NodeJS.ProcessEnv = process.env,
 ): boolean {
-  const expected = env.MCP_SERVICE_TOKEN?.trim() ?? '';
   const header = request.headers.authorization;
-  if (expected.length < 16 || typeof header !== 'string') return false;
+  if (typeof header !== 'string') return false;
   const match = /^Bearer (\S+)$/u.exec(header.trim());
   const presented = match?.[1] ?? '';
-  if (presented.length !== expected.length) return false;
-  return timingSafeEqual(Buffer.from(presented), Buffer.from(expected));
+  if (presented.length < 16) return false;
+  const loaded = loadServicePeers(env);
+  if (loaded) {
+    const address = clientAddress(request);
+    return loaded.peers.some((peer) => {
+      if (peer.auth !== 'bearer' || !peer.scopes.includes('staff')) return false;
+      if (!sameSecret(presented, peer.secret)) return false;
+      if (peer.ipAllowlist.trim() === '') return false;
+      return ipAllowed(address, peer.ipAllowlist);
+    });
+  }
+  return sameSecret(presented, env.MCP_SERVICE_TOKEN?.trim() ?? '');
 }
 
 export function localhostSkipsSignIn(

@@ -69,6 +69,13 @@ const shownKeys = [
   'MAIL_NOTICE_DIGEST_HOUR',
   'PARTNER_SHOP_IP_ALLOWLIST',
   'PARTNER_SHOP_WEBHOOK_URL',
+  'API_TLS_CERT',
+  'API_TLS_KEY',
+  'API_TLS_CLIENT_CA',
+  'API_TLS_REQUIRE_CLIENT',
+  'API_TLS_REQUIRED',
+  'MCP_IP_ALLOWLIST',
+  'PEERS_FILE',
 ];
 
 export type Check = ConfigurationReport['checks'][number];

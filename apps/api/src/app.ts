@@ -2,7 +2,8 @@
 // SPDX-License-Identifier: Apache-2.0
 
 import { randomBytes } from 'node:crypto';
-import { createServer } from 'node:http';
+import { createServer as createHttpServer } from 'node:http';
+import { createServer as createHttpsServer } from 'node:https';
 import { modelProviderFromEnv, unconfiguredModel, type ModelProvider } from '@kmbhelp/ai';
 import { createDatabase, databaseReachable, type Database } from '@kmbhelp/db';
 import { healthResponseSchema, publicErrors } from '@kmbhelp/shared';
@@ -14,6 +15,7 @@ import { logError } from './file-log.js';
 import { clientAddress, loggedRequestUrl, PublicError, safeErrorText } from './http.js';
 import { withDevelopmentLoopback } from './network.js';
 import { openApiDocument } from './openapi.js';
+import { readApiTls } from './api-tls.js';
 import { attachProxyProtocol } from './proxy-protocol.js';
 import { readWorkerState } from './mail-cycle.js';
 import { tcpOpen } from './probes.js';
@@ -83,7 +85,8 @@ export function buildApp(options: BuildAppOptions = {}): FastifyInstance {
         }
       : false,
     serverFactory(handler) {
-      const server = createServer(handler);
+      const tls = readApiTls();
+      const server = tls ? createHttpsServer(tls.options, handler) : createHttpServer(handler);
       server.prependListener('connection', (socket) => {
         attachProxyProtocol(socket, process.env.API_HOST?.trim() || '');
       });

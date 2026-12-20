@@ -1,6 +1,6 @@
 # Shop-Schnittstelle
 
-Stand V 0.4.31, 09.12.2026. Co-Autor dieser Schnittstelle ist Claude (Anthropic) über Claude Code, siehe `docs/hersteller.md`.
+Stand V 0.4.36, 20.12.2026. Co-Autor dieser Schnittstelle ist Claude (Anthropic) über Claude Code, siehe `docs/hersteller.md`.
 
 ## 1. Zweck
 
@@ -34,8 +34,8 @@ KMBHelp-Worker ── signierter Webhook ──▶  Shop  https://konto.ppcshop.
 
 Jede Anfrage an `/api/v1/partner/shop` durchläuft vier Prüfungen in dieser Reihenfolge.
 
-1. **Eingeschaltet:** `PARTNER_SHOP_SECRET` hat mindestens 32 Zeichen. Sonst antwortet jede Anfrage mit 503 `partner_not_configured`.
-2. **Adresse:** Die Absenderadresse steht in `PARTNER_SHOP_IP_ALLOWLIST` (einzelne Adressen oder Netze, durch Komma getrennt). Hinter nginx zählt `X-Real-IP` bzw. `X-Forwarded-For`, aber nur wenn die Verbindung von localhost oder `API_HOST` kommt. Eine leere Liste sperrt alles. Sonst antwortet die Anfrage mit 403.
+1. **Eingeschaltet:** Der Anfrage-Schlüssel der Gegenstelle `shop` hat mindestens 32 Zeichen. Solange `/etc/kmbhelp/peers.json` fehlt, ist das `PARTNER_SHOP_SECRET`. Sonst antwortet jede Anfrage mit 503 `partner_not_configured`.
+2. **Adresse:** Die Absenderadresse steht in der Allowlist derselben Gegenstelle, vorher `PARTNER_SHOP_IP_ALLOWLIST` (einzelne Adressen oder Netze, durch Komma getrennt). Hinter nginx zählt `X-Real-IP` bzw. `X-Forwarded-For`, aber nur wenn die Verbindung von localhost oder `API_HOST` kommt. Eine leere Liste sperrt alles. Sonst antwortet die Anfrage mit 403. Die Allowlist ersetzt die Signatur nicht.
 3. **Menge:** höchstens 120 Anfragen pro Minute je Adresse, sonst 429.
 4. **Signatur:** drei Kopfzeilen.
 
@@ -186,7 +186,7 @@ Die Migration `0019_partner_shop.sql` legt außerdem die Kategorien `shop_admin_
    - `PARTNER_SHOP_IP_ALLOWLIST`: die Adresse, von der der Shop kommt
    - `PARTNER_SHOP_WEBHOOK_URL`: `https://konto.ppcshop.online/hooks/tickets`
 3. Dieselben beiden Schlüssel im Shop hinterlegen. Sie stehen nie im Git, nie im Protokoll und nicht auf der Konfigurationsseite.
-4. API und Worker neu starten.
+4. `pnpm peers:convert` ausführen, falls die Gegenstellen-Datei noch fehlt, dann API und Worker neu starten.
 5. Probe: `GET /api/v1/partner/shop/health` vom Shop aus, signiert, muss `ok` liefern.
 
 ## 8. Tests

@@ -158,6 +158,15 @@ export {
 } from './config-fields.js';
 export { deactivateStaffSchema } from './auth.js';
 export {
+  peerAuthSchema,
+  peerIdSchema,
+  peersFileSchema,
+  peerScopeSchema,
+  servicePeerSchema,
+  type PeersFile,
+  type ServicePeer,
+} from './peers.js';
+export {
   buildDashboard,
   dashboardRanges,
   dashboardSchema,
