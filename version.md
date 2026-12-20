@@ -1,10 +1,10 @@
 # Version
 
-Aktueller Stand: **V 0.4.33**
+Aktueller Stand: **V 0.4.34**
 
 | | |
 |---|---|
-| Datum | 17.12.2026 |
+| Datum | 20.12.2026 |
 | Commit | dieser Stand, Branch `phase/12-haerten` |
 | Branch | `phase/12-haerten` |
 | Datei auf dem Server | `/opt/kmbhelp/version.md` |
@@ -17,13 +17,17 @@ Die Fassung wird `V 0.1.1` geschrieben. Die drei Stellen sind Major, Minor und P
 |---|---|---|
 | 0 | Major | Erst wenn der Kunde tatsächlich mit KMBHelp arbeitet. |
 | 4 | Minor | Nur wenn Wolfgang das ausdrücklich sagt. Am 07.11.2026 Minor 2, am 26.11.2026 Minor 3, am 08.12.2026 Minor 4. |
-| 33 | Patch | Bei jedem Update, das auf den Server `kmbhelp` kommt. Der Patchstand läuft weiter und beginnt nicht wieder bei 0. |
+| 34 | Patch | Bei jedem Update, das auf den Server `kmbhelp` kommt. Der Patchstand läuft weiter und beginnt nicht wieder bei 0. |
 
-Ein Update ist ein Commit, der auf `kmbhelp` eingespielt wird. Im selben Commit steht der neue Abschnitt in dieser Datei. Die nächste Änderung wird **V 0.4.34**. Die Minor-Stelle bleibt 4, bis Wolfgang eine weitere Minor freigibt. Die Major-Stelle bleibt 0, bis der Kunde damit arbeitet. Die erste Major danach heißt **V 1.0.0**.
+Ein Update ist ein Commit, der auf `kmbhelp` eingespielt wird. Im selben Commit steht der neue Abschnitt in dieser Datei. Die nächste Änderung wird **V 0.4.35**. Die Minor-Stelle bleibt 4, bis Wolfgang eine weitere Minor freigibt. Die Major-Stelle bleibt 0, bis der Kunde damit arbeitet. Die erste Major danach heißt **V 1.0.0**.
 
 Gezählt wird nur diese Datei. Die `version` in `package.json` bleibt `0.0.0` und ist keine Kundenfassung.
 
 ## Änderungen
+
+### V 0.4.34 — 20.12.2026
+
+Bibliotheken auf den aktuellen Stand derselben Major-Linie. Produktion: Fastify 5.12.10, Argon2 0.45.3, `@simplewebauthn/*` 14.2.x, ldapts 9.3.6, pg 8.23.1, React 19.3.1 (Web), React Router 7.18.8. Entwicklung: Vite 8.4.4, Vitest 5.1.2, ESLint 10.17.0, jsdom 31.3.0, Playwright 1.66.1. Expo bleibt SDK 54 mit den neuesten 54-Patches. Bewusst gehalten: Zod 3.25.76 (Zod 4 wäre eine Schema-Migration), TypeScript 5.9.3 (Expo 54 und typescript-eslint), `@types/node` 22 (Laufzeit Node 22), Expo 55–58. `pnpm.overrides` setzt `cross-spawn` auf ≥ 7.1.2. ESLint 10 prüft nutzlose Zuweisungen; betroffene Stellen sind angepasst. Die API-Tests laufen nacheinander, weil sie dieselbe Datenbank teilen.
 
 ### V 0.4.33 — 17.12.2026
 

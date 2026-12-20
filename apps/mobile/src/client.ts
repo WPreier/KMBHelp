@@ -49,7 +49,7 @@ export class HelpdeskRequestError extends Error {
 }
 
 async function readAnswer<T>(response: HttpResponse, parse: (value: unknown) => T): Promise<T> {
-  let body: unknown = null;
+  let body: unknown;
   try {
     body = await response.json();
   } catch {

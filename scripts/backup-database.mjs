@@ -1,7 +1,6 @@
 // Copyright 2026 KMB Steuerberatung & Partner GmbH
 // SPDX-License-Identifier: Apache-2.0
 
-/* global process, URL */
 import { spawnSync } from 'node:child_process';
 import { mkdirSync, readdirSync, readFileSync, statSync, unlinkSync } from 'node:fs';
 import { join } from 'node:path';

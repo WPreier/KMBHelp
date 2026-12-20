@@ -23,11 +23,11 @@
   "dependencies": {
     "@kmbhelp/shared": "workspace:*",
     "drizzle-orm": "^0.45.4",
-    "pg": "^8.16.3"
+    "pg": "^8.23.1"
   },
   "devDependencies": {
     "@types/node": "catalog:",
-    "@types/pg": "^8.15.6",
+    "@types/pg": "^8.23.1",
     "drizzle-kit": "^0.31.11",
     "tsx": "catalog:",
     "typescript": "catalog:",

@@ -405,7 +405,7 @@ export function registerPhase3(app: FastifyInstance, options: Phase3Options): vo
       'registration',
       now(),
     );
-    let verified = false;
+    let verified: boolean;
     try {
       const result = await verifyRegistrationResponse({
         response,
@@ -498,7 +498,7 @@ export function registerPhase3(app: FastifyInstance, options: Phase3Options): vo
     const person = await database.db.select().from(staff).where(eq(staff.id, row.staffId));
     const owner = person[0];
     if (!found || !owner?.mfaEnrolledAt || !owner.active) throw denied();
-    let verified = false;
+    let verified: boolean;
     let nextCounter = found.counter;
     try {
       const result = await verifyAuthenticationResponse({
@@ -639,7 +639,7 @@ export function registerPhase3(app: FastifyInstance, options: Phase3Options): vo
         : [];
       const owner = person[0];
       if (!found || !owner?.active) throw denied();
-      let verified = false;
+      let verified: boolean;
       let nextCounter = found.counter;
       try {
         const result = await verifyAuthenticationResponse({

@@ -19,6 +19,14 @@ begründung = "Viele pnpm-audit-Treffer hängen an der Expo-Toolchain. Produktio
 frist = "2027-03-31"
 
 [[bewertung]]
+id = "cross-spawn-windows"
+paket = "cross-spawn"
+status = "behoben"
+fassung = ">=7.1.2"
+begründung = "GHSA-ghv9-86vm-4v8m; pnpm.overrides in der Root-package.json."
+frist = ""
+
+[[bewertung]]
 id = "totp-hmac-sha1"
 paket = "apps/api totp"
 status = "in_arbeit"

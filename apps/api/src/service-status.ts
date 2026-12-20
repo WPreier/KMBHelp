@@ -135,7 +135,7 @@ async function probeDirectory(
 ): Promise<{ state: DirectoryState; days: number | null }> {
   const config = ldapsConfigFromEnv(env);
   if (!config) return { state: 'missing', days: null };
-  let expires = Number.NaN;
+  let expires: number;
   try {
     const certificate = directoryCertificate(config);
     if (!certificate) return { state: 'missing-cert', days: null };

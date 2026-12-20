@@ -227,7 +227,7 @@ export async function inspectConfiguration(
     );
   }
 
-  let certificate: ReturnType<typeof directoryCertificate> = null;
+  let certificate: ReturnType<typeof directoryCertificate>;
   let certificateUnreadable = false;
   try {
     certificate = directoryCertificate({
@@ -443,7 +443,7 @@ export async function inspectConfiguration(
   const origin = env.WEBAUTHN_ORIGIN?.trim() ?? '';
   const rpId = env.WEBAUTHN_RP_ID?.trim() ?? '';
   if (origin && rpId) {
-    let host = '';
+    let host: string;
     try {
       host = new URL(origin).hostname;
     } catch {

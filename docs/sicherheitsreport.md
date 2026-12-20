@@ -86,21 +86,36 @@ Produktionsnahe Direktabhängigkeiten (Auszug):
 
 | Paket | Rolle | Pflege / Richtung |
 |---|---|---|
-| `argon2` | Passwort-Hash | aktiv, Patchstände mitnehmen |
-| `@simplewebauthn/server` / `browser` | Passkeys | aktiv; auf 14.x-Patches halten, Major nach Release Notes |
-| `fastify` | API | aktiv, 5.x |
-| `drizzle-orm` | SQL | aktiv; Stand ≥ 0.45.4 (Identifier-Injection behoben) |
-| `zod` | Validierung | 3.x bewusst; Zod 4 ist Major-Migration |
-| `ldapts` | LDAPS | aktiv, Minor nachziehen |
-| `expo` / React Native | Mobile | große Major-Sprünge; getrennt vom API-Härtungszyklus planen |
-| `vitest` / `eslint` | nur Entwicklung | Audit-Treffer dort betreffen Produktion nicht, trotzdem patchen |
+| `argon2` | Passwort-Hash | 0.45.3 (aktuell) |
+| `@simplewebauthn/server` / `browser` | Passkeys | 14.2.x |
+| `fastify` | API | 5.12.10 |
+| `drizzle-orm` | SQL | ≥ 0.45.4 (Identifier-Injection behoben) |
+| `zod` | Validierung | 3.25.76 bewusst; Zod 4 ist Major-Migration |
+| `ldapts` | LDAPS | 9.3.6 |
+| `pg` | PostgreSQL-Treiber | 8.23.1 |
+| `expo` / React Native | Mobile | SDK 54 mit 54.0.38 / RN 0.81.5; SDK 55–58 getrennt planen |
+| `vite` / `vitest` / `eslint` | Web-Build und Entwicklung | Vite 8.4.4, Vitest 5.1.2, ESLint 10.17.0 |
 
-Viele `pnpm audit`-Treffer hängen an **Expo-Toolchain** (`tar`, `ws`, `postcss`, `node-forge`) oder **Dev-Tools** (`vitest`→`tinypool`, `eslint`→`cross-spawn`). Für den Sicherheitsreport der **Produktion** zuerst Direktabhängigkeiten von `apps/api`, `apps/web`, `apps/worker`, `packages/*` bewerten; Mobile und Dev gesondert ausweisen.
+Viele `pnpm audit`-Treffer hängen an **Expo-Toolchain** (`tar`, `ws`, `postcss`, `node-forge`). Für den Sicherheitsreport der **Produktion** zuerst Direktabhängigkeiten von `apps/api`, `apps/web`, `apps/worker`, `packages/*` bewerten; Mobile und Dev gesondert ausweisen.
+
+### Bibliotheksstand 20.12.2026
+
+Direktabhängigkeiten sind auf den neuesten Stand derselben Major-Linie gezogen, soweit Typcheck, Tests und der festgelegte Stack das zulassen.
+
+| Linie | Stand | Grund |
+|---|---|---|
+| Zod 3 | 3.25.76 | Zod 4 ändert Schema-APIs; Migration eigener Auftrag |
+| TypeScript | 5.9.3 | Expo SDK 54 verlangt `^5`; typescript-eslint 8 trägt TypeScript 7 noch nicht |
+| `@types/node` | 22.20.8 | Laufzeit ist Node 22 |
+| Expo / React Native | 54 / 0.81.5 | SDK-Sprung 55–58 ist ein eigener Mobile-Auftrag |
+| React in der App | 19.1.0 | von Expo SDK 54 festgehalten; die Website nutzt 19.3.1 |
+
+`pnpm.overrides` in der Root-`package.json` hebt `cross-spawn` auf mindestens 7.1.2 (Advisory GHSA-ghv9-86vm-4v8m). ESLint 10 verlangt `tsconfigRootDir` und meldet nutzlose Vorbelegungen (`no-useless-assignment`).
 
 ## Empfohlene Sofortmaßnahmen (nach diesem Prüfstand)
 
 1. ~~`drizzle-orm` auf eine freigegebene Version ≥ 0.45.2 anheben und Tests laufen lassen.~~ Erledigt: `drizzle-orm` ^0.45.4 in `apps/api` und `packages/db`.
-2. `@simplewebauthn/*` auf den aktuellen 14.x-Patch.
+2. ~~`@simplewebauthn/*` auf den aktuellen 14.x-Patch.~~ Erledigt: Server 14.2.1, Browser 14.2.0.
 3. ~~WebAuthn-Algorithmusreihenfolge Ed25519 → ES256 → RS256 im Code setzen.~~ Erledigt in `apps/api/src/phase3.ts`.
 4. ~~nginx/Apache-Vorlage um TLS 1.2/1.3 und moderne Cipher ergänzen.~~ Erledigt in `infra/nginx/helpdesk.conf` und `infra/apache/helpdesk.conf` (Server-Reload nach Deploy).
 5. `pnpm security:report` in den Betriebskalender (z. B. monatlich) und vor jedem Server-Update.

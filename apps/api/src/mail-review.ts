@@ -92,7 +92,7 @@ export async function reviewInboundMail(
     ? `${mailPromptText(deps.prompt)}\n\nBisherige Entscheidungen:\n${learned}`
     : mailPromptText(deps.prompt);
   const text = maskPersonalData(`${mail.subject}\n${mail.body}`);
-  let answer: { answer: string; model: string } | null = null;
+  let answer: { answer: string; model: string } | null;
   try {
     answer = await provider.review(prompt, text);
   } catch {

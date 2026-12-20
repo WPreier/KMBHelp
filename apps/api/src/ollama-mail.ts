@@ -524,7 +524,7 @@ function noteModel(
   status: number | string,
   ms: number,
 ): void {
-  let host = target.baseUrl;
+  let host: string;
   try {
     host = new URL(target.baseUrl).hostname;
   } catch {
