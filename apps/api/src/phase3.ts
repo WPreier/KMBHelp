@@ -69,6 +69,7 @@ import {
   rateLimited,
 } from './http.js';
 import { ipAllowed, viewerAddress } from './network.js';
+import { proxyClientAddress } from './proxy-protocol.js';
 import { verifyLocalPassword } from './passwords.js';
 import { encodeBase32, openSecret, randomTotpSecret, sealSecret, totpMatches } from './totp.js';
 
@@ -99,6 +100,10 @@ export function registerPhase3(app: FastifyInstance, options: Phase3Options): vo
 
   function officeLocalAdmin(request: FastifyRequest): boolean {
     const peer = request.socket?.remoteAddress ?? request.ip;
+    const proxied = proxyClientAddress(request.socket);
+    if (proxied) {
+      return ipAllowed(proxied, options.mfaSkipAllowlist ?? '');
+    }
     const forwarded = request.headers['x-real-ip'] ?? request.headers['x-forwarded-for'];
     const header = Array.isArray(forwarded) ? forwarded[0] : forwarded;
     return ipAllowed(
@@ -161,7 +166,7 @@ export function registerPhase3(app: FastifyInstance, options: Phase3Options): vo
   });
 
   app.post('/api/v1/auth/login', async (request, reply) => {
-    if (!limiter.allow(request.ip || 'unknown')) throw rateLimited();
+    if (!limiter.allow(clientAddress(request))) throw rateLimited();
     const parsed = loginRequestSchema.safeParse(request.body);
     if (!parsed.success) throw new PublicError(400, 'invalid_input', publicErrors.invalidInput);
     const database = db();
@@ -442,7 +447,7 @@ export function registerPhase3(app: FastifyInstance, options: Phase3Options): vo
   });
 
   app.post('/api/v1/auth/webauthn/login/options', async (request) => {
-    if (!limiter.allow(request.ip || 'unknown')) throw rateLimited();
+    if (!limiter.allow(clientAddress(request))) throw rateLimited();
     const parsed = loginRequestSchema.pick({ email: true }).safeParse(request.body);
     if (!parsed.success) throw new PublicError(400, 'invalid_input', publicErrors.invalidInput);
     const database = db();
@@ -463,7 +468,7 @@ export function registerPhase3(app: FastifyInstance, options: Phase3Options): vo
   });
 
   app.post('/api/v1/auth/webauthn/login/verify', async (request, reply) => {
-    if (!limiter.allow(request.ip || 'unknown')) throw rateLimited();
+    if (!limiter.allow(clientAddress(request))) throw rateLimited();
     const database = db();
     const response = request.body as AuthenticationResponseJSON | null;
     if (!response || typeof response !== 'object') throw denied();

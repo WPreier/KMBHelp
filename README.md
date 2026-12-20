@@ -19,8 +19,11 @@ Die fachliche Vorgabe steht in `docs/` und in `PROMPT.md`. Phase 3 meldet Staff 
 | [PROMPT.md](PROMPT.md) | Kopierfertiger Arbeitsauftrag an Grok in Cursor. Phasen, Verbote, Akzeptanz. |
 | [ENTWICKLUNGSUMGEBUNG.md](ENTWICKLUNGSUMGEBUNG.md) | Rechner, GitHub, Cursor, Grok, Geheimnisse, Build, iOS, Android. |
 | [docs/installation-linux.md](docs/installation-linux.md) | Debian, systemd, nginx oder Apache, PostgreSQL-Rolle, Backup, Upgrade. |
+| [docs/auslieferung-seda.md](docs/auslieferung-seda.md) | SeDat, Seda, API-Route und Zertifikat für `helpdesk.kmbcloud.at`. |
 | [docs/betriebsskizze.drawio](docs/betriebsskizze.drawio) | Prozesse, Verzeichnisse, Speicher, API, MCP, Mail, Kalender und KI. |
 | [docs/stack-entscheidung.md](docs/stack-entscheidung.md) | Warum TypeScript, PostgreSQL, Fastify, Vite, Expo. |
+| [docs/stack-bruch.md](docs/stack-bruch.md) | Plan, die Versionszäune (Node 22, TypeScript 5, Zod 3, Expo 54) zu lösen. |
+| [docs/bibliothek-update.md](docs/bibliothek-update.md) | Plan für das Update aller eingebundenen Bibliotheken. |
 | [docs/sicherheit.md](docs/sicherheit.md) | WTBG, DSGVO, was öffentlich sein darf und was nicht. |
 | [docs/sicherheitsreport.md](docs/sicherheitsreport.md) | Krypto-Inventar, RSA/ECDSA-Migration, `pnpm security:report`. |
 | [docs/cra/](docs/cra/) | CRA-Nachweise, SBOM, Versiegelung mit ppc-sealservice (`pnpm cra:evidence`). |

@@ -1,0 +1,23 @@
+# Copyright 2026 KMB Steuerberatung & Partner GmbH
+# SPDX-License-Identifier: Apache-2.0
+#
+# Ausschnitt für /etc/seda/seda.toml. Nicht die Live-Datei ersetzen.
+# Schema 2. Listener nur Loopback. Port 8004 ist der Vorschlag;
+# 8001, 8002 und 8003 sind auf kmbhelp bereits belegt. Vor dem Eintragen
+# mit ss -lnt prüfen.
+# Seda 0.2.11 liefert unbekannte Pfade als 404. Die React-Oberfläche
+# braucht einen SPA-Fallback, bevor diese Site öffentlich geschaltet wird.
+
+schema_version = 2
+
+[sites.kmbhelp]
+listen = "127.0.0.1:8004"
+
+[sites.kmbhelp.embedded_docs]
+enabled = false
+sedat_path = "/sedat"
+seda_path = "/seda"
+
+[[sites.kmbhelp.roots]]
+path = "/"
+root = "/opt/kmbhelp/apps/web/dist"

@@ -1,0 +1,31 @@
+# Copyright 2026 KMB Steuerberatung & Partner GmbH
+# SPDX-License-Identifier: Apache-2.0
+#
+# Ausschnitt für /etc/sedat/sedat.toml. Die Live-Datei nicht aus Git ersetzen
+# und auf kmbhelp kein sedat --resetconfig ausführen.
+# 192.0.2.10 durch API_HOST ersetzen, Produktion 192.168.36.55.
+# Die API darf nicht über 127.0.0.1 erreicht werden.
+# proxy_protocol.outbound bleibt global "v2". Die KMBHelp-API liest den
+# PROXY-Vorspann, wenn der Socket von API_HOST oder Loopback kommt.
+# /api/ von tannbru gehört nicht auf helpdesk.kmbcloud.at.
+
+[[routes.hosts]]
+host = "helpdesk.kmbcloud.at"
+
+[[routes.hosts.paths]]
+prefix = "/api/"
+upstream = "http://192.0.2.10:3000"
+upstream_allowlist = ["192.0.2.10"]
+max_body_bytes = 16777216
+max_response_body_bytes = 16777216
+request_timeout_secs = 360
+response_timeout_secs = 360
+response_idle_timeout_secs = 360
+
+[[routes.hosts.paths]]
+prefix = "/"
+upstream = "http://127.0.0.1:8004"
+upstream_allowlist = ["127.0.0.1"]
+response_headers = [
+  { name = "content-security-policy", value = "default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; form-action 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'" },
+]

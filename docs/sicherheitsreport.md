@@ -39,7 +39,7 @@ pnpm outdated -r
 | CRA-Versiegelung | HMAC-SHA-256 an `ppc-sealservice` (`@kmbhelp/ppcseal`) | aktuell | Nur Hashes; siehe `docs/cra/versiegelung.md`. |
 | Zufall | `node:crypto` `randomBytes` | ok | |
 | LDAPS | TLS des Node-/OpenSSL-Stacks + CA-Datei `madc1.crt` | abhängig vom Host | Zertifikat des Domänencontrollers kann noch RSA sein; das steuert die Domäne, nicht KMBHelp-Code. |
-| HTTPS vor der App | nginx/Apache + Zertifikat unter `/etc/kmbhelp/tls/` | abhängig vom Host | Vorlagen: TLS 1.2/1.3 und moderne Cipher; Live-Config auf dem Server nach Deploy prüfen/übernehmen. |
+| HTTPS vor der App | Auf `kmbhelp` SeDat mit dem Zertifikat aus secure-acme-dns; sonst nginx/Apache + `/etc/kmbhelp/tls/` | abhängig vom Host | SeDat-Zertifikat braucht SAN `helpdesk.kmbcloud.at`. Die API terminiert kein TLS. Vorlagen nginx/Apache: TLS 1.2/1.3. |
 | SSH-Deploy | Ed25519-Schlüssel (Betrieb) | aktuell | Kein RSA-SSH-Key für den Helpdesk-Betrieb vorsehen. |
 
 **Nicht im Anwendungscode:** eigene RSA-Verschlüsselung, eigene ECDSA-Signaturen, MD5, DES, 3DES, RC4.
@@ -100,7 +100,7 @@ Viele `pnpm audit`-Treffer hängen an **Expo-Toolchain** (`tar`, `ws`, `postcss`
 
 ### Bibliotheksstand 20.12.2026
 
-Direktabhängigkeiten sind auf den neuesten Stand derselben Major-Linie gezogen, soweit Typcheck, Tests und der festgelegte Stack das zulassen.
+Direktabhängigkeiten sind auf den neuesten Stand derselben Major-Linie gezogen, soweit Typcheck, Tests und der festgelegte Stack das zulassen. Der Plan für die gehaltenen Majors steht in `docs/bibliothek-update.md`, die zu lösenden Versionszäune in `docs/stack-bruch.md`.
 
 | Linie | Stand | Grund |
 |---|---|---|

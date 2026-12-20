@@ -1,6 +1,6 @@
 # Version
 
-Aktueller Stand: **V 0.4.34**
+Aktueller Stand: **V 0.4.35**
 
 | | |
 |---|---|
@@ -17,13 +17,17 @@ Die Fassung wird `V 0.1.1` geschrieben. Die drei Stellen sind Major, Minor und P
 |---|---|---|
 | 0 | Major | Erst wenn der Kunde tatsächlich mit KMBHelp arbeitet. |
 | 4 | Minor | Nur wenn Wolfgang das ausdrücklich sagt. Am 07.11.2026 Minor 2, am 26.11.2026 Minor 3, am 08.12.2026 Minor 4. |
-| 34 | Patch | Bei jedem Update, das auf den Server `kmbhelp` kommt. Der Patchstand läuft weiter und beginnt nicht wieder bei 0. |
+| 35 | Patch | Bei jedem Update, das auf den Server `kmbhelp` kommt. Der Patchstand läuft weiter und beginnt nicht wieder bei 0. |
 
-Ein Update ist ein Commit, der auf `kmbhelp` eingespielt wird. Im selben Commit steht der neue Abschnitt in dieser Datei. Die nächste Änderung wird **V 0.4.35**. Die Minor-Stelle bleibt 4, bis Wolfgang eine weitere Minor freigibt. Die Major-Stelle bleibt 0, bis der Kunde damit arbeitet. Die erste Major danach heißt **V 1.0.0**.
+Ein Update ist ein Commit, der auf `kmbhelp` eingespielt wird. Im selben Commit steht der neue Abschnitt in dieser Datei. Die nächste Änderung wird **V 0.4.36**. Die Minor-Stelle bleibt 4, bis Wolfgang eine weitere Minor freigibt. Die Major-Stelle bleibt 0, bis der Kunde damit arbeitet. Die erste Major danach heißt **V 1.0.0**.
 
 Gezählt wird nur diese Datei. Die `version` in `package.json` bleibt `0.0.0` und ist keine Kundenfassung.
 
 ## Änderungen
+
+### V 0.4.35 — 20.12.2026
+
+Vorlagen für die Auslieferung von `helpdesk.kmbcloud.at` über SeDat und Seda, beschrieben in `docs/auslieferung-seda.md`. Die API liest PROXY v1 und v2 vom eigenen Proxy und nimmt die Besucheradresse daraus. Sprache und Darstellung starten aus `/theme-boot.js`, damit die SeDat-Richtlinie `script-src 'self'` greift. Das Live-Zertifikat enthält `kmbhelp.kmbcloud.at`, nicht `helpdesk.kmbcloud.at`. Die API braucht kein eigenes Zertifikat. Die öffentliche Umschaltung wartet auf den SAN und auf einen SPA-Fallback in Seda. nginx und Apache bleiben die Vorlagen für eine eigene Installation. Die Pläne `docs/stack-bruch.md` und `docs/bibliothek-update.md` sind mitgesichert.
 
 ### V 0.4.34 — 20.12.2026
 

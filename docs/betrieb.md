@@ -7,7 +7,7 @@ Diese Seite ist für den Admin, der `helpdesk.kmbcloud.at` laufen lässt. Die er
 Zwei Programme und der Webserver:
 
 ```bash
-systemctl status kmbhelp-api kmbhelp-worker nginx postfix
+systemctl status kmbhelp-api kmbhelp-worker sedat seda postfix
 ```
 
 Bei Apache heißt der Webserver `apache2`. Ein Neustart nach einer Änderung an der API oder am Worker:
@@ -43,6 +43,8 @@ sudo -u kmbhelp pnpm db:migrate
 sudo systemctl restart kmbhelp-api kmbhelp-worker
 ```
 
+Seda hält die gebaute Seite im RAM. Nach dem Web-Build, sobald die Site `kmbhelp` in `/etc/seda/seda.toml` steht, lädt root Seda neu: `sudo systemctl reload seda`. Die Vorlagen und die Zertifikatsfrage stehen in `docs/auslieferung-seda.md`. Ein KMBHelp-Update schreibt `/etc/sedat` und `/etc/seda` nicht um.
+
 `git status` muss danach sauber sein. Eine lokale Änderung in `/opt/kmbhelp` gehört nicht auf den Server.
 
 ## CRA-Evidence und Versiegelung
@@ -60,7 +62,7 @@ Dokumentation: `docs/cra/`. Seal-Dienst: `PPCSEAL_URL` (Produktion `https://seal
 
 ## Version
 
-Der Stand steht in `version.md` im Projektroot. Auf dem Server ist das `/opt/kmbhelp/version.md`. Die Fassung heißt `V 0.4.34`: Major, Minor, Patch. Jedes Update auf `kmbhelp` erhöht den Patch und bekommt im selben Commit einen Abschnitt mit Datum, Commit und einer Zusammenfassung. Die Minor-Stelle steigt nur, wenn Wolfgang das ausdrücklich sagt. Die Major-Stelle steigt erst, wenn der Kunde tatsächlich mit KMBHelp arbeitet. Die `version` in `package.json` ist keine Kundenfassung.
+Der Stand steht in `version.md` im Projektroot. Auf dem Server ist das `/opt/kmbhelp/version.md`. Die Fassung heißt `V 0.4.35`: Major, Minor, Patch. Jedes Update auf `kmbhelp` erhöht den Patch und bekommt im selben Commit einen Abschnitt mit Datum, Commit und einer Zusammenfassung. Die Minor-Stelle steigt nur, wenn Wolfgang das ausdrücklich sagt. Die Major-Stelle steigt erst, wenn der Kunde tatsächlich mit KMBHelp arbeitet. Die `version` in `package.json` ist keine Kundenfassung.
 
  Geheimnisse stehen in `/etc/kmbhelp/kmbhelp.env`, nicht im Repository. Die Datei wird beim Aktualisieren nicht überschrieben. `pnpm db:migrate` liest die Datenbank-URL daraus, wenn sie in `.env` fehlt. nginx und Apache unter `/etc` bleiben ebenfalls unberührt. Der Platzhalter `192.0.2.10` und ein leeres `SESSION_SECRET` überstehen ein Update.
 
@@ -199,7 +201,7 @@ sudo systemctl start kmbhelp-api kmbhelp-worker
 
 ## Zertifikat
 
-Let’s Encrypt erneuert über `certbot.timer`. Port 80 muss aus dem Internet erreichbar bleiben.
+Auf einem eigenen nginx- oder Apache-Host erneuert Let’s Encrypt über `certbot.timer`. Auf `kmbhelp` beendet SeDat TLS. Das Zertifikat kommt von secure-acme-dns und muss den SAN `helpdesk.kmbcloud.at` tragen. Ablauf und Download stehen in `docs/auslieferung-seda.md`.
 
 ```bash
 systemctl list-timers certbot.timer

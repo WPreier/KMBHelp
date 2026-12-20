@@ -59,6 +59,7 @@ import { calendarFromEnv, mailerFromEnv, type CalendarReader, type Mailer } from
 import { deliverReopen } from './mail-cycle.js';
 import { categoryTitleExplainer, type SearchExplainer } from './explain.js';
 import {
+  clientAddress,
   createRateLimiter,
   databaseDown,
   PublicError,
@@ -109,7 +110,7 @@ export function registerPhase2(app: FastifyInstance, options: Phase2Options): vo
   app.post('/api/v1/tickets', async (request) => {
     const parsed = createTicketSchema.safeParse(request.body);
     if (!parsed.success) throw new PublicError(400, 'invalid_input', publicErrors.invalidInput);
-    if (!ticketLimiter.allow(request.ip || 'unknown')) throw rateLimited();
+    if (!ticketLimiter.allow(clientAddress(request))) throw rateLimited();
     const input = parsed.data;
     const database = db();
     const viewer = await ticketViewer(database, request, now(), options.testAuthEnabled);
@@ -251,7 +252,7 @@ export function registerPhase2(app: FastifyInstance, options: Phase2Options): vo
     }
     const parsed = publicTicketActionSchema.safeParse(request.body);
     if (!parsed.success) throw new PublicError(400, 'invalid_input', publicErrors.invalidInput);
-    if (!changeLimiter.allow(request.ip || 'unknown')) throw rateLimited();
+    if (!changeLimiter.allow(clientAddress(request))) throw rateLimited();
     const database = db();
     const current = now();
     await expireDueTickets(database, calendarDate(current));
@@ -297,7 +298,7 @@ export function registerPhase2(app: FastifyInstance, options: Phase2Options): vo
       if (!Number.isInteger(number) || number < 1) {
         throw new PublicError(404, 'not_found', publicErrors.notFound);
       }
-      if (!changeLimiter.allow(request.ip || 'unknown')) throw rateLimited();
+      if (!changeLimiter.allow(clientAddress(request))) throw rateLimited();
       const database = db();
       const rows = await database.db
         .select({
@@ -534,7 +535,7 @@ export function registerPhase2(app: FastifyInstance, options: Phase2Options): vo
   app.get('/api/v1/search', async (request) => {
     const parsed = searchQuerySchema.safeParse(request.query);
     if (!parsed.success) throw new PublicError(400, 'invalid_input', publicErrors.invalidInput);
-    if (!searchLimiter.allow(request.ip || 'unknown')) throw rateLimited();
+    if (!searchLimiter.allow(clientAddress(request))) throw rateLimited();
     const database = db();
     const actor = await optionalStaff(database, request, options.testAuthEnabled, now());
     const query = parsed.data.q.trim();

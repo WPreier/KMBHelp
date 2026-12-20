@@ -4,7 +4,7 @@ Stand: 17.12.2026 · Verordnung (EU) 2024/2847 Art. 13 Abs. 3 · Produkt: KMBHel
 
 ## Produkt und bestimmungsgemäße Verwendung
 
-KMBHelp ist ein Helpdesk für eine Steuerberatungskanzlei: Tickets (Web, App, Mail), Staff-Anmeldung (AD + MFA), Wissensartikel, Dashboard, Partner-Shop-API. Betrieb hinter nginx/Apache auf einem internen Server (`helpdesk.kmbcloud.at`), Daten in PostgreSQL.
+KMBHelp ist ein Helpdesk für eine Steuerberatungskanzlei: Tickets (Web, App, Mail), Staff-Anmeldung (AD + MFA), Wissensartikel, Dashboard, Partner-Shop-API. Betrieb hinter SeDat auf `kmbhelp`, sonst hinter nginx/Apache (`helpdesk.kmbcloud.at`), Daten in PostgreSQL.
 
 **Zu schützende Vermögenswerte:** Ticketinhalte (können Mandantendaten enthalten), Sitzungen, AD-Anmeldedaten (nur transient), Graph-/KI-Zugänge, Shop-Partnergeheimnisse, Audit-/Aktivitätsprotokolle.
 

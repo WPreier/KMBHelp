@@ -4,6 +4,7 @@
 import { createHash, randomBytes } from 'node:crypto';
 import type { FastifyRequest } from 'fastify';
 import { publicErrors } from '@kmbhelp/shared';
+import { proxyClientAddress } from './proxy-protocol.js';
 import { accessLog, type Database } from '@kmbhelp/db';
 
 export class PublicError extends Error {
@@ -53,6 +54,8 @@ export function accessLogPath(url: string): string {
 }
 
 export function clientAddress(request: FastifyRequest): string {
+  const proxied = proxyClientAddress(request.socket);
+  if (proxied) return proxied;
   const address = request.ip.trim();
   return address === '' ? 'unknown' : address.slice(0, 80);
 }

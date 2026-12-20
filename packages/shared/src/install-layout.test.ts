@@ -22,6 +22,21 @@ describe('linux install layout', () => {
     expect(text('infra/apache/helpdesk.conf')).toContain('SSLProtocol all -SSLv3 -TLSv1 -TLSv1.1');
   });
 
+  it('keeps the SeDat API upstream off the loopback address', () => {
+    const sedat = text('infra/sedat/kmbhelp.toml');
+    const seda = text('infra/seda/kmbhelp.toml');
+    expect(sedat).toContain('helpdesk.kmbcloud.at');
+    expect(sedat).toContain('prefix = "/api/"');
+    expect(sedat).toContain('http://192.0.2.10:3000');
+    expect(sedat).toContain('request_timeout_secs = 360');
+    expect(sedat).toContain('max_body_bytes = 16777216');
+    expect(sedat).not.toContain('http://127.0.0.1:3000');
+    expect(seda).toContain('/opt/kmbhelp/apps/web/dist');
+    expect(seda).toContain('127.0.0.1:8004');
+    expect(text('docs/auslieferung-seda.md')).toContain('helpdesk.kmbcloud.at');
+    expect(text('docs/auslieferung-seda.md')).toContain('kein eigenes Zertifikat');
+  });
+
   it('runs API and worker from the environment file', () => {
     for (const path of [
       'infra/systemd/kmbhelp-api.service',

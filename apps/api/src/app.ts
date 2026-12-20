@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 import { randomBytes } from 'node:crypto';
+import { createServer } from 'node:http';
 import { modelProviderFromEnv, unconfiguredModel, type ModelProvider } from '@kmbhelp/ai';
 import { createDatabase, databaseReachable, type Database } from '@kmbhelp/db';
 import { healthResponseSchema, publicErrors } from '@kmbhelp/shared';
@@ -13,6 +14,7 @@ import { logError } from './file-log.js';
 import { clientAddress, loggedRequestUrl, PublicError, safeErrorText } from './http.js';
 import { withDevelopmentLoopback } from './network.js';
 import { openApiDocument } from './openapi.js';
+import { attachProxyProtocol } from './proxy-protocol.js';
 import { readWorkerState } from './mail-cycle.js';
 import { tcpOpen } from './probes.js';
 import { registerPhase2 } from './phase2.js';
@@ -73,13 +75,20 @@ export function buildApp(options: BuildAppOptions = {}): FastifyInstance {
                 method: request.method,
                 url: loggedRequestUrl(request.url),
                 host: request.host,
-                remoteAddress: request.ip,
+                remoteAddress: clientAddress(request),
                 remotePort: request.socket?.remotePort,
               };
             },
           },
         }
       : false,
+    serverFactory(handler) {
+      const server = createServer(handler);
+      server.prependListener('connection', (socket) => {
+        attachProxyProtocol(socket, process.env.API_HOST?.trim() || '');
+      });
+      return server;
+    },
   });
 
   let database = options.database;

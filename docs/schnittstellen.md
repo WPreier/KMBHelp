@@ -3,7 +3,7 @@
 Basis-URL Produktion: `https://helpdesk.kmbcloud.at`
 API: `https://helpdesk.kmbcloud.at/api/v1`
 OpenAPI: `https://helpdesk.kmbcloud.at/api/docs`
-Gesundheit: `https://helpdesk.kmbcloud.at/api/health`. `smtp` ist `up`, wenn `MAIL_SMTP_SERVER` auf `MAIL_SMTP_PORT` eine Verbindung annimmt, sonst `down`. Das ändert den Status der Seite nicht.
+Gesundheit: `https://helpdesk.kmbcloud.at/api/health`. Die öffentliche Route hinter SeDat steht in `docs/auslieferung-seda.md`. Die API selbst spricht HTTP auf `API_HOST` und braucht kein eigenes Zertifikat. `smtp` ist `up`, wenn `MAIL_SMTP_SERVER` auf `MAIL_SMTP_PORT` eine Verbindung annimmt, sonst `down`. Das ändert den Status der Seite nicht.
 
 ## 1. E-Mail
 

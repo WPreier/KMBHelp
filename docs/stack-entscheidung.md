@@ -2,6 +2,8 @@
 
 Status: entschieden. Der umsetzende Agent ändert das nur mit einer neuen ADR und Begründung.
 
+Die Architektur bleibt. Der Plan, die festgehaltenen Versionen (Node 22, TypeScript 5, Zod 3, Expo 54) zu lösen, steht in [`docs/stack-bruch.md`](stack-bruch.md). Node 22 endet am 30.04.2027.
+
 ## Entscheidung
 
 | Schicht | Wahl | Nicht |
@@ -19,7 +21,7 @@ Status: entschieden. Der umsetzende Agent ändert das nur mit einer neuen ADR un
 | Mail und Kalender | Microsoft Graph, getrennte App-Registration | IMAP-Polling, wenn das Postfach in M365 liegt |
 | KI | austauschbarer Provider hinter `packages/ai`, EU-Verarbeitung, kein Training auf Tickets | Tickettext ungefiltert an ein US-Modell |
 | MCP | eigenes Paket `apps/mcp`, spricht nur die versionierte HTTP-API | Direktzugriff des MCP auf die Datenbank |
-| Reverse Proxy | nginx oder Apache, beide Konfigurationen mitliefern | Caddy als einzige Option |
+| Reverse Proxy | nginx oder Apache, beide Konfigurationen mitliefern. Auf `kmbhelp` steht davor SeDat, die Dateien liefert dann Seda | Caddy als einzige Option |
 | Prozesssteuerung | systemd auf Linux | Docker als Produktionspflicht |
 | Pakete | pnpm Workspaces | npm-Verschachtelung, Yarn |
 | Tests | Vitest, Supertest, Playwright für die Weboberfläche | |

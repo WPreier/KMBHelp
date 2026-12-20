@@ -5,7 +5,7 @@ Die technische Dokumentation für KMBHelp besteht aus den folgenden Teilen. Hash
 | Anhang-VII-Thema | Ablage |
 |---|---|
 | Allgemeine Beschreibung, Zweck | `docs/prompt.md`, `README.md`, `docs/hersteller.md` |
-| Design / Architektur | `docs/stack-entscheidung.md`, `docs/schnittstellen.md`, `docs/betriebsskizze.drawio` |
+| Design / Architektur | `docs/stack-entscheidung.md`, `docs/stack-bruch.md`, `docs/bibliothek-update.md`, `docs/schnittstellen.md`, `docs/auslieferung-seda.md`, `docs/betriebsskizze.drawio` |
 | Risikobewertung | [risikobewertung.md](risikobewertung.md) |
 | Umsetzung Anhang I | [checkliste-anhang-i.md](checkliste-anhang-i.md) |
 | Schwachstellenprozesse | [vulnerability-handling.md](vulnerability-handling.md), `SECURITY.md` |

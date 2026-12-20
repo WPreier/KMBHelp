@@ -18,6 +18,7 @@ import { z } from 'zod';
 import { logError } from './file-log.js';
 import { createRateLimiter, PublicError } from './http.js';
 import { ipAllowed, viewerAddress } from './network.js';
+import { proxyClientAddress } from './proxy-protocol.js';
 
 /** The only partner so far. The column stays generic for a later second partner. */
 export const shopPartner = 'shop';
@@ -274,13 +275,16 @@ export function registerPartnerShop(app: FastifyInstance, options: PartnerShopOp
           throw new PublicError(503, 'partner_not_configured', partnerErrors.notConfigured);
         }
         const peer = request.socket?.remoteAddress ?? request.ip;
+        const proxied = proxyClientAddress(request.socket);
         const forwarded = request.headers['x-real-ip'] ?? request.headers['x-forwarded-for'];
         const header = Array.isArray(forwarded) ? forwarded[0] : forwarded;
-        const address = viewerAddress(
-          peer,
-          typeof header === 'string' ? header : undefined,
-          options.apiHost ?? env.API_HOST?.trim() ?? '',
-        );
+        const address =
+          proxied ??
+          viewerAddress(
+            peer,
+            typeof header === 'string' ? header : undefined,
+            options.apiHost ?? env.API_HOST?.trim() ?? '',
+          );
         if (config.ipAllowlist === '' || !ipAllowed(address, config.ipAllowlist)) {
           throw new PublicError(403, 'forbidden', partnerErrors.forbidden);
         }

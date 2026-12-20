@@ -54,6 +54,7 @@ import {
   staffFromSession,
 } from './auth.js';
 import {
+  clientAddress,
   createSecretToken,
   databaseDown,
   PublicError,
@@ -345,7 +346,7 @@ export function registerPhase5(app: FastifyInstance, options: Phase5Options): vo
   });
 
   app.post('/api/v1/procurement/decision', async (request) => {
-    if (!decisionLimiter.allow(request.ip || 'unknown')) throw rateLimited();
+    if (!decisionLimiter.allow(clientAddress(request))) throw rateLimited();
     const parsed = procurementDecisionSchema.safeParse(request.body);
     if (!parsed.success) throw new PublicError(400, 'invalid_input', publicErrors.invalidInput);
     const database = db();

@@ -520,8 +520,11 @@ describe('placeholder page', () => {
 
   it('boots from the browser before the module loads', () => {
     const html = readFileSync(resolve(process.cwd(), 'index.html'), 'utf8');
-    expect(html).toContain('kmbhelp_lang');
-    expect(html).toContain('kmbhelp_theme');
-    expect(html).toContain('prefers-color-scheme');
+    const boot = readFileSync(resolve(process.cwd(), 'public/theme-boot.js'), 'utf8');
+    expect(html).toContain('/theme-boot.js');
+    expect(html).not.toContain('<script>');
+    expect(boot).toContain('kmbhelp_lang');
+    expect(boot).toContain('kmbhelp_theme');
+    expect(boot).toContain('prefers-color-scheme');
   });
 });

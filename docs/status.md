@@ -221,6 +221,8 @@ Die App ist in Betrieb. Diese Phase härtet sie, prüft sie an echten Vorgängen
 - [x] `drizzle-orm` ≥ 0.45.4 in API und DB-Paket (Audit Identifier-Injection)
 - [x] CRA: `docs/cra/`, `SECURITY.md`, `@kmbhelp/ppcseal`, `pnpm cra:evidence` (Ablage `/var/lib/kmbhelp/cra/`, Seal-Platzhalter)
 - [x] Bibliotheken 20.12.2026: gleiche Major, aktuelle Patches; Vite 8, Vitest 5, ESLint 10. Zurückgehalten: Zod 4, TypeScript 6/7, Expo 55–58, `@types/node` 26. Stand in `docs/sicherheitsreport.md` und `version.md` (V 0.4.34)
+- [x] Pläne 20.12.2026: `docs/stack-bruch.md` (Node 26, TypeScript 6, Zod 4, Expo 58, pnpm, optional PostgreSQL) und `docs/bibliothek-update.md`. Umsetzung erst nach Freigabe
+- [x] Auslieferung 20.12.2026: Vorlagen für SeDat und Seda, PROXY-Auswertung in der API, Startskript ohne Inline-Code. Öffentliche Umschaltung erst mit SAN `helpdesk.kmbcloud.at` und SPA-Fallback. Stand `docs/auslieferung-seda.md` und `version.md` (V 0.4.35)
 - [ ] Härtung, Praxistest und Notfallblatt (Rest: u. a. TOTP-SHA-256-Pfad, Notfallblatt, Seal-Mandant setzen)
 
 Start: `pnpm dev`. Die Seiten stehen auf `http://127.0.0.1:5173/verwaltung/tests`. Ein Benutzer ohne Helpdesk-Gruppe erhält von der API 401.
