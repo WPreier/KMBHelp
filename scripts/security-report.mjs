@@ -15,11 +15,7 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
-const stamp = new Date()
-  .toISOString()
-  .replace(/[:.]/gu, '-')
-  .replace('T', '_')
-  .slice(0, 19);
+const stamp = new Date().toISOString().replace(/[:.]/gu, '-').replace('T', '_').slice(0, 19);
 
 const cryptoInventory = [
   {
@@ -90,7 +86,13 @@ function run(command, args) {
 function reportsDir() {
   const candidates = [];
   if (process.platform === 'win32') {
-    candidates.push(join(process.env.LOCALAPPDATA || join(homedir(), 'AppData', 'Local'), 'kmbhelp', 'security-reports'));
+    candidates.push(
+      join(
+        process.env.LOCALAPPDATA || join(homedir(), 'AppData', 'Local'),
+        'kmbhelp',
+        'security-reports',
+      ),
+    );
   }
   candidates.push('/var/lib/kmbhelp/security-reports');
   candidates.push(join(root, 'security-reports'));
@@ -135,7 +137,8 @@ function productionPaths(audit) {
         path.includes('apps__worker>') ||
         path.includes('packages__');
       const mobile = path.includes('apps__mobile>');
-      const dev = path.includes('vitest') || path.includes('eslint') || path.includes('drizzle-kit');
+      const dev =
+        path.includes('vitest') || path.includes('eslint') || path.includes('drizzle-kit');
       lines.push({
         module: action.module,
         path,
@@ -163,24 +166,22 @@ md.push(`Arbeitsverzeichnis: \`${root}\``);
 md.push('');
 md.push(`## Kurzfassung Audit`);
 md.push('');
-md.push(
-  `| critical | high | moderate | low | info |`,
-);
+md.push(`| critical | high | moderate | low | info |`);
 md.push(`|---|---|---|---|---|`);
 md.push(
   `| ${summary.critical} | ${summary.high} | ${summary.moderate} | ${summary.low} | ${summary.info} |`,
 );
 md.push('');
-md.push('Produktion zuerst bewerten: `apps/api`, `apps/web`, `apps/worker`, `packages/*`. Expo/Mobile und Dev-Tools gesondert.');
+md.push(
+  'Produktion zuerst bewerten: `apps/api`, `apps/web`, `apps/worker`, `packages/*`. Expo/Mobile und Dev-Tools gesondert.',
+);
 md.push('');
 md.push('## Eigenes Krypto-Inventar');
 md.push('');
 md.push('| Bereich | Datei / Ort | Verfahren | Status | Hinweis |');
 md.push('|---|---|---|---|---|');
 for (const row of cryptoInventory) {
-  md.push(
-    `| ${row.area} | \`${row.path}\` | ${row.algorithm} | ${row.status} | ${row.note} |`,
-  );
+  md.push(`| ${row.area} | \`${row.path}\` | ${row.algorithm} | ${row.status} | ${row.note} |`);
 }
 md.push('');
 md.push('Details und Migrationspfad: `docs/sicherheitsreport.md`.');
@@ -206,7 +207,9 @@ md.push('');
 md.push('## pnpm outdated -r');
 md.push('');
 md.push('```');
-md.push((outdated.stdout || outdated.stderr || '').trim().slice(0, 20_000) || '(leer oder aktuell)');
+md.push(
+  (outdated.stdout || outdated.stderr || '').trim().slice(0, 20_000) || '(leer oder aktuell)',
+);
 md.push('```');
 md.push('');
 md.push('## Nächste Schritte');
