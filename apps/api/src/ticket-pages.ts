@@ -58,7 +58,9 @@ export function registerTicketPages(
 ): void {
   app.get('/api/v1/tickets/closed', async (request) => {
     const viewer = await ticketViewer(options.db(), request, options.now(), false);
-    if (viewer.audience === 'anonymous') return closedTicketListSchema.parse({ tickets: [] });
+    if (viewer.audience === 'anonymous') {
+      throw new PublicError(401, 'unauthorized', publicErrors.unauthorized);
+    }
     const rows = await options
       .db()
       .db.select({

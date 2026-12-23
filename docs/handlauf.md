@@ -38,7 +38,7 @@ Mehr als 500 Nachrichten zeigen die neuesten 500 und sagen das. Ein älteres Pos
 
 ### Der Betreff ist der öffentliche Satz
 
-Was im Betreff steht, steht in der Liste ohne Anmeldung. Am Feld fehlt der Satz: „Keine Mandantennamen. Den Zusammenhang in die Beschreibung.“ Das ist zugleich der Hinweis aus der Nachtwache.
+Was im Betreff steht, steht nach der Anmeldung in der Liste. Am Feld fehlt der Satz: „Keine Mandantennamen. Den Zusammenhang in die Beschreibung.“ Das ist zugleich der Hinweis aus der Nachtwache.
 
 ### Das Dashboard nennt Zahlen, noch nicht den nächsten Handgriff
 

@@ -4,7 +4,13 @@
 import { describe, expect, it } from 'vitest';
 import { localhostSkipsSignIn } from './auth.js';
 import { ldapFilterEscape } from './directory.js';
-import { ipAllowed, viewerAddress, withDevelopmentLoopback } from './network.js';
+import {
+  ipAllowed,
+  productionClientAllowed,
+  requestViewerAddress,
+  viewerAddress,
+  withDevelopmentLoopback,
+} from './network.js';
 import { decodeBase32, encodeBase32, randomTotpSecret, totpCode, totpMatches } from './totp.js';
 
 describe('phase 3 helpers', () => {
@@ -44,11 +50,28 @@ describe('phase 3 helpers', () => {
     expect(localhostSkipsSignIn('127.0.0.1', '192.168.36.20', { NODE_ENV: 'development' })).toBe(
       true,
     );
-    expect(localhostSkipsSignIn('::1', '192.168.36.20', { NODE_ENV: 'production' })).toBe(true);
+    expect(localhostSkipsSignIn('::1', '192.168.36.20', { NODE_ENV: 'production' })).toBe(false);
     expect(localhostSkipsSignIn('10.0.0.1', '127.0.0.1', { NODE_ENV: 'development' })).toBe(false);
-    expect(localhostSkipsSignIn('127.0.0.1', '127.0.0.2', { NODE_ENV: 'production' })).toBe(true);
-    expect(localhostSkipsSignIn('127.0.0.1', '', { NODE_ENV: 'production' })).toBe(true);
+    expect(localhostSkipsSignIn('127.0.0.1', '127.0.0.2', { NODE_ENV: 'production' })).toBe(false);
+    expect(localhostSkipsSignIn('127.0.0.1', '', { NODE_ENV: 'production' })).toBe(false);
     expect(localhostSkipsSignIn('127.0.0.1', '', { NODE_ENV: 'test' })).toBe(false);
+    expect(productionClientAllowed('192.168.36.20', { NODE_ENV: 'production' })).toBe(true);
+    expect(productionClientAllowed('192.168.191.4', { NODE_ENV: 'production' })).toBe(true);
+    expect(productionClientAllowed('127.0.0.1', { NODE_ENV: 'production' })).toBe(false);
+    expect(productionClientAllowed('203.0.113.8', { NODE_ENV: 'production' })).toBe(false);
+    expect(productionClientAllowed('127.0.0.1', { NODE_ENV: 'development' })).toBe(true);
+    expect(
+      requestViewerAddress('127.0.0.1', null, '192.168.36.20', undefined, '192.168.36.55'),
+    ).toBe('192.168.36.20');
+    expect(
+      requestViewerAddress(
+        '192.168.36.55',
+        '192.168.191.9',
+        '203.0.113.8',
+        undefined,
+        '192.168.36.55',
+      ),
+    ).toBe('192.168.191.9');
   });
 
   it('escapes ldap filter characters', () => {

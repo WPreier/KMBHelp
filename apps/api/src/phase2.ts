@@ -211,7 +211,9 @@ export function registerPhase2(app: FastifyInstance, options: Phase2Options): vo
     const current = now();
     await expireDueTickets(database, calendarDate(current));
     const viewer = await ticketViewer(database, request, current, options.testAuthEnabled);
-    if (viewer.audience === 'anonymous') return { tickets: [] };
+    if (viewer.audience === 'anonymous') {
+      throw new PublicError(401, 'unauthorized', publicErrors.unauthorized);
+    }
     const rows = await database.db
       .select({
         number: ticket.number,
@@ -270,6 +272,9 @@ export function registerPhase2(app: FastifyInstance, options: Phase2Options): vo
     const row = rows[0];
     if (!row) throw new PublicError(404, 'not_found', publicErrors.notFound);
     const viewer = await ticketViewer(database, request, current, options.testAuthEnabled);
+    if (viewer.audience === 'anonymous') {
+      throw new PublicError(401, 'unauthorized', publicErrors.unauthorized);
+    }
     if (
       viewer.audience === 'user' &&
       (row.requesterEmail ?? '').toLowerCase() !== (viewer.email ?? '')
@@ -277,9 +282,6 @@ export function registerPhase2(app: FastifyInstance, options: Phase2Options): vo
       throw new PublicError(404, 'not_found', publicErrors.notFound);
     }
     if (parsed.data.action === 'close' && viewer.audience !== 'administrator') {
-      throw new PublicError(403, 'unauthorized', publicErrors.unauthorized);
-    }
-    if (parsed.data.action === 'priority' && viewer.audience === 'anonymous') {
       throw new PublicError(403, 'unauthorized', publicErrors.unauthorized);
     }
     const next = await applyPublicAction(database, row, parsed.data, current, {
@@ -317,6 +319,9 @@ export function registerPhase2(app: FastifyInstance, options: Phase2Options): vo
       }
       if (!row.email) throw new PublicError(400, 'no_assignee', publicErrors.noAssignee);
       const viewer = await ticketViewer(database, request, now(), options.testAuthEnabled);
+      if (viewer.audience === 'anonymous') {
+        throw new PublicError(401, 'unauthorized', publicErrors.unauthorized);
+      }
       if (
         viewer.audience === 'user' &&
         (row.requesterEmail ?? '').toLowerCase() !== (viewer.email ?? '')

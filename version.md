@@ -1,10 +1,10 @@
 # Version
 
-Aktueller Stand: **V 0.4.36**
+Aktueller Stand: **V 0.4.37**
 
 | | |
 |---|---|
-| Datum | 20.12.2026 |
+| Datum | 23.12.2026 |
 | Commit | dieser Stand, Branch `phase/12-haerten` |
 | Branch | `phase/12-haerten` |
 | Datei auf dem Server | `/opt/kmbhelp/version.md` |
@@ -17,13 +17,17 @@ Die Fassung wird `V 0.1.1` geschrieben. Die drei Stellen sind Major, Minor und P
 |---|---|---|
 | 0 | Major | Erst wenn der Kunde tatsächlich mit KMBHelp arbeitet. |
 | 4 | Minor | Nur wenn Wolfgang das ausdrücklich sagt. Am 07.11.2026 Minor 2, am 26.11.2026 Minor 3, am 08.12.2026 Minor 4. |
-| 36 | Patch | Bei jedem Update, das auf den Server `kmbhelp` kommt. Der Patchstand läuft weiter und beginnt nicht wieder bei 0. |
+| 37 | Patch | Bei jedem Update, das auf den Server `kmbhelp` kommt. Der Patchstand läuft weiter und beginnt nicht wieder bei 0. |
 
-Ein Update ist ein Commit, der auf `kmbhelp` eingespielt wird. Im selben Commit steht der neue Abschnitt in dieser Datei. Die nächste Änderung wird **V 0.4.37**. Die Minor-Stelle bleibt 4, bis Wolfgang eine weitere Minor freigibt. Die Major-Stelle bleibt 0, bis der Kunde damit arbeitet. Die erste Major danach heißt **V 1.0.0**.
+Ein Update ist ein Commit, der auf `kmbhelp` eingespielt wird. Im selben Commit steht der neue Abschnitt in dieser Datei. Die nächste Änderung wird **V 0.4.38**. Die Minor-Stelle bleibt 4, bis Wolfgang eine weitere Minor freigibt. Die Major-Stelle bleibt 0, bis der Kunde damit arbeitet. Die erste Major danach heißt **V 1.0.0**.
 
 Gezählt wird nur diese Datei. Die `version` in `package.json` bleibt `0.0.0` und ist keine Kundenfassung.
 
 ## Änderungen
+
+### V 0.4.37 — 23.12.2026
+
+Die Ticketliste und die Liste der abgeschlossenen Tickets gibt es nur nach einer echten Anmeldung. Der lokale Socket zählt dafür nicht. Ohne Sitzung antworten `GET /api/v1/tickets/public` und `GET /api/v1/tickets/closed` mit 401. Ein Ticket anlegen bleibt ohne Anmeldung möglich. Produktion nimmt nur Besucher aus `192.168.36.0/24` und `192.168.191.0/24` an. Andere Adressen erhalten 403. In Produktion öffnet Loopback die Verwaltung nicht ohne Anmeldung. Die Besucheradresse bleibt PROXY, sonst der vertraute Proxy-Kopf. SeDat und Seda auf dem Server werden von diesem Stand nicht umgeschrieben.
 
 ### V 0.4.36 — 20.12.2026
 

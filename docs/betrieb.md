@@ -79,7 +79,7 @@ chmod 751 /opt/kmbhelp
 
 Ein leeres `SESSION_SECRET` in `/etc/kmbhelp/kmbhelp.env` beendet die API, bevor sie lauscht. `journalctl -u kmbhelp-api` zeigt dann `SESSION_SECRET must be set in production`. Ein neuer Wert entsteht mit `openssl rand -base64 48`. Danach `sudo systemctl restart kmbhelp-api`.
 
-`API_HOST` ist die interne Adresse des Servers, `192.168.36.55`. Dieselbe Adresse steht in `proxy_pass`. `127.0.0.1` öffnet die Verwaltung für jeden Besucher. `192.0.2.10` ist nur der Platzhalter in der Anleitung. Bleibt er in nginx stehen, läuft `/api/` ins Leere.
+`API_HOST` ist die interne Adresse des Servers, `192.168.36.55`. Dieselbe Adresse steht in `proxy_pass`. `127.0.0.1` nimmt Produktion nicht an. `192.0.2.10` ist nur der Platzhalter in der Anleitung. Bleibt er in nginx stehen, läuft `/api/` ins Leere.
 
 Unter `location /api/` müssen `proxy_read_timeout` und `proxy_send_timeout` mindestens `360s` sein. Sonst bricht nginx den KI-Mailtest ab, bevor Ollama antwortet, und die Seite zeigt nur „Die Daten konnten nicht geladen werden.“ Die Vorlage steht in `infra/nginx/helpdesk.conf`.
 
@@ -97,7 +97,7 @@ Die Seite `/anmelden` zeigt keinen Einleitungstext zu Domänen und Ticketrechten
 
 Ein lokaler Admin entsteht nur durch `pnpm install:helpdesk`. Derselbe Befehl ersetzt ihn, wenn er schon existiert: das alte Konto wird gelöscht und mit dem neuen Benutzernamen und Passwort angelegt. Domänenkonten bleiben. Benutzername und Passwort stehen danach in keiner Datei, nur der Hash in der Tabelle `staff`. Ohne diese Zeile prüft die Anmeldung das eingegebene Konto im Active Directory.
 
-Die öffentliche Seite und die App nennen keine Mitarbeiternamen und keinen Kalender. `GET /api/v1/staff/assignable` und `GET /api/v1/staff/:id/availability` antworten ohne fertige Sitzung mit 401. Ein Dienst sendet `Authorization: Bearer` und den Wert von `MCP_SERVICE_TOKEN`. Eine Verbindung aus `127.0.0.0/8` auf dem Server selbst bleibt ohne Anmeldung frei. Ein anonymes Ticket wird niemandem zugeordnet.
+Die öffentliche Seite und die App nennen keine Mitarbeiternamen und keinen Kalender. `GET /api/v1/staff/assignable` und `GET /api/v1/staff/:id/availability` antworten ohne fertige Sitzung mit 401. Ein Dienst sendet `Authorization: Bearer` und den Wert von `MCP_SERVICE_TOKEN`. In Produktion bleibt eine Verbindung aus `127.0.0.0/8` nicht ohne Anmeldung frei, und die API nimmt nur `192.168.36.0/24` und `192.168.191.0/24` an. Ein anonymes Ticket wird niemandem zugeordnet. Die Ticketliste gibt es erst nach der Anmeldung.
 
 `LOG_ROTATE_DAYS` steht auf 30. Der Worker prüft einmal am Tag, ab Mitternacht. Sind die Protokolldateien so alt, benennt er `activity.log`, `error.log`, `mail.log` und `ki.log` um. Der neue Name endet auf `_ddMMyyyy`, zum Beispiel `activity.log_07112026`. Danach fangen die Dateien leer an.
 
@@ -105,7 +105,7 @@ Jede abgelehnte Anmeldung und jeder andere Fehler schreibt eine Zeile nach `/var
 
 ## Konfiguration
 
-Die Seite ist `https://helpdesk.kmbcloud.at/verwaltung/konfiguration`. Sie ist aus `192.168.36.0/24` und `192.168.191.0/24` mit Anmeldung erreichbar, und auf dem Server selbst ohne Anmeldung.
+Die Seite ist `https://helpdesk.kmbcloud.at/verwaltung/konfiguration`. Sie ist aus `192.168.36.0/24` und `192.168.191.0/24` mit Anmeldung erreichbar. Auf dem Server selbst gilt in Produktion dieselbe Anmeldung.
 
 Die Konfiguration steht alphabetisch. Ältere Namen wie `OLLAMA_URL`, `SMTP_SERVER`, `NOTICE_DIGEST` und `AI_ENDPOINT` werden noch gelesen, solange der neue Name leer ist. Werte ohne Geheimnis speichert die Seite in der Datenbank und in `.env`. Ein Geheimnis, darunter `MAIL_SMTP_PASSWD` und `LDAPS_CA_PEM`, schreibt die Seite auf dem Produktionsserver nicht. Es steht in `/etc/kmbhelp/kmbhelp.env`. Danach die API und den Worker neu starten. Die eigenen Blöcke Syslog-Server und Lokaler SMTP sind von dieser Seite entfernt. Syslog und SMTP bleiben als einzelne Felder in der Liste. Der Knopf T bei den Diensten prüft die Erreichbarkeit, er verschickt keine Mail.
 
@@ -227,4 +227,4 @@ Syslog geht an den Server aus der Konfiguration, Auslieferung `192.168.191.215` 
 
 ## Was zu bleibt
 
-Port 3000 und Port 5432 bleiben von anderen Rechnern aus zu. Die Datenbank hört auf `127.0.0.1`. Die API hört auf der internen Adresse des Servers. `API_HOST` darf in Produktion nicht `127.0.0.1` sein, sonst öffnet die Verwaltung für jeden Besucher ohne Anmeldung.
+Port 3000 und Port 5432 bleiben von anderen Rechnern aus zu. Die Datenbank hört auf `127.0.0.1`. Die API hört auf der internen Adresse des Servers. `API_HOST` darf in Produktion nicht `127.0.0.1` sein, sonst sieht die API die Besucher nicht und antwortet mit 403.

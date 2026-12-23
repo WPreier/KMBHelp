@@ -24,7 +24,7 @@ Browser
        /      → http://127.0.0.1:8004       Seda, Wurzel /opt/kmbhelp/apps/web/dist
 ```
 
-`192.0.2.10` in der Vorlage durch `API_HOST` ersetzen. Die API nicht über `127.0.0.1` ansprechen: eine Verbindung aus `127.0.0.0/8` öffnet die Verwaltung ohne Anmeldung.
+`192.0.2.10` in der Vorlage durch `API_HOST` ersetzen. Die API nicht über `127.0.0.1` ansprechen: Produktion nimmt Loopback nicht an. Die Besucheradresse kommt aus dem PROXY-Vorspann.
 
 ## Warum die Umschaltung noch nicht live ist
 

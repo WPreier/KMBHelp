@@ -139,7 +139,7 @@ export function localhostSkipsSignIn(
   _forwardedFor: string,
   env: NodeJS.ProcessEnv,
 ): boolean {
-  if (env.NODE_ENV === 'test') return false;
+  if (env.NODE_ENV === 'test' || env.NODE_ENV === 'production') return false;
   const normalized = ip.trim().replace(/^::ffff:/u, '');
   return normalized === '::1' || ipAllowed(normalized, '127.0.0.0/8');
 }
@@ -166,7 +166,6 @@ export async function ticketViewer(
   now: Date,
   testAuthEnabled: boolean,
 ): Promise<TicketViewer> {
-  if (localhostAdmin(request)) return { audience: 'administrator', email: null, name: null };
   const current = await staffFromSession(database, request, now);
   if (current && !current.mfaPending) {
     return {
@@ -180,9 +179,6 @@ export async function ticketViewer(
     if (typeof header === 'string' && header.includes('@')) {
       return { audience: 'administrator', email: header.trim().toLowerCase(), name: null };
     }
-  }
-  if (process.env.NODE_ENV === 'test') {
-    return { audience: 'administrator', email: null, name: null };
   }
   return { audience: 'anonymous', email: null, name: null };
 }

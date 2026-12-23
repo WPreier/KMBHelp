@@ -212,9 +212,9 @@ Gibt es schon einen lokalen Admin, löscht derselbe Befehl dieses Konto und legt
 
 ## API-Adresse
 
-`API_HOST` in `/etc/kmbhelp/kmbhelp.env` ist die interne Adresse dieses Servers, in den Beispielen `192.0.2.10`. Dieselbe Adresse steht in der nginx- oder Apache-Datei und in `ADMIN_IP_ALLOWLIST`, sonst erreicht niemand die Verwaltung über die Website. Der lokale Admin aus dieser Liste kommt mit Benutzername und Passwort in die Verwaltung, rechts oben steht der Anmeldename. Ein Domänenkonto ohne Einmalcode sieht den QR-Code sofort.
+`API_HOST` in `/etc/kmbhelp/kmbhelp.env` ist die interne Adresse dieses Servers, in den Beispielen `192.0.2.10`. Dieselbe Adresse steht in der nginx- oder Apache-Datei, sonst erreicht niemand die API über die Website. `ADMIN_IP_ALLOWLIST` bleibt `192.168.36.0/24,192.168.191.0/24`. Der lokale Admin aus dieser Liste kommt mit Benutzername und Passwort in die Verwaltung, rechts oben steht der Anmeldename. Ein Domänenkonto ohne Einmalcode sieht den QR-Code sofort.
 
-Steht `API_HOST` auf `127.0.0.1` und leitet der Proxy auf demselben Rechner dorthin, sieht die API jeden Besucher als localhost. Die Verwaltung öffnet dann ohne Anmeldung. `X-Forwarded-For` ändert das nicht. Der Socket zeigt die Proxy-Adresse, also die interne Adresse des Servers, nicht die Adresse des Browsers.
+Steht `API_HOST` auf `127.0.0.1` und leitet der Proxy auf demselben Rechner dorthin, sieht die API in Produktion jeden Besucher als Loopback und antwortet mit 403. `X-Forwarded-For` ändert das nur, wenn der Socket die API oder Loopback ist und der Proxy den Kopf selbst setzt. Der Socket ohne PROXY zeigt die Proxy-Adresse, nicht die Adresse des Browsers.
 
 Port 3000 nimmt nur Verbindungen dieser internen Adresse an. Nach außen offen sind TCP 443 für die Seite und TCP 80 für die Zertifikatsprüfung. Port 5432 bleibt zu.
 

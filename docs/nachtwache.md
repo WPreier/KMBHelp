@@ -10,7 +10,7 @@ Geprüft wurde der Code, der am 08.11.2026 auf `phase/12-haerten` liegt: Anmeldu
 
 | Tür | Riegel |
 |---|---|
-| Öffentliche Liste | Eine Zeile je Ticket. Kein Beschreibungstext, kein Absender, keine Kommentare, kein Geheimlink. |
+| Ticketliste | Erst nach Anmeldung. Ohne Sitzung antworten die Listen mit 401. Kein Beschreibungstext, kein Absender, keine Kommentare, kein Geheimlink. |
 | Ticketinhalt | Erst nach Sitzung. Eine Sitzung mit offenem Einmalcode sieht ihn nicht. Ein Benutzer sieht nur Tickets, die er selbst gemeldet hat, und kann sie nicht schließen. |
 | Helpdesk und lokaler Admin | Sehen die Bearbeitung. Die Gruppe heißt helpdesk oder HelpdeskAdmins. |
 | Passwort der Domäne | Geht an den Verzeichnisdienst und wird nicht gespeichert, nicht geloggt und nicht an das Modell gegeben. |
@@ -19,7 +19,8 @@ Geprüft wurde der Code, der am 08.11.2026 auf `phase/12-haerten` liegt: Anmeldu
 | Schreibende Aufrufe | Brauchen das CSRF-Kennzeichen der Sitzung. |
 | Anmeldung | Höchstens 10 Versuche je Adresse in einer Minute. Ticket anlegen ebenso 10, die öffentliche Suche 30, eine Statusänderung 30, eine Beschaffungsentscheidung 20. |
 | Test-Anmeldung | `ALLOW_TEST_AUTH` beendet die API in Produktion, bevor sie Anfragen annimmt. |
-| localhost | Nur der Socket aus `127.0.0.0/8` oder `::1` ist ohne Anmeldung Administrator. `X-Forwarded-For` zählt dafür nicht. Die API vertraut dem Proxy-Kopf nicht als eigene Adresse. |
+| localhost | In der Entwicklung ist der Socket aus `127.0.0.0/8` oder `::1` ohne Anmeldung Administrator. In Produktion gilt das nicht. `X-Forwarded-For` macht daraus keinen lokalen Admin. |
+| Produktion | Nur `192.168.36.0/24` und `192.168.191.0/24`. Andere Besucher erhalten 403. |
 | Verwaltung von außen | Zusätzlich die Netzliste. Leer heißt: niemand von außen. |
 | Dienstkonto MCP | Bearer-Vergleich in konstanter Zeit, kürzer als 16 Zeichen gilt als nicht gesetzt. |
 | Dateien am Ticket | Typ und Größe vor dem Speichern, danach muss der Inhalt zur Endung passen. HTML und Programme bleiben in der Vorgabe draußen. |

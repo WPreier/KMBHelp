@@ -865,6 +865,10 @@ export const publicErrors = {
     de: 'Dafür ist eine Anmeldung nötig.',
     en: 'Sign-in is required.',
   },
+  productionDenied: {
+    de: 'Produktion ist nur aus 192.168.36.0/24 und 192.168.191.0/24 erreichbar.',
+    en: 'Production is reachable only from 192.168.36.0/24 and 192.168.191.0/24.',
+  },
   rateLimited: {
     de: 'Zu viele Anfragen. Bitte kurz warten.',
     en: 'Too many requests. Please wait a moment.',

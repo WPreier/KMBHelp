@@ -47,6 +47,8 @@ describe.skipIf(!databaseUrl)('phase 2 against postgres', () => {
     });
     apps.push(app);
     await app.ready();
+    const reader = `list-${randomUUID()}@example.invalid`;
+    await createTestStaff(database.db, { email: reader, displayName: 'List Reader' }, residue);
     const subject = `Lauf ${randomUUID()}`;
     const created = await request(app.server)
       .post('/api/v1/tickets')
@@ -67,7 +69,12 @@ describe.skipIf(!databaseUrl)('phase 2 against postgres', () => {
     expect(created.body.secretPath).toBeUndefined();
     expect(JSON.stringify(created.body)).not.toContain(subject);
 
-    const listed = await request(app.server).get('/api/v1/tickets/public');
+    const anonymous = await request(app.server).get('/api/v1/tickets/public');
+    expect(anonymous.status).toBe(401);
+    expect(JSON.stringify(anonymous.body)).not.toContain(subject);
+    const listed = await request(app.server)
+      .get('/api/v1/tickets/public')
+      .set(TEST_STAFF_HEADER, reader);
     expect(listed.status).toBe(200);
     const visible = listed.body.tickets.find(
       (entry: { number: number }) => entry.number === created.body.number,
@@ -262,10 +269,13 @@ describe.skipIf(!databaseUrl)('phase 2 against postgres', () => {
     await seedCatalog(database);
     const app = buildApp({
       database,
+      testAuthEnabled: true,
       now: () => new Date('2026-04-10T08:00:00.000Z'),
     });
     apps.push(app);
     await app.ready();
+    const reader = `toggle-${randomUUID()}@example.invalid`;
+    await createTestStaff(database.db, { email: reader, displayName: 'Toggle Reader' }, residue);
     const overdue = await request(app.server)
       .post('/api/v1/tickets')
       .send({
@@ -276,7 +286,9 @@ describe.skipIf(!databaseUrl)('phase 2 against postgres', () => {
         dueOn: '01.04.2026',
       });
     await rememberTicketNumber(database, overdue.body.number, residue);
-    const listed = await request(app.server).get('/api/v1/tickets/public');
+    const listed = await request(app.server)
+      .get('/api/v1/tickets/public')
+      .set(TEST_STAFF_HEADER, reader);
     const expired = listed.body.tickets.find(
       (entry: { number: number }) => entry.number === overdue.body.number,
     );
@@ -294,14 +306,17 @@ describe.skipIf(!databaseUrl)('phase 2 against postgres', () => {
     await rememberTicketNumber(database, number, residue);
     const off = await request(app.server)
       .post(`/api/v1/tickets/public/${number}`)
+      .set(TEST_STAFF_HEADER, reader)
       .send({ action: 'toggle' });
     expect(off.body.status).toBe('inactive');
     const on = await request(app.server)
       .post(`/api/v1/tickets/public/${number}`)
+      .set(TEST_STAFF_HEADER, reader)
       .send({ action: 'toggle' });
     expect(on.body.status).toBe('open');
     const priority = await request(app.server)
       .post(`/api/v1/tickets/public/${number}`)
+      .set(TEST_STAFF_HEADER, reader)
       .send({ action: 'priority', priority: 'p1' });
     expect(priority.body.priority).toBe('p1');
     const events = await database.pool.query<{ kind: string }>(
@@ -313,10 +328,12 @@ describe.skipIf(!databaseUrl)('phase 2 against postgres', () => {
     );
     const closed = await request(app.server)
       .post(`/api/v1/tickets/public/${number}`)
+      .set(TEST_STAFF_HEADER, reader)
       .send({ action: 'close' });
     expect(closed.body.status).toBe('open');
     const again = await request(app.server)
       .post(`/api/v1/tickets/public/${number}`)
+      .set(TEST_STAFF_HEADER, reader)
       .send({ action: 'toggle' });
     expect(again.status).toBe(409);
   });
