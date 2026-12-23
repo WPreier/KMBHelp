@@ -27,7 +27,7 @@ Gezählt wird nur diese Datei. Die `version` in `package.json` bleibt `0.0.0` un
 
 ### V 0.4.38 — 24.12.2026
 
-`kmbhelp-web` liefert die gebaute Seite auf `127.0.0.1:8004` und gibt für `/anmelden`, `/ticket/…` und die übrigen React-Pfade `index.html` zurück. Neue TOTP-Geheimnisse nutzen SHA-256; die Prüfung akzeptiert weiter SHA-1. Das Notfallblatt steht in `docs/notfallblatt.md`. Die Texte zu öffentlicher Liste und localhost ohne Anmeldung in Produktion sind nachgezogen. Seal-Mandant und API-TLS bleiben offen, bis die Zugänge da sind.
+`kmbhelp-web` liefert die gebaute Seite auf `127.0.0.1:8004` und gibt für `/anmelden`, `/ticket/…` und die übrigen React-Pfade `index.html` zurück. Neue TOTP-Geheimnisse nutzen SHA-256; die Prüfung akzeptiert weiter SHA-1. Das Notfallblatt steht in `docs/notfallblatt.md`. Die Texte zu öffentlicher Liste und localhost ohne Anmeldung in Produktion sind nachgezogen. Der öffentliche Name ist `helpdesk.kmbcloud.at`. Seal-Mandant und API-TLS bleiben offen, bis die Zugänge da sind.
 
 ### V 0.4.37 — 23.12.2026
 
@@ -39,7 +39,7 @@ MCP und Shop werden Gegenstellen in einer Datei. Produktion `/etc/kmbhelp/peers.
 
 ### V 0.4.35 — 20.12.2026
 
-Vorlagen für die Auslieferung von `helpdesk.kmbcloud.at` über SeDat und Seda, beschrieben in `docs/auslieferung-seda.md`. Die API liest PROXY v1 und v2 vom eigenen Proxy und nimmt die Besucheradresse daraus. Sprache und Darstellung starten aus `/theme-boot.js`, damit die SeDat-Richtlinie `script-src 'self'` greift. Das Live-Zertifikat enthält `kmbhelp.kmbcloud.at`, nicht `helpdesk.kmbcloud.at`. Die API braucht kein eigenes Zertifikat. Die öffentliche Umschaltung wartet auf den SAN und auf einen SPA-Fallback in Seda. nginx und Apache bleiben die Vorlagen für eine eigene Installation. Die Pläne `docs/stack-bruch.md` und `docs/bibliothek-update.md` sind mitgesichert.
+Vorlagen für die Auslieferung von `helpdesk.kmbcloud.at` über SeDat und Seda, beschrieben in `docs/auslieferung-seda.md`. Die API liest PROXY v1 und v2 vom eigenen Proxy und nimmt die Besucheradresse daraus. Sprache und Darstellung starten aus `/theme-boot.js`, damit die SeDat-Richtlinie `script-src 'self'` greift. Das Live-Zertifikat enthielt damals noch nicht `helpdesk.kmbcloud.at`. Die API braucht kein eigenes Zertifikat. Die öffentliche Umschaltung wartet auf den SAN und auf einen SPA-Fallback in Seda. nginx und Apache bleiben die Vorlagen für eine eigene Installation. Die Pläne `docs/stack-bruch.md` und `docs/bibliothek-update.md` sind mitgesichert.
 
 ### V 0.4.34 — 20.12.2026
 

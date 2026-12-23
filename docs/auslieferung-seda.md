@@ -7,7 +7,7 @@ Stand: 24.12.2026, Fassung V 0.4.38. Gelesen wurden die lokalen Repositories `se
 - `https://helpdesk.kmbcloud.at/` liefert die gebaute Seite.
 - `/anmelden` liefert die Seda-404, weil Seda 0.2.11 keinen SPA-Fallback hat.
 - Das Zertifikat vom 20.12.2026 enthält `helpdesk.kmbcloud.at`.
-- `kmbhelp.kmbcloud.at` hat keine eigene Site und antwortet mit 404. Die Anwendung bleibt `helpdesk.kmbcloud.at`.
+- Die Anwendung ist `helpdesk.kmbcloud.at`.
 - Die API antwortet von außerhalb der Büronetze noch mit dem Stand vor V 0.4.37.
 
 ## Rollen
@@ -80,7 +80,7 @@ Bestehende Hosts für `ppc.at`, `malama.at` und die anderen Namen stehen lassen.
 - `helpdesk.kmbcloud.at` `/api/` → `http://192.168.36.55:3000`, Allowlist dieselbe Adresse, Body 16 MiB, Timeout 360 Sekunden
 - `helpdesk.kmbcloud.at` `/` → `http://127.0.0.1:8004` (`kmbhelp-web`)
 
-`kmbhelp.kmbcloud.at` steht schon im Zertifikat, hat aber keine Route und antwortet mit 404. Die Anwendung bleibt `helpdesk.kmbcloud.at`. Einen zweiten Host nur eintragen, wenn dieser Name dieselbe Site zeigen soll.
+Die Anwendung ist `helpdesk.kmbcloud.at`.
 
 `[proxy_protocol] outbound = "v2"` ist global. Seda und tannbru lesen den Vorspann. Die KMBHelp-API liest ihn ebenfalls, wenn der Socket von `API_HOST` oder von Loopback kommt. Ohne diesen Vorspann gilt weiter `X-Real-IP` vom bisherigen Proxy. Ein mitgeschickter Client-Header darf die PROXY-Adresse nicht überschreiben.
 
