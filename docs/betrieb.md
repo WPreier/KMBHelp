@@ -46,7 +46,7 @@ sudo systemctl restart kmbhelp-api kmbhelp-worker kmbhelp-web
 
 `pnpm peers:convert` schreibt `/etc/kmbhelp/peers.json`, wenn die Datei fehlt. Die Ausgabe nennt nur die Kennungen, keine Schlüssel. Eine vorhandene Datei bleibt. Danach gelten die Gegenstellen `mcp` und `shop`. Die alten Werte in `/etc/kmbhelp/kmbhelp.env` bleiben stehen.
 
-Nach dem Web-Build startet root `kmbhelp-web` neu: `sudo systemctl restart kmbhelp-web`. Der Dienst liest `/opt/kmbhelp/apps/web/dist` und liefert `index.html` für `/anmelden` und die übrigen React-Pfade. Die Vorlagen stehen in `docs/auslieferung-seda.md`. Ein KMBHelp-Update schreibt `/etc/sedat` und `/etc/seda` nicht um.
+Nach dem Web-Build startet root `kmbhelp-web` neu: `sudo systemctl restart kmbhelp-web`. Der Dienst hört auf `127.0.0.1:8005`, liest `/opt/kmbhelp/apps/web/dist` und liefert `index.html` für `/anmelden` und die übrigen React-Pfade. Port 8004 bleibt bei Seda. Die Vorlagen stehen in `docs/auslieferung-seda.md`. Ein KMBHelp-Update schreibt `/etc/sedat` und `/etc/seda` nicht um.
 
 `git status` muss danach sauber sein. Eine lokale Änderung in `/opt/kmbhelp` gehört nicht auf den Server.
 

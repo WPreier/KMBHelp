@@ -11,7 +11,7 @@ WorkingDirectory=/opt/kmbhelp
 Environment=NODE_ENV=production
 Environment=WEB_ROOT=/opt/kmbhelp/apps/web/dist
 Environment=WEB_HOST=127.0.0.1
-Environment=WEB_PORT=8004
+Environment=WEB_PORT=8005
 Environment=PATH=/usr/bin:/bin
 ExecStart=/usr/bin/node /opt/kmbhelp/apps/web/serve-web.mjs
 Restart=on-failure

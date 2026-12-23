@@ -40,7 +40,7 @@ MariaDB wäre möglich. PostgreSQL ist für neue TypeScript-Projekte die üblich
 
 ## Warum die Weboberfläche statisch hinter nginx und Apache liegt
 
-Die Fachseiten sind dokumentenartig und müssen auf beiden Webservern liegen. Vite baut Dateien nach `apps/web/dist`. nginx und Apache liefern sie aus und proxen `/api/` an Fastify (`127.0.0.1:3000`). Auf `kmbhelp` terminiert SeDat TLS. Seda 0.2.11 liefert unbekannte Pfade als 404 und hat keinen SPA-Fallback, deshalb bedient `kmbhelp-web` auf `127.0.0.1:8004` die gebaute Seite und gibt für `/anmelden` und die übrigen React-Pfade `index.html` zurück. Seda bleibt für die anderen Sites. Dieselbe Node-App bedient API, OpenAPI und den Worker-Einstieg. Apache ist die Alternative, nicht ein zweiter Codepfad.
+Die Fachseiten sind dokumentenartig und müssen auf beiden Webservern liegen. Vite baut Dateien nach `apps/web/dist`. nginx und Apache liefern sie aus und proxen `/api/` an Fastify (`127.0.0.1:3000`). Auf `kmbhelp` terminiert SeDat TLS. Seda 0.2.11 liefert unbekannte Pfade als 404 und hat keinen SPA-Fallback, deshalb bedient `kmbhelp-web` auf `127.0.0.1:8005` die gebaute Seite und gibt für `/anmelden` und die übrigen React-Pfade `index.html` zurück. Seda bleibt für die anderen Sites. Dieselbe Node-App bedient API, OpenAPI und den Worker-Einstieg. Apache ist die Alternative, nicht ein zweiter Codepfad.
 
 ## Warum Expo
 

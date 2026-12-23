@@ -33,6 +33,8 @@ describe('linux install layout', () => {
     expect(sedat).not.toContain('http://127.0.0.1:3000');
     expect(seda).toContain('/opt/kmbhelp/apps/web/dist');
     expect(seda).toContain('127.0.0.1:8004');
+    expect(sedat).toContain('http://127.0.0.1:8005');
+    expect(text('infra/systemd/kmbhelp-web.service')).toContain('WEB_PORT=8005');
     expect(text('docs/auslieferung-seda.md')).toContain('helpdesk.kmbcloud.at');
     expect(text('docs/auslieferung-seda.md')).toContain('API_TLS_CERT');
     expect(text('docs/auslieferung-seda.md')).toContain('peers.json');
