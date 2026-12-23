@@ -2,7 +2,7 @@
 
 Stand 08.11.2026, Fassung V 0.2.13, Zweig `phase/12-haerten`.
 
-Diese Nachtwache ist das Sicherheitsbild der laufenden App. Sie sagt, welche Tür schon einen Riegel hat, wo jemand noch ansetzen könnte, und was dagegen hält. Sie ist keine Rechtsberatung und kein Angriffshandbuch. Die verbindlichen Regeln stehen in `docs/sicherheit.md`. Krypto-Inventar, RSA/ECDSA-Migrationspfad und der jederzeitige Abhängigkeitsreport stehen in `docs/sicherheitsreport.md` (`pnpm security:report`). CRA-Nachweise und Versiegelung: `docs/cra/` (`pnpm cra:evidence`). Was hier als offen steht, ist in diesem Stand nicht eingebaut. Phase 12 bleibt offen, bis Härtung, Praxistest und Notfallblatt erledigt sind.
+Diese Nachtwache ist das Sicherheitsbild der laufenden App. Sie sagt, welche Tür schon einen Riegel hat, wo jemand noch ansetzen könnte, und was dagegen hält. Sie ist keine Rechtsberatung und kein Angriffshandbuch. Die verbindlichen Regeln stehen in `docs/sicherheit.md`. Krypto-Inventar, RSA/ECDSA-Migrationspfad und der jederzeitige Abhängigkeitsreport stehen in `docs/sicherheitsreport.md` (`pnpm security:report`). CRA-Nachweise und Versiegelung: `docs/cra/` (`pnpm cra:evidence`). Was hier als offen steht, ist in diesem Stand nicht eingebaut. Phase 12 bleibt offen, bis Praxistest, Seal-Mandant und API-TLS erledigt sind. Das Notfallblatt steht in `docs/notfallblatt.md`.
 
 Geprüft wurde der Code, der am 08.11.2026 auf `phase/12-haerten` liegt: Anmeldung, Sitzung, öffentliche Tickets, Mail, Modell, Dateien, Verwaltung und die neuen Admin-Seiten. Es wurde kein Einbruch gegen den laufenden Server versucht.
 
@@ -48,7 +48,7 @@ proxy_set_header X-Real-IP $remote_addr;
 proxy_set_header X-Forwarded-For $remote_addr;
 ```
 
-`proxy_pass` bleibt `http://192.168.36.55:3000`. Ein Umstellen auf `127.0.0.1` würde jeden Besucher zum localhost-Admin machen.
+`proxy_pass` bleibt `http://192.168.36.55:3000`. Ein Umstellen auf `127.0.0.1` würde in Produktion jeden Besucher als Loopback zeigen, und die API antwortet dann mit 403.
 
 ### 2. Eine Mail darf das Modell überreden
 
@@ -68,9 +68,9 @@ Die Seite zeigt bis zu 500 Nachrichten, neueste zuerst, mit Betreff und maskiert
 
 Dagegen hält die Admin-Schranke. Es fehlt, den einzelnen Abruf nur für eine Kennung zu erlauben, die in derselben Liste vorkam, und die Liste nach ein paar Minuten im Browser nicht liegen zu lassen. Abmelden löscht die Sitzung, nicht den bereits geladenen Tab.
 
-### 5. Betreff der öffentlichen Liste
+### 5. Betreff der Arbeitsliste
 
-Die öffentliche Zeile zeigt den Betreff. Steht darin ein Mandantenname, ist er ohne Anmeldung lesbar. Das ist in `docs/sicherheit.md` so entschieden, weil die Liste sonst nicht bedienbar ist. Die Beschreibung bleibt verborgen. Ein Betreff, den ein Melder frei eintippt, ist damit der sichtbare Teil.
+Die Ticketliste gibt es erst nach der Anmeldung. Die Zeile zeigt den Betreff. Steht darin ein Mandantenname, sieht ihn jedes angemeldete Helpdesk-Konto. Die Beschreibung bleibt in der Liste verborgen. Ein Betreff, den ein Melder frei eintippt, ist damit der sichtbare Teil.
 
 Dagegen hält die Schulung: keine Mandantennamen in den Betreff. Technisch fehlt ein Hinweis direkt am Feld Ticket erfassen.
 
@@ -90,9 +90,9 @@ Die App liest und beschreibt das Postfach und kann Entwürfe und Kalendereinträ
 
 Eine Meldung an den Syslog-Empfänger kann unterwegs verloren gehen oder von jemand anderem im selben Netz nachgeahmt werden. Das Aktivitätsprotokoll in der Datenbank und die Dateien unter `/var/lib/kmbhelp/` bleiben die Nachweisstelle. Syslog ist die zweite Glocke, nicht das Schloss.
 
-### 10. Das Notfallblatt fehlt noch
+### 10. Notfallblatt
 
-Fällt kmbhelp aus, steht der Weg heute in `docs/betrieb.md` und `docs/installation-linux.md` verteilt. Ein Blatt für den Fall ohne diesen Rechner, ohne Graph und ohne Ollama ist in Phase 12 noch offen. Bis dahin gilt: Tickets, die schon in der Datenbank stehen, bleiben dort. Neue Mails warten ungelesen im Postfach, solange der Worker steht. Die öffentliche Seite kommt von nginx aus dem gebauten `dist`.
+Fällt kmbhelp aus, gilt `docs/notfallblatt.md`: wen anrufen, wie isolieren, wo das Backup liegt, wer mit Mandanten spricht. Tickets, die schon in der Datenbank stehen, bleiben dort. Neue Mails warten ungelesen im Postfach, solange der Worker steht. Die gebaute Seite kommt aus `/opt/kmbhelp/apps/web/dist`.
 
 ## Was diese Nachtwache nicht öffnet
 
@@ -105,4 +105,4 @@ Kein zusätzlicher Dienst, der Tickettexte entgegennimmt, wird hier freigegeben.
 3. Eine Obergrenze, wie viele SUPPORT-Mails ein Absender am Tag anstoßen darf.
 4. Eine Obergrenze für KI-Mailtest.
 5. Am Feld Betreff der Satz: keine Mandantennamen.
-6. Das Notfallblatt auf einer Seite.
+6. Das Notfallblatt liegt unter `docs/notfallblatt.md`.

@@ -4,10 +4,10 @@ Diese Seite ist für den Admin, der `helpdesk.kmbcloud.at` laufen lässt. Die er
 
 ## Dienste
 
-Zwei Programme und der Webserver:
+API, Worker, `kmbhelp-web` und der TLS-Proxy:
 
 ```bash
-systemctl status kmbhelp-api kmbhelp-worker sedat seda postfix
+systemctl status kmbhelp-api kmbhelp-worker kmbhelp-web sedat seda postfix
 ```
 
 Bei Apache heißt der Webserver `apache2`. Ein Neustart nach einer Änderung an der API oder am Worker:
@@ -41,12 +41,12 @@ sudo -u kmbhelp pnpm install --frozen-lockfile
 sudo -u kmbhelp pnpm --filter @kmbhelp/web build
 sudo -u kmbhelp pnpm db:migrate
 sudo -u kmbhelp pnpm peers:convert
-sudo systemctl restart kmbhelp-api kmbhelp-worker
+sudo systemctl restart kmbhelp-api kmbhelp-worker kmbhelp-web
 ```
 
 `pnpm peers:convert` schreibt `/etc/kmbhelp/peers.json`, wenn die Datei fehlt. Die Ausgabe nennt nur die Kennungen, keine Schlüssel. Eine vorhandene Datei bleibt. Danach gelten die Gegenstellen `mcp` und `shop`. Die alten Werte in `/etc/kmbhelp/kmbhelp.env` bleiben stehen.
 
-Seda hält die gebaute Seite im RAM. Nach dem Web-Build, sobald die Site `kmbhelp` in `/etc/seda/seda.toml` steht, lädt root Seda neu: `sudo systemctl reload seda`. Die Vorlagen und die Zertifikatsfrage stehen in `docs/auslieferung-seda.md`. Ein KMBHelp-Update schreibt `/etc/sedat` und `/etc/seda` nicht um.
+Nach dem Web-Build startet root `kmbhelp-web` neu: `sudo systemctl restart kmbhelp-web`. Der Dienst liest `/opt/kmbhelp/apps/web/dist` und liefert `index.html` für `/anmelden` und die übrigen React-Pfade. Die Vorlagen stehen in `docs/auslieferung-seda.md`. Ein KMBHelp-Update schreibt `/etc/sedat` und `/etc/seda` nicht um.
 
 `git status` muss danach sauber sein. Eine lokale Änderung in `/opt/kmbhelp` gehört nicht auf den Server.
 

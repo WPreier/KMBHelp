@@ -49,17 +49,23 @@ export function decodeBase32(value: string): Buffer {
   return Buffer.from(out);
 }
 
-function hotp(secret: Buffer, counter: number): string {
+export type TotpAlgorithm = 'sha1' | 'sha256';
+
+function hotp(secret: Buffer, counter: number, algorithm: TotpAlgorithm): string {
   const moving = Buffer.alloc(8);
   moving.writeBigUInt64BE(BigInt(counter));
-  const digest = createHmac('sha1', secret).update(moving).digest();
+  const digest = createHmac(algorithm, secret).update(moving).digest();
   const offset = digest[digest.length - 1]! & 0x0f;
   const binary = digest.readUInt32BE(offset) & 0x7fffffff;
   return String(binary % 1_000_000).padStart(6, '0');
 }
 
-export function totpCode(secret: Buffer, at = Date.now()): string {
-  return hotp(secret, Math.floor(at / 30_000));
+export function totpCode(
+  secret: Buffer,
+  at = Date.now(),
+  algorithm: TotpAlgorithm = 'sha256',
+): string {
+  return hotp(secret, Math.floor(at / 30_000), algorithm);
 }
 
 export function totpMatches(secret: Buffer, code: string, at = Date.now()): boolean {
@@ -67,9 +73,11 @@ export function totpMatches(secret: Buffer, code: string, at = Date.now()): bool
   if (!/^\d{6}$/u.test(normalized)) return false;
   const given = Buffer.from(normalized);
   const counter = Math.floor(at / 30_000);
-  for (const delta of [-1, 0, 1]) {
-    const expected = Buffer.from(hotp(secret, counter + delta));
-    if (expected.length === given.length && timingSafeEqual(expected, given)) return true;
+  for (const algorithm of ['sha256', 'sha1'] as const) {
+    for (const delta of [-1, 0, 1]) {
+      const expected = Buffer.from(hotp(secret, counter + delta, algorithm));
+      if (expected.length === given.length && timingSafeEqual(expected, given)) return true;
+    }
   }
   return false;
 }

@@ -298,7 +298,7 @@ describe('placeholder page', () => {
           return json({
             secret: 'JBSWY3DPEHPK3PXP',
             otpauth:
-              'otpauth://totp/KMBHelp:ada@kmbcloud.at?secret=JBSWY3DPEHPK3PXP&issuer=KMBHelp&algorithm=SHA1&digits=6&period=30',
+              'otpauth://totp/KMBHelp:ada@kmbcloud.at?secret=JBSWY3DPEHPK3PXP&issuer=KMBHelp&algorithm=SHA256&digits=6&period=30',
           });
         }
         if (url.includes('/api/v1/auth/session')) {
@@ -360,7 +360,7 @@ describe('placeholder page', () => {
           return json({
             secret: 'JBSWY3DPEHPK3PXP',
             otpauth:
-              'otpauth://totp/KMBHelp:ada@example.com?secret=JBSWY3DPEHPK3PXP&issuer=KMBHelp&algorithm=SHA1&digits=6&period=30',
+              'otpauth://totp/KMBHelp:ada@example.com?secret=JBSWY3DPEHPK3PXP&issuer=KMBHelp&algorithm=SHA256&digits=6&period=30',
           });
         }
         if (url.includes('/api/v1/auth/totp/check')) {

@@ -102,9 +102,9 @@ export const configFields: readonly ConfigField[] = [
     key: 'ADMIN_IP_ALLOWLIST',
     secret: false,
     textDe:
-      'Die Netze, aus denen die Verwaltung eine Anmeldung verlangt. Kommagetrennt, zum Beispiel 192.168.36.0/24. Jeder Zugriff von 127.0.0.0/8 oder ::1 ist ohne Anmeldung frei, auch in Produktion. Eine weitergeleitete Adresse zählt dafür nicht.',
+      'Die Netze, aus denen Produktion und die Verwaltung erreichbar sind. Kommagetrennt. Auslieferung 192.168.36.0/24,192.168.191.0/24. In Produktion ist Loopback nicht ohne Anmeldung frei. Eine weitergeleitete Adresse zählt nur, wenn der Socket die API oder Loopback ist.',
     textEn:
-      'The networks that must sign in for administration. Comma-separated, for example 192.168.36.0/24. Every connection from 127.0.0.0/8 or ::1 is open without sign-in, including production. A forwarded address does not count.',
+      'The networks that may reach production and administration. Comma-separated. Delivered value 192.168.36.0/24,192.168.191.0/24. In production, loopback is not open without sign-in. A forwarded address counts only when the socket is the API or loopback.',
   },
   {
     key: 'LDAPS_URL',

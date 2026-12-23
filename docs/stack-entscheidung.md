@@ -21,7 +21,7 @@ Die Architektur bleibt. Der Plan, die festgehaltenen Versionen (Node 22, TypeScr
 | Mail und Kalender | Microsoft Graph, getrennte App-Registration | IMAP-Polling, wenn das Postfach in M365 liegt |
 | KI | austauschbarer Provider hinter `packages/ai`, EU-Verarbeitung, kein Training auf Tickets | Tickettext ungefiltert an ein US-Modell |
 | MCP | eigenes Paket `apps/mcp`, spricht nur die versionierte HTTP-API | Direktzugriff des MCP auf die Datenbank |
-| Reverse Proxy | nginx oder Apache, beide Konfigurationen mitliefern. Auf `kmbhelp` steht davor SeDat, die Dateien liefert dann Seda | Caddy als einzige Option |
+| Reverse Proxy | nginx oder Apache, beide Konfigurationen mitliefern. Auf `kmbhelp` steht davor SeDat; die gebaute Seite liefert `kmbhelp-web`, weil Seda 0.2.11 keinen SPA-Fallback hat | Caddy als einzige Option |
 | Prozesssteuerung | systemd auf Linux | Docker als Produktionspflicht |
 | Pakete | pnpm Workspaces | npm-Verschachtelung, Yarn |
 | Tests | Vitest, Supertest, Playwright für die Weboberfläche | |
@@ -40,7 +40,7 @@ MariaDB wäre möglich. PostgreSQL ist für neue TypeScript-Projekte die üblich
 
 ## Warum die Weboberfläche statisch hinter nginx und Apache liegt
 
-Die Fachseiten sind dokumentenartig und müssen auf beiden Webservern liegen. Vite baut Dateien nach `apps/web/dist`. nginx und Apache liefern sie aus und proxen `/api/` an Fastify (`127.0.0.1:3000`). Dieselbe Node-App bedient API, OpenAPI und den Worker-Einstieg. Apache ist die Alternative, nicht ein zweiter Codepfad.
+Die Fachseiten sind dokumentenartig und müssen auf beiden Webservern liegen. Vite baut Dateien nach `apps/web/dist`. nginx und Apache liefern sie aus und proxen `/api/` an Fastify (`127.0.0.1:3000`). Auf `kmbhelp` terminiert SeDat TLS. Seda 0.2.11 liefert unbekannte Pfade als 404 und hat keinen SPA-Fallback, deshalb bedient `kmbhelp-web` auf `127.0.0.1:8004` die gebaute Seite und gibt für `/anmelden` und die übrigen React-Pfade `index.html` zurück. Seda bleibt für die anderen Sites. Dieselbe Node-App bedient API, OpenAPI und den Worker-Einstieg. Apache ist die Alternative, nicht ein zweiter Codepfad.
 
 ## Warum Expo
 

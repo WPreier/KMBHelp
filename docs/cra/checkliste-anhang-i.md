@@ -10,7 +10,7 @@ Stand: 17.12.2026 · Ergebnis: erfüllt / teilweise / offen · Belege in Git ode
 | A-02 | Sichere Grundeinstellung | teilweise | keine Default-Passwörter; TLS-Vorlagen 1.2/1.3; `SESSION_SECRET` Pflicht in Prod |
 | A-03 | Sicherheitsupdates | teilweise | GitHub Releases / `version.md`; Patchprozess in `docs/betrieb.md` |
 | A-04 | Schutz vor unbefugtem Zugriff | erfüllt | AD+MFA, Rollen, IP-Allowlist Admin, Shop-HMAC |
-| A-05 | Vertraulichkeit | erfüllt | TLS, Secrets außerhalb Git, öffentliche Liste ohne Body |
+| A-05 | Vertraulichkeit | erfüllt | TLS, Secrets außerhalb Git, Ticketliste erst nach Anmeldung, ohne Body |
 | A-06 | Integrität | teilweise | CSRF, Argon2id, WebAuthn; CRA-Artefakte via ppcseal |
 | A-07 | Datenminimierung | erfüllt | öffentliche Redaktion; KI-Maskierung; Aufbewahrungsfristen |
 | A-08 | Verfügbarkeit / DoS-Resistenz | teilweise | Rate-Limits; Host-Firewall Betriebssache |

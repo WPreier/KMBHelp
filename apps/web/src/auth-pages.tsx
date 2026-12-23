@@ -117,7 +117,7 @@ export function SignInPage() {
     setStep('enroll');
     setSecret('JBSWY3DPEHPK3PXP');
     setOtpauth(
-      'otpauth://totp/KMBHelp:vorschau?secret=JBSWY3DPEHPK3PXP&issuer=KMBHelp&algorithm=SHA1&digits=6&period=30',
+      'otpauth://totp/KMBHelp:vorschau?secret=JBSWY3DPEHPK3PXP&issuer=KMBHelp&algorithm=SHA256&digits=6&period=30',
     );
   }, []);
 

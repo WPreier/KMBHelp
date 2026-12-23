@@ -14,7 +14,7 @@ KMBHelp ist ein Helpdesk für eine Steuerberatungskanzlei: Tickets (Web, App, Ma
 
 | Risiko | Auswirkung | Gegenmaßnahmen (Stand) | Rest |
 |---|---|---|---|
-| Unbefugter Zugriff auf Tickettexte | Verschwiegenheit / DSGVO | Sitzung, CSRF, Rollen, öffentliche Liste redacted | mittel |
+| Unbefugter Zugriff auf Tickettexte | Verschwiegenheit / DSGVO | Sitzung, CSRF, Rollen, Arbeitsliste erst nach Anmeldung | mittel |
 | Credential-Diebstahl / Session-Hijacking | Admin-Zugriff | Argon2id, WebAuthn/TOTP, HttpOnly-Cookie, Rate-Limit | niedrig–mittel |
 | Supply-Chain / bekannte CVEs in Abhängigkeiten | RCE / Datenabfluss | `pnpm security:report`, drizzle ≥ 0.45.4, CRA-Evidence | mittel |
 | Manipulation von Auditnachweisen | fehlende Nachweisbarkeit | append-only Events; Seal für CRA-Artefakte | niedrig |

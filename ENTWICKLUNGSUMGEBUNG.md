@@ -119,9 +119,9 @@ Vorlage der Variablennamen, ohne Werte, ist `.env.example` und wird in Phase 0 e
 
 ## 6. Produktion, kurz
 
-Linux, Node 22, PostgreSQL 17 auf demselben Rechner oder einem internen Datenbankrechner, nginx oder Apache davor, TLS mit dem Zertifikat der Kanzlei. Zwei systemd-Einheiten: `kmbhelp-api`, `kmbhelp-worker`. Die genaue Anleitung schreibt Phase 10 nach `docs/installation-linux.md`. Bis dahin nicht „schnell per scp“ deployen.
+Linux, Node 22, PostgreSQL 17 auf demselben Rechner oder einem internen Datenbankrechner, nginx oder Apache davor, TLS mit dem Zertifikat der Kanzlei. Drei systemd-Einheiten: `kmbhelp-api`, `kmbhelp-worker`, `kmbhelp-web`. Die genaue Anleitung steht in `docs/installation-linux.md`.
 
-Der Server braucht ausgehende Verbindungen zu Microsoft Graph und zum später gewählten KI-Anbieter, und eine eingehende LDAPS-Verbindung zu `MADC1.kmbcloud.at:636`. Port 443 öffentlich nur, wenn anonyme Meldungen von außen gewollt sind. Staff- und Admin-Pfade bleiben per Allowlist auf das Kanzleinetz beschränkt, auch wenn die API denselben Host hat. Jede Verbindung aus `127.0.0.0/8` oder `::1` ist ohne Anmeldung frei, auch in Produktion. Eine weitergeleitete Adresse zählt nicht. Syslog geht zuerst an `192.168.191.215` Port 514 UDP, Name `KMBHelp`, Facility `local0`, Uhrzeit `+01:00`, Format RFC 5424, und lässt sich danach auf der Konfigurationsseite ändern. `SYSLOG_NAME`, `SYSLOG_FACILITY` und `SYSLOG_UTC_OFFSET` stehen in `.env`.
+Der Server braucht ausgehende Verbindungen zu Microsoft Graph und zum später gewählten KI-Anbieter, und eine eingehende LDAPS-Verbindung zu `MADC1.kmbcloud.at:636`. Port 443 öffentlich nur, wenn anonyme Meldungen von außen gewollt sind. Staff- und Admin-Pfade bleiben per Allowlist auf das Kanzleinetz beschränkt, auch wenn die API denselben Host hat. Produktion nimmt nur `192.168.36.0/24` und `192.168.191.0/24` an. In Produktion ist Loopback nicht ohne Anmeldung frei. Eine weitergeleitete Adresse zählt nur, wenn der Socket die API oder Loopback ist. Syslog geht zuerst an `192.168.191.215` Port 514 UDP, Name `KMBHelp`, Facility `local0`, Uhrzeit `+01:00`, Format RFC 5424, und lässt sich danach auf der Konfigurationsseite ändern. `SYSLOG_NAME`, `SYSLOG_FACILITY` und `SYSLOG_UTC_OFFSET` stehen in `.env`.
 
 Uhrzeit per NTP. Ohne korrekte Uhr ist die 72-Stunden-Frist und der Kalender falsch.
 

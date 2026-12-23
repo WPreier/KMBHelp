@@ -150,10 +150,10 @@ Die Datenbank hört auf `127.0.0.1`. Port 5432 bleibt von anderen Rechnern aus z
 
 ## Anwendung
 
-Die auf GitHub gesicherte Fassung liegt auf dem Branch `phase/11-app`. Ein Klon ohne Branch holt `main` und damit eine ältere Fassung.
+Die auf GitHub gesicherte Fassung liegt auf dem Branch `phase/12-haerten`. Ein Klon ohne Branch holt `main` und damit eine ältere Fassung.
 
 ```bash
-sudo -u kmbhelp git clone --branch phase/11-app https://github.com/WPreier/KMBHelp.git /opt/kmbhelp
+sudo -u kmbhelp git clone --branch phase/12-haerten https://github.com/WPreier/KMBHelp.git /opt/kmbhelp
 cd /opt/kmbhelp
 sudo -u kmbhelp cp .env.example .env
 ```
@@ -227,11 +227,12 @@ Diese Anleitung setzt keine iptables-Regeln. Die Firewall jedes Linux-Hosts rich
 ```bash
 sudo cp /opt/kmbhelp/infra/systemd/kmbhelp-api.service /etc/systemd/system/
 sudo cp /opt/kmbhelp/infra/systemd/kmbhelp-worker.service /etc/systemd/system/
+sudo cp /opt/kmbhelp/infra/systemd/kmbhelp-web.service /etc/systemd/system/
 sudo systemctl daemon-reload
-sudo systemctl enable --now kmbhelp-api kmbhelp-worker
+sudo systemctl enable --now kmbhelp-api kmbhelp-worker kmbhelp-web
 ```
 
-Beide Units lesen `/etc/kmbhelp/kmbhelp.env`. Der Worker hat keinen eigenen Port. `GET /api/health` zeigt, ob er läuft und ob Postfix auf Port 25 antwortet. `smtp` `down` lässt die Seite erreichbar.
+API und Worker lesen `/etc/kmbhelp/kmbhelp.env`. `kmbhelp-web` braucht diese Datei nicht. Der Worker hat keinen eigenen Port. `GET /api/health` zeigt, ob er läuft und ob Postfix auf Port 25 antwortet. `smtp` `down` lässt die Seite erreichbar.
 
 ## nginx oder Apache
 
@@ -362,15 +363,15 @@ Eine Kopie im Git gibt es nicht.
 
 ## Upgrade
 
-Die gesicherte Fassung ist der Branch `phase/11-app`. `git pull` ohne Branch holt `main` und damit eine ältere Fassung. Im Verzeichnis `/opt/kmbhelp`, als Benutzer `kmbhelp` für Git und pnpm:
+Die gesicherte Fassung ist der Branch `phase/12-haerten`. `git pull` ohne Branch holt `main` und damit eine ältere Fassung. Im Verzeichnis `/opt/kmbhelp`, als Benutzer `kmbhelp` für Git und pnpm:
 
 ```bash
 sudo -u kmbhelp git fetch origin
-sudo -u kmbhelp git checkout phase/11-app
-sudo -u kmbhelp git pull --ff-only origin phase/11-app
+sudo -u kmbhelp git checkout phase/12-haerten
+sudo -u kmbhelp git pull --ff-only origin phase/12-haerten
 sudo -u kmbhelp pnpm install --frozen-lockfile
 sudo -u kmbhelp pnpm --filter @kmbhelp/web build
-sudo -u kmbhelp pnpm db:migrate && sudo systemctl restart kmbhelp-api kmbhelp-worker
+sudo -u kmbhelp pnpm db:migrate && sudo systemctl restart kmbhelp-api kmbhelp-worker kmbhelp-web
 ```
 
 `git pull` schreibt `/etc/nginx` nicht um. Fehlen in `/etc/nginx/sites-available/kmbhelp.conf` die beiden Zeilen `proxy_set_header X-Real-IP $remote_addr;` und `proxy_set_header X-Forwarded-For $remote_addr;` direkt unter `proxy_set_header Host $host;`, setzt root sie, prüft mit `sudo nginx -t` und lädt nginx neu. `API_HOST` in `/etc/kmbhelp/kmbhelp.env` bleibt die interne Adresse dieses Servers. Ohne diese beiden Punkte sieht die API hinter nginx jeden Besucher als den Server selbst, und der lokale Admin aus dem Büro bekäme den Einmalcode nicht erlassen.
@@ -382,7 +383,7 @@ Der laufende Betrieb steht in `docs/betrieb.md`.
 Haben sich nur die Datenbank oder die API geändert, reicht:
 
 ```bash
-sudo -u kmbhelp pnpm db:migrate && sudo systemctl restart kmbhelp-api kmbhelp-worker
+sudo -u kmbhelp pnpm db:migrate && sudo systemctl restart kmbhelp-api kmbhelp-worker kmbhelp-web
 ```
 
 ## Prüfung
@@ -392,4 +393,4 @@ curl -fsS http://192.0.2.10:3000/api/health
 curl -fsS https://helpdesk.kmbcloud.at/api/health
 ```
 
-Beide Antworten enthalten `"database":"up"` und `"worker":"up"`. Die Seite `https://helpdesk.kmbcloud.at` zeigt die öffentliche Liste. Die Verwaltung unter `/verwaltung` verlangt eine Anmeldung. Eine direkte Verbindung von `127.0.0.1` auf die API öffnet die Verwaltung ohne Anmeldung. Das bleibt so und gilt nur für den Socket, nicht für Besucher über den Proxy.
+Beide Antworten enthalten `"database":"up"` und `"worker":"up"`. Die Seite `https://helpdesk.kmbcloud.at` zeigt ohne Sitzung die Anmeldung. Die Ticketliste und die Verwaltung verlangen eine Anmeldung. In Produktion öffnet eine Verbindung von `127.0.0.1` die Verwaltung nicht ohne Anmeldung. Gesundheitsprüfungen gehen an `API_HOST`, nicht an Loopback.

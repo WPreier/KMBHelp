@@ -18,7 +18,10 @@ describe('phase 3 helpers', () => {
     const secret = randomTotpSecret();
     const at = Date.parse('2026-10-26T18:00:00.000Z');
     expect(totpMatches(secret, totpCode(secret, at), at)).toBe(true);
-    expect(totpMatches(secret, '000000', at)).toBe(totpCode(secret, at) === '000000');
+    expect(totpMatches(secret, totpCode(secret, at, 'sha1'), at)).toBe(true);
+    expect(totpMatches(secret, '000000', at)).toBe(
+      totpCode(secret, at) === '000000' || totpCode(secret, at, 'sha1') === '000000',
+    );
     expect(decodeBase32(encodeBase32(secret)).equals(secret)).toBe(true);
   });
 

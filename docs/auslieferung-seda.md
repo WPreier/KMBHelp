@@ -1,49 +1,40 @@
 # Auslieferung über SeDat und Seda
 
-Stand: 20.12.2026, Fassung V 0.4.36. Gelesen wurden die lokalen Repositories `secure-acme-dns` 0.0.19, Seda 0.2.11, SeDat 0.3.3, M-Con 0.2.8 und tannbru 0.1.0.7. Die Vorlagen liegen unter `infra/seda/kmbhelp.toml` und `infra/sedat/kmbhelp.toml`. Die Live-Dateien `/etc/seda/seda.toml` und `/etc/sedat/sedat.toml` gehören nicht ins Git und werden von einem KMBHelp-Update nicht überschrieben. Auf `kmbhelp` kein `sedat --resetconfig` und kein `seda --resetconfig`.
+Stand: 24.12.2026, Fassung V 0.4.38. Gelesen wurden die lokalen Repositories `secure-acme-dns` 0.0.19, Seda 0.2.11, SeDat 0.3.3, M-Con 0.2.8 und tannbru 0.1.0.7. Die Vorlagen liegen unter `infra/seda/kmbhelp.toml` und `infra/sedat/kmbhelp.toml`. Die Live-Dateien `/etc/seda/seda.toml` und `/etc/sedat/sedat.toml` gehören nicht ins Git und werden von einem KMBHelp-Update nicht überschrieben. Auf `kmbhelp` kein `sedat --resetconfig` und kein `seda --resetconfig`.
 
-## Was heute auf kmbhelp läuft
+## Was am 24.12.2026 von außen sichtbar war
 
-Am 20.12.2026, nur gelesen:
-
-- SeDat hält Port 80, 443 und 8080. nginx und Apache sind aus.
-- Seda lauscht auf `127.0.0.1:8001`, `:8002` und `:8003`. Port 8003 liefert Tesign, nicht KMBHelp.
-- M-Con lauscht auf `127.0.0.1:8687`, tannbru-contact auf `127.0.0.1:8690`.
-- Die KMBHelp-API lauscht auf `192.168.36.55:3000`. `GET /api/health` antwortet dort.
-- `https://helpdesk.kmbcloud.at` scheitert an der Namensprüfung des Zertifikats. SeDat antwortet für unbekannte Hosts mit 404. Die gebaute Website liegt unter `/opt/kmbhelp/apps/web/dist`.
-- Das Live-Zertifikat kommt von Let’s Encrypt, CN `ppc.at`, ausgestellt am 20.12.2026. Die SAN-Liste enthält `kmbhelp.kmbcloud.at`, aber nicht `helpdesk.kmbcloud.at`.
+- `https://helpdesk.kmbcloud.at/` liefert die gebaute Seite.
+- `/anmelden` liefert die Seda-404, weil Seda 0.2.11 keinen SPA-Fallback hat.
+- Das Zertifikat vom 20.12.2026 enthält `helpdesk.kmbcloud.at`.
+- `kmbhelp.kmbcloud.at` hat keine eigene Site und antwortet mit 404. Die Anwendung bleibt `helpdesk.kmbcloud.at`.
+- Die API antwortet von außerhalb der Büronetze noch mit dem Stand vor V 0.4.37.
 
 ## Rollen
 
-SeDat beendet TLS und routet nach Host und längstem Pfad. Seda liefert nur Dateien aus dem RAM. Die Fastify-API bleibt ein eigener Upstream. Seda kann `/api/` nicht bedienen.
+SeDat beendet TLS und routet nach Host und längstem Pfad. Die Fastify-API bleibt ein eigener Upstream. Die gebaute Website liefert `kmbhelp-web` aus `apps/web/serve-web.mjs`. Der Dienst gibt vorhandene Dateien zurück und für Client-Pfade `index.html`. Seda bleibt für die anderen Sites. Seda kann `/api/` nicht bedienen.
 
 ```
 Browser
   → SeDat :443  helpdesk.kmbcloud.at
        /api/  → http://192.168.36.55:3000   Fastify
-       /      → http://127.0.0.1:8004       Seda, Wurzel /opt/kmbhelp/apps/web/dist
+       /      → http://127.0.0.1:8004       kmbhelp-web, Wurzel /opt/kmbhelp/apps/web/dist
 ```
 
 `192.0.2.10` in der Vorlage durch `API_HOST` ersetzen. Die API nicht über `127.0.0.1` ansprechen: Produktion nimmt Loopback nicht an. Die Besucheradresse kommt aus dem PROXY-Vorspann.
 
-## Warum die Umschaltung noch nicht live ist
+## Was auf dem Server noch fehlt
 
-Seda 0.2.11 kennt keinen SPA-Fallback. Ein vorhandener Pfad wie `/` oder `/assets/…` kommt aus dem Build. `/anmelden`, `/ticket/…` und `/verwaltung/…` sind keine Dateien und erhalten die eingebettete 404-Seite. nginx hat das bisher mit `try_files … /index.html` gelöst. Solange Seda das nicht kann, bleibt die öffentliche Auslieferung von `helpdesk.kmbcloud.at` ungeschaltet. Die Vorlagen sind die Verbindung, sobald der Fallback da ist und das Zertifikat den Namen trägt.
-
-Weitere Bedingungen vor dem Reload von SeDat:
-
-1. SAN `helpdesk.kmbcloud.at` im SeDat-Zertifikat.
-2. API-Stand, der PROXY v2 liest. Das ist V 0.4.35.
-3. Nach jedem Web-Build `seda` neu laden, weil Seda die Dateien beim Start und beim Reload in den RAM legt.
-4. Body-Limit und Timeouts wie in der SeDat-Vorlage. 1 MiB und 30 Sekunden reichen für Anhänge und den KI-Mailtest nicht.
+1. V 0.4.38 einspielen, `kmbhelp-web` aktivieren, SeDat `/` auf `127.0.0.1:8004` zeigen lassen.
+2. Nach jedem Web-Build `kmbhelp-web` neu starten. Seda muss für den Helpdesk nicht neu laden, weil `kmbhelp-web` die Dateien bei jedem Aufruf liest.
+3. Body-Limit und Timeouts wie in der SeDat-Vorlage. 1 MiB und 30 Sekunden reichen für Anhänge und den KI-Mailtest nicht.
+4. API-TLS erst, wenn die interne CA ein Serverzertifikat und ein SeDat-Client-Zertifikat ausstellt.
 
 ## Zertifikat
 
 Die öffentliche Website behält das SeDat-Zertifikat. Die API kann ein eigenes Serverzertifikat tragen: `API_TLS_CERT` und `API_TLS_KEY`, dazu optional `API_TLS_CLIENT_CA` und `API_TLS_REQUIRE_CLIENT`. Solange diese Dateien fehlen, bleibt der interne Weg `http://192.168.36.55:3000`, damit SeDat die API weiter erreicht. Das alte Paar unter `/etc/kmbhelp/tls/` ist abgelaufen und wird nicht verwendet. Die interne Stelle `secure-acme-dns` auf `192.168.36.30:8080` verlangt für `/api/v1/ca/issue` und `/api/v1/ca/root.crt` ein Client-Zertifikat. Ohne dieses Client-Zertifikat oder den Ausgabe-Token wird kein API-Zertifikat erzeugt. Die Gegenstellen stehen in `/etc/kmbhelp/peers.json`.
 
-Das vorhandene Zertifikat für den Servernamen `kmbhelp.kmbcloud.at` reicht für die Website nicht. Der Browsername ist `helpdesk.kmbcloud.at`, und dieser Name fehlt in der aktuellen SAN-Liste. Dasselbe SeDat-Zertifikat trägt schon `ppc.at`, `malama.at`, `kmbhelp.kmbcloud.at` und die weiteren Namen dieses Listeners. Ein neues Zertifikat nur für `helpdesk.kmbcloud.at` würde die anderen Sites auf demselben Listener ungültig machen.
-
-Richtig ist, das bestehende SeDat-Zertifikat in secure-acme-dns um den SAN `helpdesk.kmbcloud.at` zu erweitern. Das alte Paar unter `/etc/kmbhelp/tls/` ist ein Rest der nginx-Einrichtung und nicht das Live-Zertifikat.
+Das SeDat-Zertifikat trägt `helpdesk.kmbcloud.at` seit dem 20.12.2026. Fehlt der Name wieder, wird dasselbe Zertifikat in secure-acme-dns um den SAN ergänzt. Ein neues Zertifikat nur für den Helpdesk würde die anderen Sites auf demselben Listener ungültig machen. Das alte Paar unter `/etc/kmbhelp/tls/` ist ein Rest der nginx-Einrichtung und nicht das Live-Zertifikat.
 
 ### Wo das Zertifikat herkommt
 
@@ -64,7 +55,7 @@ SeDat liest das Paar über `tls.cert_path` und `tls.key_path`, auf diesem Host �
 
 ## Einträge in seda.toml
 
-In die bestehende Datei die Site `kmbhelp` ergänzen. Andere Sites stehen lassen. Global bleiben Trust und PROXY, wie sie für die vorhandenen Sites gelten. Seda `protocol = "auto"` oder `"v2"` passt zu SeDat `outbound = "v2"`.
+Die Helpdesk-Site kommt von `kmbhelp-web`, nicht von Seda. Die Vorlage `infra/seda/kmbhelp.toml` bleibt nur als Hinweis. Andere Sites in `/etc/seda/seda.toml` stehen lassen. Global bleiben Trust und PROXY, wie sie für die vorhandenen Sites gelten.
 
 ```toml
 [sites.kmbhelp]
@@ -80,14 +71,14 @@ path = "/"
 root = "/opt/kmbhelp/apps/web/dist"
 ```
 
-Vorher prüfen, dass 8004 frei ist. Danach `seda --config /etc/seda/seda.toml --validate` und Reload. `/opt/kmbhelp` braucht weiter Modus `0751`, damit der Seda-Benutzer die gebaute Seite lesen kann.
+Vorher prüfen, dass 8004 frei ist. Danach `kmbhelp-web` starten. `/opt/kmbhelp` braucht weiter Modus `0751`, damit der Dienstbenutzer die gebaute Seite lesen kann.
 
 ## Einträge in sedat.toml
 
 Bestehende Hosts für `ppc.at`, `malama.at` und die anderen Namen stehen lassen. Neu, Host und Pfade wie in `infra/sedat/kmbhelp.toml`:
 
 - `helpdesk.kmbcloud.at` `/api/` → `http://192.168.36.55:3000`, Allowlist dieselbe Adresse, Body 16 MiB, Timeout 360 Sekunden
-- `helpdesk.kmbcloud.at` `/` → `http://127.0.0.1:8004`
+- `helpdesk.kmbcloud.at` `/` → `http://127.0.0.1:8004` (`kmbhelp-web`)
 
 `kmbhelp.kmbcloud.at` steht schon im Zertifikat, hat aber keine Route und antwortet mit 404. Die Anwendung bleibt `helpdesk.kmbcloud.at`. Einen zweiten Host nur eintragen, wenn dieser Name dieselbe Site zeigen soll.
 
@@ -97,11 +88,11 @@ Die Content-Security-Policy von SeDat erlaubt nur `script-src 'self'`. Deshalb l
 
 ## API
 
-Öffentlich bleibt `https://helpdesk.kmbcloud.at/api/v1`. Gesundheit: `/api/health`. Die öffentliche Ticketliste bleibt ohne Beschreibung, Absender und Kommentare.
+Öffentlich bleibt `https://helpdesk.kmbcloud.at/api/v1`. Gesundheit: `/api/health`. Die Ticketliste gibt es erst nach der Anmeldung und bleibt ohne Beschreibung, Absender und Kommentare.
 
-V 0.4.36 legt die Gegenstellen-Datei an und lässt die API bei HTTP, solange `API_TLS_CERT` leer ist. Nach dem Einspielen: `sudo -u kmbhelp pnpm peers:convert` und `sudo systemctl restart kmbhelp-api kmbhelp-worker`. Die Live-Dateien `/etc/sedat/sedat.toml` und `/etc/seda/seda.toml` bleiben unverändert.
+V 0.4.36 legt die Gegenstellen-Datei an und lässt die API bei HTTP, solange `API_TLS_CERT` leer ist. Nach dem Einspielen: `sudo -u kmbhelp pnpm peers:convert` und `sudo systemctl restart kmbhelp-api kmbhelp-worker kmbhelp-web`. Die Live-Dateien `/etc/sedat/sedat.toml` und `/etc/seda/seda.toml` bleiben unverändert, bis der Betreiber SeDat `/` auf `kmbhelp-web` umstellt.
 
-Für den späteren TLS-Weg braucht die API ein Serverzertifikat der internen CA, und SeDat braucht ein Client-Zertifikat derselben CA. Der SeDat-Upstream wird dann `https://192.168.36.55:3000` mit `upstream_mtls_cert`, `upstream_mtls_key` und `upstream_mtls_ca`. SeDat 0.3.3 setzt bei einem HTTPS-Upstream keinen PROXY-Vorspann und keine Besucher-Kopfzeilen. Die API sieht dann die Adresse von SeDat. Bis SeDat die Besucheradresse weitergibt, dürfen Allowlists, die die echte Besucher-IP brauchen, nicht allein auf diesem Weg stehen. Die öffentliche Anmeldung bleibt davon getrennt: localhost-Admin gilt weiter nur für den Socket.
+Für den späteren TLS-Weg braucht die API ein Serverzertifikat der internen CA, und SeDat braucht ein Client-Zertifikat derselben CA. Der SeDat-Upstream wird dann `https://192.168.36.55:3000` mit `upstream_mtls_cert`, `upstream_mtls_key` und `upstream_mtls_ca`. SeDat 0.3.3 setzt bei einem HTTPS-Upstream keinen PROXY-Vorspann und keine Besucher-Kopfzeilen. Die API sieht dann die Adresse von SeDat. Bis SeDat die Besucheradresse weitergibt, dürfen Allowlists, die die echte Besucher-IP brauchen, nicht allein auf diesem Weg stehen. In Produktion öffnet Loopback die Verwaltung nicht ohne Anmeldung.
 
 ## M-Con und tannbru
 
