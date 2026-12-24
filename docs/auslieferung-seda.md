@@ -1,15 +1,15 @@
 # Auslieferung über SeDat und Seda
 
-Stand: 24.12.2026, Fassung V 0.4.40. Gelesen wurden die lokalen Repositories `secure-acme-dns` 0.0.19, Seda 0.2.11, SeDat 0.3.3, M-Con 0.2.8 und tannbru 0.1.0.7. Die Vorlagen liegen unter `infra/seda/kmbhelp.toml` und `infra/sedat/kmbhelp.toml`. Die Live-Dateien `/etc/seda/seda.toml` und `/etc/sedat/sedat.toml` gehören nicht ins Git und werden von einem KMBHelp-Update nicht überschrieben. Auf `kmbhelp` kein `sedat --resetconfig` und kein `seda --resetconfig`.
+Stand: 24.12.2026, Fassung V 0.4.41. Gelesen wurden die lokalen Repositories `secure-acme-dns` 0.0.19, Seda 0.2.11, SeDat 0.3.3, M-Con 0.2.8 und tannbru 0.1.0.7. Die Vorlagen liegen unter `infra/seda/kmbhelp.toml` und `infra/sedat/kmbhelp.toml`. Die Live-Dateien `/etc/seda/seda.toml` und `/etc/sedat/sedat.toml` gehören nicht ins Git und werden von einem KMBHelp-Update nicht überschrieben. Auf `kmbhelp` kein `sedat --resetconfig` und kein `seda --resetconfig`.
 
 ## Was am 24.12.2026 von außen sichtbar war
 
 - `https://helpdesk.kmbcloud.at/api/health` antwortet.
 - Die unsignierte Ticketliste antwortet mit 401.
-- `/anmelden` war zuerst die Seda-404. Nach dem Zeigen von SeDat `/` auf `kmbhelp-web` antwortete Node mit 400, weil SeDat den PROXY-Vorspann sendet und der erste `kmbhelp-web` ihn nicht las.
-- Seda belegt auf `kmbhelp` `127.0.0.1:8004` und `127.0.0.1:8005`.
+- `/anmelden` liefert die Anmeldeseite.
+- Seda belegt auf `kmbhelp` `127.0.0.1:8004`. `kmbhelp-web` hört auf `127.0.0.1:8005`.
 - Das Zertifikat vom 20.12.2026 enthält `helpdesk.kmbcloud.at`.
-- Die Anwendung ist `helpdesk.kmbcloud.at`.
+- Der Server ist `kmbhelp.kmbcloud.at`. Die Anwendung ist `helpdesk.kmbcloud.at`.
 
 ## Rollen
 
@@ -19,14 +19,14 @@ SeDat beendet TLS und routet nach Host und längstem Pfad. Die Fastify-API bleib
 Browser
   → SeDat :443  helpdesk.kmbcloud.at
        /api/  → http://192.168.36.55:3000   Fastify
-       /      → http://127.0.0.1:<freier Port>  kmbhelp-web, Wurzel /opt/kmbhelp/apps/web/dist
+       /      → http://127.0.0.1:8005       kmbhelp-web, Wurzel /opt/kmbhelp/apps/web/dist
 ```
 
 `192.0.2.10` in der Vorlage durch `API_HOST` ersetzen. Die API nicht über `127.0.0.1` ansprechen: Produktion nimmt Loopback nicht an. Die Besucheradresse kommt aus dem PROXY-Vorspann.
 
 ## Was auf dem Server noch fehlt
 
-1. V 0.4.40 einspielen, `kmbhelp-web` auf einem freien Loopback-Port aktivieren, SeDat `/` auf denselben Port zeigen lassen. Auf `kmbhelp` sind 8004 und 8005 von Seda belegt. `kmbhelp-web` muss den PROXY-Vorspann lesen.
+1. V 0.4.41 einspielen, `kmbhelp-web` auf `127.0.0.1:8005` aktivieren, SeDat `/` auf `127.0.0.1:8005` zeigen lassen. Port 8004 bleibt bei Seda. `kmbhelp-web` muss den PROXY-Vorspann lesen.
 2. Nach jedem Web-Build `kmbhelp-web` neu starten. Seda muss für den Helpdesk nicht neu laden, weil `kmbhelp-web` die Dateien bei jedem Aufruf liest.
 3. Body-Limit und Timeouts wie in der SeDat-Vorlage. 1 MiB und 30 Sekunden reichen für Anhänge und den KI-Mailtest nicht.
 4. API-TLS erst, wenn die interne CA ein Serverzertifikat und ein SeDat-Client-Zertifikat ausstellt.
@@ -72,16 +72,16 @@ path = "/"
 root = "/opt/kmbhelp/apps/web/dist"
 ```
 
-Auf `kmbhelp` bleiben 8004 und 8005 bei Seda. `kmbhelp-web` hört auf einem freien Loopback-Port. Vorher mit `ss -lnt` prüfen. `/opt/kmbhelp` braucht weiter Modus `0751`, damit der Dienstbenutzer die gebaute Seite lesen kann.
+Port 8004 bleibt bei Seda. `kmbhelp-web` hört auf `127.0.0.1:8005`. Vorher mit `ss -lnt` prüfen, dass 8005 frei ist. `/opt/kmbhelp` braucht weiter Modus `0751`, damit der Dienstbenutzer die gebaute Seite lesen kann.
 
 ## Einträge in sedat.toml
 
 Bestehende Hosts für `ppc.at`, `malama.at` und die anderen Namen stehen lassen. Neu, Host und Pfade wie in `infra/sedat/kmbhelp.toml`:
 
 - `helpdesk.kmbcloud.at` `/api/` → `http://192.168.36.55:3000`, Allowlist dieselbe Adresse, Body 16 MiB, Timeout 360 Sekunden
-- `helpdesk.kmbcloud.at` `/` → `http://127.0.0.1:<WEB_PORT>` (`kmbhelp-web`)
+- `helpdesk.kmbcloud.at` `/` → `http://127.0.0.1:8005` (`kmbhelp-web`)
 
-Die Anwendung ist `helpdesk.kmbcloud.at`.
+Der Server ist `kmbhelp.kmbcloud.at`. Die Anwendung ist `helpdesk.kmbcloud.at`.
 
 `[proxy_protocol] outbound = "v2"` ist global. Seda, tannbru, die KMBHelp-API und `kmbhelp-web` lesen den Vorspann. Die API nimmt ihn, wenn der Socket von `API_HOST` oder von Loopback kommt. Ohne diesen Vorspann gilt weiter `X-Real-IP` vom bisherigen Proxy. Ein mitgeschickter Client-Header darf die PROXY-Adresse nicht überschreiben. `sedat` kennt kein `reload`; nach einer Änderung `systemctl restart sedat`.
 

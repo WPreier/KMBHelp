@@ -1,6 +1,6 @@
 # Entwicklungsumgebung — GitHub, Grok, Cursor
 
-Zielrechner der Entwicklung: ein Arbeitsplatz der IT, nicht der Produktivserver. Produktion ist ein Linux-Rechner mit dem Namen `helpdesk.kmbcloud.at`. Bauen und Review passieren in Cursor. Grok ist das Modell. GitHub ist die einzige Quelle des Codes.
+Zielrechner der Entwicklung: ein Arbeitsplatz der IT, nicht der Produktivserver. Produktion ist der Linux-Rechner `kmbhelp.kmbcloud.at`. Die Anwendung heißt `helpdesk.kmbcloud.at`. Bauen und Review passieren in Cursor. Grok ist das Modell. GitHub ist die einzige Quelle des Codes.
 
 Hersteller: Ing. Wolfgang Preier, Penguin Power Communication (`https://ppc.at`, `preier@ppc.at`, +43 664 8585826). Co-Autor: Auto (Cursor Composer). Siehe `docs/hersteller.md`.
 

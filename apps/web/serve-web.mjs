@@ -184,7 +184,7 @@ if (entry === fileURLToPath(import.meta.url)) {
     process.env.WEB_ROOT || join(fileURLToPath(new URL('.', import.meta.url)), 'dist'),
   );
   const host = process.env.WEB_HOST || '127.0.0.1';
-  const port = Number(process.env.WEB_PORT || '8006');
+  const port = Number(process.env.WEB_PORT || '8005');
   if (!existsSync(join(root, 'index.html'))) {
     console.error(`Web root is missing index.html: ${root}`);
     process.exit(1);

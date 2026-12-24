@@ -27,7 +27,7 @@ Die Kanzlei verarbeitet fremde Steuer- und Lohndaten unter Verschwiegenheit (Ös
 
 Sprache der Oberfläche: Deutsch und Englisch, weitere Sprachen nur als zusätzliche Katalogdateien. Startwert aus der Browsersprache. Umschalter speichert `kmbhelp_lang`. Hell/Dunkel speichert `kmbhelp_theme`. Kein Cookie-Banner, keine Analysewerkzeuge.
 
-Host: `helpdesk.kmbcloud.at`. Postfach: `helpdesk@kmbcloud.at`. Active Directory: Domäne `kmbcloud.at`, Server `MADC1.kmbcloud.at`, Gruppe `HelpdeskAdmins`.
+Server: `kmbhelp.kmbcloud.at`. Anwendung: `helpdesk.kmbcloud.at`. Postfach: `helpdesk@kmbcloud.at`. Active Directory: Domäne `kmbcloud.at`, Server `MADC1.kmbcloud.at`, Gruppe `HelpdeskAdmins`.
 
 ## Stack, bereits entschieden
 

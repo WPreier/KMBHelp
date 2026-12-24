@@ -34,13 +34,13 @@ Grok und Cursor erzeugen in TypeScript die verlässlichsten Diffs: eine Sprache 
 
 Gefordert sind relationale Daten, ein weit verbreitetes System, Linux oder Windows, und bis zu 100 Zugriffe pro Sekunde. Produktion und Arbeitsplatz verwenden Major-Version 17.
 
-100 Zugriffe pro Sekunde sind für PostgreSQL keine Sonderlast. Eine einzelne Instanz mit Pool (Größenordnung 20 Verbindungen) und normalen Indizes liegt darüber, solange keine Volltextsuche über Anhänge in derselben Transaktion passiert. PostgreSQL läuft auf Linux (Produktion, `helpdesk.kmbcloud.at`) und auf Windows (falls ein Admin lokal prüft). JSONB hält KI-Rohentscheidungen, ohne eine zweite Datenbank. Deutscher Volltext (`german`) reicht für FAQ und gelöste Tickets, bis ein Suchdienst wirklich nötig wird. Den gibt es in Phase 1 nicht.
+100 Zugriffe pro Sekunde sind für PostgreSQL keine Sonderlast. Eine einzelne Instanz mit Pool (Größenordnung 20 Verbindungen) und normalen Indizes liegt darüber, solange keine Volltextsuche über Anhänge in derselben Transaktion passiert. PostgreSQL läuft auf Linux (Produktion, Server `kmbhelp.kmbcloud.at`) und auf Windows (falls ein Admin lokal prüft). JSONB hält KI-Rohentscheidungen, ohne eine zweite Datenbank. Deutscher Volltext (`german`) reicht für FAQ und gelöste Tickets, bis ein Suchdienst wirklich nötig wird. Den gibt es in Phase 1 nicht.
 
 MariaDB wäre möglich. PostgreSQL ist für neue TypeScript-Projekte die üblichere, von beiden Agenten besser belegte Wahl.
 
 ## Warum die Weboberfläche statisch hinter nginx und Apache liegt
 
-Die Fachseiten sind dokumentenartig und müssen auf beiden Webservern liegen. Vite baut Dateien nach `apps/web/dist`. nginx und Apache liefern sie aus und proxen `/api/` an Fastify (`127.0.0.1:3000`). Auf `kmbhelp` terminiert SeDat TLS. Seda 0.2.11 liefert unbekannte Pfade als 404 und hat keinen SPA-Fallback, deshalb bedient `kmbhelp-web` die gebaute Seite und gibt für `/anmelden` und die übrigen React-Pfade `index.html` zurück. SeDat sendet den PROXY-Vorspann; `kmbhelp-web` liest ihn. Der Loopback-Port muss frei sein: auf `kmbhelp` belegt Seda 8004 und 8005. Seda bleibt für die anderen Sites. Dieselbe Node-App bedient API, OpenAPI und den Worker-Einstieg. Apache ist die Alternative, nicht ein zweiter Codepfad.
+Die Fachseiten sind dokumentenartig und müssen auf beiden Webservern liegen. Vite baut Dateien nach `apps/web/dist`. nginx und Apache liefern sie aus und proxen `/api/` an Fastify (`127.0.0.1:3000`). Auf `kmbhelp` terminiert SeDat TLS. Seda 0.2.11 liefert unbekannte Pfade als 404 und hat keinen SPA-Fallback, deshalb bedient `kmbhelp-web` die gebaute Seite und gibt für `/anmelden` und die übrigen React-Pfade `index.html` zurück. SeDat sendet den PROXY-Vorspann; `kmbhelp-web` liest ihn und hört auf `127.0.0.1:8005`. Port 8004 bleibt bei Seda. Seda bleibt für die anderen Sites. Dieselbe Node-App bedient API, OpenAPI und den Worker-Einstieg. Apache ist die Alternative, nicht ein zweiter Codepfad.
 
 ## Warum Expo
 
