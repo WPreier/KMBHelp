@@ -1,10 +1,10 @@
 # Version
 
-Aktueller Stand: **V 0.4.36**
+Aktueller Stand: **V 0.4.41**
 
 | | |
 |---|---|
-| Datum | 20.12.2026 |
+| Datum | 24.12.2026 |
 | Commit | dieser Stand, Branch `phase/12-haerten` |
 | Branch | `phase/12-haerten` |
 | Datei auf dem Server | `/opt/kmbhelp/version.md` |
@@ -17,13 +17,33 @@ Die Fassung wird `V 0.1.1` geschrieben. Die drei Stellen sind Major, Minor und P
 |---|---|---|
 | 0 | Major | Erst wenn der Kunde tatsächlich mit KMBHelp arbeitet. |
 | 4 | Minor | Nur wenn Wolfgang das ausdrücklich sagt. Am 07.11.2026 Minor 2, am 26.11.2026 Minor 3, am 08.12.2026 Minor 4. |
-| 36 | Patch | Bei jedem Update, das auf den Server `kmbhelp` kommt. Der Patchstand läuft weiter und beginnt nicht wieder bei 0. |
+| 41 | Patch | Bei jedem Update, das auf den Server `kmbhelp` kommt. Der Patchstand läuft weiter und beginnt nicht wieder bei 0. |
 
-Ein Update ist ein Commit, der auf `kmbhelp` eingespielt wird. Im selben Commit steht der neue Abschnitt in dieser Datei. Die nächste Änderung wird **V 0.4.37**. Die Minor-Stelle bleibt 4, bis Wolfgang eine weitere Minor freigibt. Die Major-Stelle bleibt 0, bis der Kunde damit arbeitet. Die erste Major danach heißt **V 1.0.0**.
+Ein Update ist ein Commit, der auf `kmbhelp` eingespielt wird. Im selben Commit steht der neue Abschnitt in dieser Datei. Die nächste Änderung wird **V 0.4.42**. Die Minor-Stelle bleibt 4, bis Wolfgang eine weitere Minor freigibt. Die Major-Stelle bleibt 0, bis der Kunde damit arbeitet. Die erste Major danach heißt **V 1.0.0**.
 
 Gezählt wird nur diese Datei. Die `version` in `package.json` bleibt `0.0.0` und ist keine Kundenfassung.
 
 ## Änderungen
+
+### V 0.4.41 — 24.12.2026
+
+`kmbhelp-web` hört auf `127.0.0.1:8005`. Port 8004 bleibt bei Seda. Der Server heißt `kmbhelp.kmbcloud.at`, die Anwendung `helpdesk.kmbcloud.at`.
+
+### V 0.4.40 — 24.12.2026
+
+`kmbhelp-web` liest den PROXY-Vorspann v1 und v2 von SeDat und liefert danach die gebaute Seite. Ohne diese Auswertung antwortet Node auf den Vorspann mit 400. Auf `kmbhelp` belegt Seda `127.0.0.1:8004` und `127.0.0.1:8005`. `kmbhelp-web` braucht einen freien Loopback-Port; SeDat `/` zeigt auf denselben Port.
+
+### V 0.4.39 — 24.12.2026
+
+`kmbhelp-web` hört auf `127.0.0.1:8005`. Port 8004 bleibt bei Seda. SeDat `/` für `helpdesk.kmbcloud.at` zeigt auf `kmbhelp-web`.
+
+### V 0.4.38 — 24.12.2026
+
+`kmbhelp-web` liefert die gebaute Seite auf `127.0.0.1:8004` und gibt für `/anmelden`, `/ticket/…` und die übrigen React-Pfade `index.html` zurück. Neue TOTP-Geheimnisse nutzen SHA-256; die Prüfung akzeptiert weiter SHA-1. Das Notfallblatt steht in `docs/notfallblatt.md`. Die Texte zu öffentlicher Liste und localhost ohne Anmeldung in Produktion sind nachgezogen. Der öffentliche Name ist `helpdesk.kmbcloud.at`. Seal-Mandant und API-TLS bleiben offen, bis die Zugänge da sind.
+
+### V 0.4.37 — 23.12.2026
+
+Die Ticketliste und die Liste der abgeschlossenen Tickets gibt es nur nach einer echten Anmeldung. Der lokale Socket zählt dafür nicht. Ohne Sitzung antworten `GET /api/v1/tickets/public` und `GET /api/v1/tickets/closed` mit 401. Ein Ticket anlegen bleibt ohne Anmeldung möglich. Produktion nimmt nur Besucher aus `192.168.36.0/24` und `192.168.191.0/24` an. Andere Adressen erhalten 403. In Produktion öffnet Loopback die Verwaltung nicht ohne Anmeldung. Die Besucheradresse bleibt PROXY, sonst der vertraute Proxy-Kopf. SeDat und Seda auf dem Server werden von diesem Stand nicht umgeschrieben.
 
 ### V 0.4.36 — 20.12.2026
 
@@ -31,7 +51,7 @@ MCP und Shop werden Gegenstellen in einer Datei. Produktion `/etc/kmbhelp/peers.
 
 ### V 0.4.35 — 20.12.2026
 
-Vorlagen für die Auslieferung von `helpdesk.kmbcloud.at` über SeDat und Seda, beschrieben in `docs/auslieferung-seda.md`. Die API liest PROXY v1 und v2 vom eigenen Proxy und nimmt die Besucheradresse daraus. Sprache und Darstellung starten aus `/theme-boot.js`, damit die SeDat-Richtlinie `script-src 'self'` greift. Das Live-Zertifikat enthält `kmbhelp.kmbcloud.at`, nicht `helpdesk.kmbcloud.at`. Die API braucht kein eigenes Zertifikat. Die öffentliche Umschaltung wartet auf den SAN und auf einen SPA-Fallback in Seda. nginx und Apache bleiben die Vorlagen für eine eigene Installation. Die Pläne `docs/stack-bruch.md` und `docs/bibliothek-update.md` sind mitgesichert.
+Vorlagen für die Auslieferung von `helpdesk.kmbcloud.at` über SeDat und Seda, beschrieben in `docs/auslieferung-seda.md`. Die API liest PROXY v1 und v2 vom eigenen Proxy und nimmt die Besucheradresse daraus. Sprache und Darstellung starten aus `/theme-boot.js`, damit die SeDat-Richtlinie `script-src 'self'` greift. Das Live-Zertifikat enthielt damals noch nicht `helpdesk.kmbcloud.at`. Die API braucht kein eigenes Zertifikat. Die öffentliche Umschaltung wartet auf den SAN und auf einen SPA-Fallback in Seda. nginx und Apache bleiben die Vorlagen für eine eigene Installation. Die Pläne `docs/stack-bruch.md` und `docs/bibliothek-update.md` sind mitgesichert.
 
 ### V 0.4.34 — 20.12.2026
 

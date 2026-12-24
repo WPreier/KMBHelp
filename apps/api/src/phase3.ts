@@ -317,7 +317,7 @@ export function registerPhase3(app: FastifyInstance, options: Phase3Options): vo
     const encoded = encodeBase32(secret);
     return totpSetupSchema.parse({
       secret: encoded,
-      otpauth: `otpauth://totp/KMBHelp:${label}?secret=${encoded}&issuer=KMBHelp&algorithm=SHA1&digits=6&period=30`,
+      otpauth: `otpauth://totp/KMBHelp:${label}?secret=${encoded}&issuer=KMBHelp&algorithm=SHA256&digits=6&period=30`,
     });
   });
 

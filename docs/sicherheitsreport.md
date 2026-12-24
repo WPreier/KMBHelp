@@ -31,7 +31,7 @@ pnpm outdated -r
 | Stelle | Verfahren | Bewertung | Hinweis |
 |---|---|---|---|
 | Lokales Admin-Passwort `apps/api/src/passwords.ts` | Argon2id (memory 19456, time 2, parallelism 1) | aktuell | Behalten. Parameter nur nach Lasttest erhöhen. |
-| TOTP `apps/api/src/totp.ts` | HMAC-**SHA-1**, 6 Stellen, 30 s (RFC 6238 / Authenticator-Default) | Übergang | SHA-1 hier ist der Hotp-Standard der Apps, kein Signatur-RSA. Migration: siehe unten. |
+| TOTP `apps/api/src/totp.ts` | Neue Geheimnisse HMAC-**SHA-256**; Prüfung akzeptiert SHA-256 und SHA-1, 6 Stellen, 30 s | Übergang | Bestehende SHA-1-Einträge bleiben gültig, bis der Nutzer den QR-Code neu scannt. |
 | TOTP-Geheimnis at rest | AES-256-GCM, Schlüssel = SHA-256(`SESSION_SECRET`) | gut, verbesserbar | Schlüsselableitung später auf HKDF-SHA-256 umstellen (ohne Formatbruch der Ciphertexte mit Versionsbyte). |
 | Passkey WebAuthn `@simplewebauthn/*` | Authenticator wählt u. a. **ES256** (ECDSA P-256), **RS256** (RSA), **Ed25519** | gemischt | Registrierung bevorzugt Ed25519, dann ES256, dann RS256. Siehe Migrationspfad. |
 | Token-/Eingabe-Hashes | SHA-256 | ok | Nur Fingerabdruck, kein Passwort-Ersatz. |
@@ -62,9 +62,9 @@ Authenticator-Apps und `otpauth://`-URLs erwarten standardmäßig SHA-1. Das ist
 
 **Pfad:**
 
-1. Weiter SHA-1 für bestehende Geheimnisse.
-2. Neue Secrets mit Algorithmus-Parameter `SHA256` in der `otpauth`-URI und serverseitig HMAC-SHA-256; bei der Prüfung beide Varianten gegen denselben Secret-Bytes-Stand testen, bis alle Nutzer umgestellt sind.
-3. UI-Hinweis und QR neu scannen; danach SHA-1 abschalten.
+1. Bestehende Geheimnisse bleiben prüfbar: die API testet SHA-256 und SHA-1.
+2. Neue Secrets tragen `algorithm=SHA256` in der `otpauth`-URI und HMAC-SHA-256 auf dem Server.
+3. Wer noch SHA-1 nutzt, scannt den QR-Code nach einem MFA-Reset neu. SHA-1 wird abgeschaltet, wenn keine alten Einträge mehr da sind.
 
 ### 3. TLS-Zertifikate (oft noch RSA)
 

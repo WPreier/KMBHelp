@@ -2,20 +2,15 @@
 // SPDX-License-Identifier: Apache-2.0
 
 import { describe, expect, it } from 'vitest';
-import {
-  ppcsealConfigured,
-  sealSignature,
-  sha256Hex,
-  signedSealHeaders,
-} from './client.js';
+import { ppcsealConfigured, sealSignature, sha256Hex, signedSealHeaders } from './client.js';
 
 describe('ppcseal client', () => {
   const secret = 'a'.repeat(64);
 
   it('requires a 32-byte hex secret and a client id', () => {
-    expect(ppcsealConfigured({ baseUrl: 'https://seals.ppc.at', clientId: '', secretHex: secret })).toBe(
-      false,
-    );
+    expect(
+      ppcsealConfigured({ baseUrl: 'https://seals.ppc.at', clientId: '', secretHex: secret }),
+    ).toBe(false);
     expect(
       ppcsealConfigured({
         baseUrl: 'https://seals.ppc.at',
@@ -51,9 +46,7 @@ describe('ppcseal client', () => {
         body,
       }),
     );
-    expect(sha256Hex('')).toBe(
-      'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855',
-    );
+    expect(sha256Hex('')).toBe('e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855');
   });
 
   it('emits PPC seal headers', () => {

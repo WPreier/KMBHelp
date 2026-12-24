@@ -1,0 +1,25 @@
+[Unit]
+Description=KMBHelp web
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=kmbhelp
+Group=kmbhelp
+WorkingDirectory=/opt/kmbhelp
+Environment=NODE_ENV=production
+Environment=WEB_ROOT=/opt/kmbhelp/apps/web/dist
+Environment=WEB_HOST=127.0.0.1
+Environment=WEB_PORT=8005
+Environment=PATH=/usr/bin:/bin
+ExecStart=/usr/bin/node /opt/kmbhelp/apps/web/serve-web.mjs
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ReadOnlyPaths=/opt/kmbhelp/apps/web/dist
+
+[Install]
+WantedBy=multi-user.target

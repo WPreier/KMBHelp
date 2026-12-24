@@ -140,11 +140,16 @@ function couldBeV1(buffer: Buffer): boolean {
 }
 
 function startsWith(buffer: Buffer, signature: Buffer): boolean {
-  return buffer.length >= signature.length && buffer.subarray(0, signature.length).equals(signature);
+  return (
+    buffer.length >= signature.length && buffer.subarray(0, signature.length).equals(signature)
+  );
 }
 
 function startsWithAscii(buffer: Buffer, prefix: string): boolean {
-  return buffer.length >= prefix.length && buffer.subarray(0, prefix.length).toString('latin1') === prefix;
+  return (
+    buffer.length >= prefix.length &&
+    buffer.subarray(0, prefix.length).toString('latin1') === prefix
+  );
 }
 
 function looksLikeAddress(value: string, family: string): boolean {

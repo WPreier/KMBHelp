@@ -1,6 +1,6 @@
 # Bearbeitung durch den Helpdesk
 
-Dieser Prozess gehört zu Phase 9. Er wird nicht früher gebaut. Die öffentliche Liste bleibt ohne Beschreibung, Absender und Kommentare.
+Dieser Prozess gehört zu Phase 9. Er wird nicht früher gebaut. Die Arbeitsliste gibt es erst nach der Anmeldung und bleibt ohne Beschreibung, Absender und Kommentare.
 
 ## Ticketseite
 

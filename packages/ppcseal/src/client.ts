@@ -36,7 +36,10 @@ export function sha256FileHex(bytes: Buffer): string {
 }
 
 function nonce(): string {
-  return randomBytes(16).toString('base64url').replace(/[^A-Za-z0-9_-]/gu, '').slice(0, 32);
+  return randomBytes(16)
+    .toString('base64url')
+    .replace(/[^A-Za-z0-9_-]/gu, '')
+    .slice(0, 32);
 }
 
 /** Canonical HMAC text for seals.ppc.at (same SD-01 shape as docs/api.md). */
@@ -158,10 +161,7 @@ export async function submitHashes(
 }
 
 /** Fetch inclusion proof once a checkpoint contains the hash. */
-export async function fetchNachweis(
-  config: PpcsealConfig,
-  hash: string,
-): Promise<SealNachweis> {
+export async function fetchNachweis(config: PpcsealConfig, hash: string): Promise<SealNachweis> {
   const path = `/v1/nachweis/${hash.toLowerCase()}`;
   const { status, text } = await sealFetch(config, 'GET', path, '');
   if (status !== 200) {

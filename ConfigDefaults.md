@@ -13,7 +13,7 @@ Diese Datei beschreibt die Werte, mit denen eine frische Installation startet. Z
 | `LDAPS_GROUP_DN` | leer | Gruppe `HelpdeskAdmins`. Bei der Kanzlei `CN=HelpdeskAdmins,OU=Sicherheitsgruppen,OU=kmb,DC=kmbcloud,DC=at`. |
 | `LDAPS_CA_PEM` oder `LDAPS_CA_FILE` | leer | Zertifikat von MADC1. Ein Blattzertifikat wird gepinnt, ein CA-Zertifikat wird als Vertrauensanker benutzt. |
 | `SESSION_SECRET` | leer | In Produktion startet die API nicht. In der Entwicklung gilt ein Schlüssel nur für diesen Prozess. |
-| `ADMIN_IP_ALLOWLIST` | leer | Leere Liste verweigert in Produktion jede Verwaltung von außen. Die Kanzlei setzt `192.168.36.0/24,192.168.191.0/24`. Jede Verbindung aus `127.0.0.0/8` oder `::1` ist ohne Anmeldung frei, auch in Produktion. Eine weitergeleitete Adresse zählt nicht. |
+| `ADMIN_IP_ALLOWLIST` | leer | Leere Liste verweigert in Produktion jede Verwaltung von außen. Die Kanzlei setzt `192.168.36.0/24,192.168.191.0/24`. Produktion nimmt nur diese beiden Netze an. In Produktion ist Loopback nicht ohne Anmeldung frei. In der Entwicklung bleibt der lokale Socket ohne Anmeldung Administrator. |
 | `ALLOW_TEST_AUTH` | leer | Darf in Produktion nicht gesetzt sein. |
 
 ## Syslog

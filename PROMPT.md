@@ -27,7 +27,7 @@ Die Kanzlei verarbeitet fremde Steuer- und Lohndaten unter Verschwiegenheit (Ös
 
 Sprache der Oberfläche: Deutsch und Englisch, weitere Sprachen nur als zusätzliche Katalogdateien. Startwert aus der Browsersprache. Umschalter speichert `kmbhelp_lang`. Hell/Dunkel speichert `kmbhelp_theme`. Kein Cookie-Banner, keine Analysewerkzeuge.
 
-Host: `helpdesk.kmbcloud.at`. Postfach: `helpdesk@kmbcloud.at`. Active Directory: Domäne `kmbcloud.at`, Server `MADC1.kmbcloud.at`, Gruppe `HelpdeskAdmins`.
+Server: `kmbhelp.kmbcloud.at`. Anwendung: `helpdesk.kmbcloud.at`. Postfach: `helpdesk@kmbcloud.at`. Active Directory: Domäne `kmbcloud.at`, Server `MADC1.kmbcloud.at`, Gruppe `HelpdeskAdmins`.
 
 ## Stack, bereits entschieden
 
@@ -88,7 +88,7 @@ Nicht raten und keine Platzhalter-Zugangsdaten erfinden. Die Phase ohne diese Da
 4. Echte URLs für www, Home und Wiki.
 5. Logo-Dateien unter `brand/`, sonst Textwortmarke, kein heruntergeladenes Fremdlogo.
 6. Apple-Developer-Team und Google-Play-Konto, sobald Phase 11 beginnt. Wer besitzt sie?
-7. Internes Subnetz für `ADMIN_IP_ALLOWLIST`. Beantwortet: `192.168.36.0/24` und `192.168.191.0/24`. Jede Verbindung aus `127.0.0.0/8` oder `::1` ist ohne Anmeldung frei, auch in Produktion. Eine weitergeleitete Adresse zählt nicht.
+7. Internes Subnetz für `ADMIN_IP_ALLOWLIST`. Beantwortet: `192.168.36.0/24` und `192.168.191.0/24`. Produktion gilt nur für diese beiden Netze. In Produktion ist eine Verbindung aus `127.0.0.0/8` oder `::1` nicht ohne Anmeldung frei.
 
 ## Arbeitsweise
 

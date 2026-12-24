@@ -41,8 +41,9 @@ export const openApiDocument = {
         responses: {
           '200': {
             description:
-              'Number, subject, the first three characters of the assigned employee email, status, priority, age and due date. No body, requester or comments. Inactive employees stay visible on existing tickets.',
+              'Signed-in list: number, subject, assigned employee email, status, priority, age and due date. No body, requester or comments.',
           },
+          '401': { description: 'Sign-in is required.' },
         },
       },
     },

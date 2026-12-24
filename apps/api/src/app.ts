@@ -13,10 +13,14 @@ import type { SearchExplainer } from './explain.js';
 import { writeActivity } from './activity-log.js';
 import { logError } from './file-log.js';
 import { clientAddress, loggedRequestUrl, PublicError, safeErrorText } from './http.js';
-import { withDevelopmentLoopback } from './network.js';
+import {
+  productionClientAllowed,
+  requestViewerAddress,
+  withDevelopmentLoopback,
+} from './network.js';
 import { openApiDocument } from './openapi.js';
 import { readApiTls } from './api-tls.js';
-import { attachProxyProtocol } from './proxy-protocol.js';
+import { attachProxyProtocol, proxyClientAddress } from './proxy-protocol.js';
 import { readWorkerState } from './mail-cycle.js';
 import { tcpOpen } from './probes.js';
 import { registerPhase2 } from './phase2.js';
@@ -46,6 +50,7 @@ export type BuildAppOptions = {
   webauthnRpId?: string | undefined;
   webauthnOrigin?: string | undefined;
   worker?: 'up' | 'down' | 'not_configured' | undefined;
+  nodeEnv?: string | undefined;
   smtp?: 'up' | 'down' | undefined;
   model?: ModelProvider | undefined;
   mailer?: Mailer | undefined;
@@ -109,6 +114,27 @@ export function buildApp(options: BuildAppOptions = {}): FastifyInstance {
 
   app.addHook('onClose', async () => {
     if (ownsDatabase) await database?.pool.end();
+  });
+
+  app.addHook('onRequest', async (request, reply) => {
+    if ((options.nodeEnv ?? process.env.NODE_ENV) !== 'production') return;
+    const peer = request.socket?.remoteAddress ?? request.ip;
+    const realIp = request.headers['x-real-ip'];
+    const forwarded = request.headers['x-forwarded-for'];
+    const address = requestViewerAddress(
+      peer,
+      proxyClientAddress(request.socket) ?? null,
+      typeof realIp === 'string' ? realIp : undefined,
+      typeof forwarded === 'string' ? forwarded : undefined,
+      process.env.API_HOST?.trim() ?? '',
+    );
+    if (productionClientAllowed(address, { NODE_ENV: options.nodeEnv ?? process.env.NODE_ENV })) {
+      return;
+    }
+    return reply.code(403).send({
+      error: 'production_denied',
+      message: publicErrors.productionDenied,
+    });
   });
 
   let smtpCache: { at: number; value: 'up' | 'down' } | null = null;

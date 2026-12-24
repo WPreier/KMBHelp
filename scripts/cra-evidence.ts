@@ -50,7 +50,11 @@ function craRoot(): string {
     return fromEnv;
   }
   if (process.platform === 'win32') {
-    const dir = join(process.env.LOCALAPPDATA || join(homedir(), 'AppData', 'Local'), 'kmbhelp', 'cra');
+    const dir = join(
+      process.env.LOCALAPPDATA || join(homedir(), 'AppData', 'Local'),
+      'kmbhelp',
+      'cra',
+    );
     mkdirSync(dir, { recursive: true });
     return dir;
   }
@@ -77,7 +81,10 @@ function gitCommit(): string {
 }
 
 function gitShort(): string {
-  const result = spawnSync('git', ['rev-parse', '--short', 'HEAD'], { cwd: root, encoding: 'utf8' });
+  const result = spawnSync('git', ['rev-parse', '--short', 'HEAD'], {
+    cwd: root,
+    encoding: 'utf8',
+  });
   return (result.stdout || '').trim() || 'unknown';
 }
 
@@ -210,7 +217,10 @@ async function maybeSeal(
       nachweisPath = join(nachweisDir, `${row.hash}.json`);
       writeFileSync(nachweisPath, `${JSON.stringify(proof, null, 2)}\n`, 'utf8');
     } catch (error) {
-      console.error(`nachweis pending for ${row.hash}:`, error instanceof Error ? error.message : error);
+      console.error(
+        `nachweis pending for ${row.hash}:`,
+        error instanceof Error ? error.message : error,
+      );
     }
     out.push({
       hash: row.hash,
@@ -268,7 +278,11 @@ async function main(): Promise<void> {
     path: relative(root, file).replace(/\\/gu, '/'),
     sha256: sha256Hex(readFileSync(file)),
   }));
-  writeFileSync(join(runDir, 'technik-dok.hashlist.json'), `${JSON.stringify(hashlist, null, 2)}\n`, 'utf8');
+  writeFileSync(
+    join(runDir, 'technik-dok.hashlist.json'),
+    `${JSON.stringify(hashlist, null, 2)}\n`,
+    'utf8',
+  );
 
   const artifacts = [
     'produkt.json',

@@ -50,6 +50,28 @@ describe('phase 2 helpers', () => {
     });
   });
 
+  it('refuses production callers outside the two office networks', async () => {
+    const app = buildApp({
+      nodeEnv: 'production',
+      checkDatabase: async () => true,
+      smtp: 'down',
+    });
+    try {
+      await app.ready();
+      const denied = await request(app.server).get('/api/health');
+      expect(denied.status).toBe(403);
+      expect(denied.body.error).toBe('production_denied');
+      const outside = await request(app.server).get('/api/health').set('x-real-ip', '203.0.113.8');
+      expect(outside.status).toBe(403);
+      const office = await request(app.server).get('/api/health').set('x-real-ip', '192.168.36.20');
+      expect(office.status).toBe(200);
+      const second = await request(app.server).get('/api/health').set('x-real-ip', '192.168.191.4');
+      expect(second.status).toBe(200);
+    } finally {
+      await app.close();
+    }
+  });
+
   it('ignores the test header when test auth is off', async () => {
     const app = buildApp({ testAuthEnabled: false });
     await app.ready();

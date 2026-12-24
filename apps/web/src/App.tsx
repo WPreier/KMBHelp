@@ -130,7 +130,10 @@ function Shell({
       body: JSON.stringify({ path }),
     }).catch(() => undefined);
   }, [location.pathname]);
-  const admitted = Boolean(session?.signedIn || session?.internalAdmin);
+  const signedIn = Boolean(session?.signedIn && !session.internalAdmin);
+  const onAdmin =
+    location.pathname === '/verwaltung' || location.pathname.startsWith('/verwaltung/');
+  const admitted = signedIn || Boolean(session?.internalAdmin && onAdmin);
   const onLogin = location.pathname === '/anmelden' || location.pathname.startsWith('/anmelden/');
   const markOnDark = theme === 'dark';
   useEffect(() => {
@@ -240,12 +243,12 @@ function Shell({
       </header>
       <main id="content">
         <div className="shell-body">
-          {admitted || session?.signedIn ? (
+          {signedIn ? (
             <div className="shell-rail">
               <Link className="rail-mark" to="/" title={copy.helpdeskMark}>
                 <img src={helpdeskMark} alt={copy.helpdeskMark} />
               </Link>
-              {admitted ? (
+              {signedIn ? (
                 <nav className="content-nav" aria-label={copy.contentNav}>
                   <NavLink to="/" end>
                     {copy.fileTicket}
@@ -309,8 +312,7 @@ function identityLabel(
   session: SessionView | null,
   copy: { roleAdministrator: string; roleUser: string; notSignedIn: string },
 ): string {
-  if (session?.internalAdmin) return copy.roleAdministrator;
-  if (session?.signedIn) {
+  if (session?.signedIn && !session.internalAdmin) {
     const role = session.audience === 'user' ? copy.roleUser : copy.roleAdministrator;
     const who = session.email || session.displayName;
     return who ? `${role}, ${who}` : role;

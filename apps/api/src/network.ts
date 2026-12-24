@@ -64,7 +64,29 @@ export function ipAllowed(ip: string, allowlist: string): boolean {
   return rules.some((rule) => matches(normalized, rule.replace(/^::ffff:/u, '')));
 }
 
+export const productionNetworks = '192.168.36.0/24,192.168.191.0/24';
+
 const developmentLoopback = '127.0.0.0/8';
+
+export function productionClientAllowed(
+  address: string,
+  env: NodeJS.ProcessEnv = process.env,
+): boolean {
+  if (env.NODE_ENV !== 'production') return true;
+  return ipAllowed(address, productionNetworks);
+}
+
+export function requestViewerAddress(
+  peer: string,
+  proxied: string | null,
+  realIp: string | undefined,
+  forwardedFor: string | undefined,
+  apiHost: string,
+): string {
+  if (proxied) return proxied;
+  const forwarded = realIp?.trim() ? realIp : forwardedFor;
+  return viewerAddress(peer, forwarded, apiHost);
+}
 
 export function withDevelopmentLoopback(allowlist: string, enabled: boolean): string {
   if (!enabled) return allowlist;
