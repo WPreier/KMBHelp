@@ -2,16 +2,17 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 # Seda 0.2.11 liefert unbekannte Pfade als 404 und hat keinen SPA-Fallback.
-# Die Helpdesk-Site auf kmbhelp kommt deshalb von kmbhelp-web auf 127.0.0.1:8005,
-# nicht von dieser Seda-Site. Port 8004 bleibt bei Seda. Die Datei bleibt als
-# Hinweis, falls Seda später einen Fallback bekommt. Andere Sites in
-# /etc/seda/seda.toml stehen lassen. Vor dem Eintragen mit ss -lnt prüfen.
+# Die Helpdesk-Site auf kmbhelp kommt deshalb von kmbhelp-web auf einem freien
+# Loopback-Port, nicht von dieser Seda-Site. Auf kmbhelp belegt Seda 8004 und
+# 8005. Die Datei bleibt als Hinweis, falls Seda später einen Fallback bekommt.
+# Andere Sites in /etc/seda/seda.toml stehen lassen. Vor dem Eintragen mit
+# ss -lnt prüfen.
 
 schema_version = 2
 
 [sites.kmbhelp]
 listen = "127.0.0.1:8004"
-# Diese Seda-Site nicht auf 8005 legen. 8005 gehört kmbhelp-web.
+# Diese Seda-Site nicht auf den Port von kmbhelp-web legen.
 
 [sites.kmbhelp.embedded_docs]
 enabled = false

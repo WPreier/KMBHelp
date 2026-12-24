@@ -2,11 +2,12 @@
 // SPDX-License-Identifier: Apache-2.0
 
 import { mkdtempSync, writeFileSync } from 'node:fs';
+import { connect } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import type { Server } from 'node:http';
+import type { Server } from 'node:net';
 import { afterEach, describe, expect, it } from 'vitest';
-import { createWebServer, resolveWebFile } from '../serve-web.mjs';
+import { createWebServer, parseProxyPreface, resolveWebFile } from '../serve-web.mjs';
 
 const servers: Server[] = [];
 
@@ -43,4 +44,71 @@ describe('web file server', () => {
     const missing = await fetch(`http://127.0.0.1:${address.port}/missing.js`);
     expect(missing.status).toBe(404);
   });
+
+  it('reads PROXY v1 and v2 before the HTTP request', async () => {
+    const v1 = Buffer.from('PROXY TCP4 192.168.36.20 127.0.0.1 51234 8005\r\nGET / HTTP/1.1\r\n');
+    expect(parseProxyPreface(v1)).toEqual({
+      kind: 'proxy',
+      consumed: 'PROXY TCP4 192.168.36.20 127.0.0.1 51234 8005\r\n'.length,
+    });
+    const signature = Buffer.from([
+      0x0d, 0x0a, 0x0d, 0x0a, 0x00, 0x0d, 0x0a, 0x51, 0x55, 0x49, 0x54, 0x0a,
+    ]);
+    const v2 = Buffer.concat([
+      signature,
+      Buffer.from([0x21, 0x11, 0x00, 0x0c]),
+      Buffer.from([192, 168, 36, 20, 127, 0, 0, 1, 0xc0, 0x00, 0x1f, 0x45]),
+      Buffer.from('GET / HTTP/1.1\r\n'),
+    ]);
+    expect(parseProxyPreface(v2)).toEqual({ kind: 'proxy', consumed: 28 });
+    expect(parseProxyPreface(Buffer.from('GET / HTTP/1.1\r\n'))).toEqual({ kind: 'none' });
+
+    const root = mkdtempSync(join(tmpdir(), 'kmbhelp-web-'));
+    writeFileSync(join(root, 'index.html'), '<!doctype html><title>KMBHelp</title>');
+    const server = createWebServer(root);
+    servers.push(server);
+    await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
+    const address = server.address();
+    if (!address || typeof address === 'string') throw new Error('listen');
+
+    const v1Page = await sendRaw(
+      address.port,
+      Buffer.concat([
+        Buffer.from('PROXY TCP4 192.168.36.20 127.0.0.1 51234 8005\r\n'),
+        Buffer.from(
+          'GET /anmelden HTTP/1.1\r\nHost: helpdesk.kmbcloud.at\r\nConnection: close\r\n\r\n',
+        ),
+      ]),
+    );
+    expect(v1Page).toContain('HTTP/1.1 200');
+    expect(v1Page).toContain('KMBHelp');
+
+    const v2Page = await sendRaw(
+      address.port,
+      Buffer.concat([
+        v2.subarray(0, 28),
+        Buffer.from(
+          'GET /anmelden HTTP/1.1\r\nHost: helpdesk.kmbcloud.at\r\nConnection: close\r\n\r\n',
+        ),
+      ]),
+    );
+    expect(v2Page).toContain('HTTP/1.1 200');
+    expect(v2Page).toContain('KMBHelp');
+  });
 });
+
+function sendRaw(port: number, payload: Buffer): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const socket = connect({ host: '127.0.0.1', port }, () => {
+      socket.write(payload);
+    });
+    const chunks: Buffer[] = [];
+    socket.on('data', (chunk) => {
+      chunks.push(chunk);
+    });
+    socket.on('end', () => {
+      resolve(Buffer.concat(chunks).toString('utf8'));
+    });
+    socket.on('error', reject);
+  });
+}

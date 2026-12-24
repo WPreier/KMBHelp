@@ -28,9 +28,11 @@ response_idle_timeout_secs = 360
 
 [[routes.hosts.paths]]
 prefix = "/"
-upstream = "http://127.0.0.1:8005"
+upstream = "http://127.0.0.1:8006"
 upstream_allowlist = ["127.0.0.1"]
-# Port 8005 ist kmbhelp-web. Port 8004 bleibt bei Seda. Der Dienst liefert index.html für /anmelden und die übrigen React-Pfade.
+# kmbhelp-web braucht einen freien Loopback-Port. Auf kmbhelp belegt Seda 8004 und 8005.
+# Die Live-Unit und diese Zeile müssen denselben Port nennen. Der Dienst liest den PROXY-Vorspann
+# und liefert index.html für /anmelden und die übrigen React-Pfade.
 response_headers = [
   { name = "content-security-policy", value = "default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; form-action 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'" },
 ]
