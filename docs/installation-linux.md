@@ -150,10 +150,10 @@ Die Datenbank hört auf `127.0.0.1`. Port 5432 bleibt von anderen Rechnern aus z
 
 ## Anwendung
 
-Die auf GitHub gesicherte Fassung liegt auf dem Branch `phase/12-haerten`. Ein Klon ohne Branch holt `main` und damit eine ältere Fassung.
+Die auf GitHub gesicherte Fassung liegt auf dem Branch `main`. `phase/12-haerten` bleibt auf einem älteren Stand.
 
 ```bash
-sudo -u kmbhelp git clone --branch phase/12-haerten https://github.com/WPreier/KMBHelp.git /opt/kmbhelp
+sudo -u kmbhelp git clone --branch main https://github.com/WPreier/KMBHelp.git /opt/kmbhelp
 cd /opt/kmbhelp
 sudo -u kmbhelp cp .env.example .env
 ```
@@ -363,12 +363,12 @@ Eine Kopie im Git gibt es nicht.
 
 ## Upgrade
 
-Die gesicherte Fassung ist der Branch `phase/12-haerten`. `git pull` ohne Branch holt `main` und damit eine ältere Fassung. Im Verzeichnis `/opt/kmbhelp`, als Benutzer `kmbhelp` für Git und pnpm:
+Die gesicherte Fassung ist der Branch `main`. `phase/12-haerten` bleibt auf einem älteren Stand. Im Verzeichnis `/opt/kmbhelp`, als Benutzer `kmbhelp` für Git und pnpm:
 
 ```bash
 sudo -u kmbhelp git fetch origin
-sudo -u kmbhelp git checkout phase/12-haerten
-sudo -u kmbhelp git pull --ff-only origin phase/12-haerten
+sudo -u kmbhelp git checkout main
+sudo -u kmbhelp git pull --ff-only origin main
 sudo -u kmbhelp pnpm install --frozen-lockfile
 sudo -u kmbhelp pnpm --filter @kmbhelp/web build
 sudo -u kmbhelp pnpm db:migrate && sudo systemctl restart kmbhelp-api kmbhelp-worker kmbhelp-web

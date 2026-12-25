@@ -95,6 +95,55 @@ describe('web file server', () => {
     expect(v2Page).toContain('HTTP/1.1 200');
     expect(v2Page).toContain('KMBHelp');
   });
+
+  it('keeps PROXY and HTTP when the first packet is larger than the preface cap', async () => {
+    const root = mkdtempSync(join(tmpdir(), 'kmbhelp-web-'));
+    writeFileSync(join(root, 'index.html'), '<!doctype html><title>KMBHelp</title>');
+    const server = createWebServer(root);
+    servers.push(server);
+    await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
+    const address = server.address();
+    if (!address || typeof address === 'string') throw new Error('listen');
+
+    const signature = Buffer.from([
+      0x0d, 0x0a, 0x0d, 0x0a, 0x00, 0x0d, 0x0a, 0x51, 0x55, 0x49, 0x54, 0x0a,
+    ]);
+    const v2 = Buffer.concat([
+      signature,
+      Buffer.from([0x21, 0x11, 0x00, 0x0c]),
+      Buffer.from([192, 168, 36, 20, 127, 0, 0, 1, 0xc0, 0x00, 0x1f, 0x45]),
+    ]);
+    const chromeRequest = Buffer.from(
+      [
+        'GET /anmelden HTTP/1.1',
+        'Host: helpdesk.kmbcloud.at',
+        'sec-ch-ua: "Google Chrome";v="131", "Chromium";v="131", "Not_A Brand";v="24"',
+        'sec-ch-ua-mobile: ?0',
+        'sec-ch-ua-platform: "Linux"',
+        'Upgrade-Insecure-Requests: 1',
+        'User-Agent: Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36',
+        'Accept: text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8',
+        'Accept-Encoding: gzip, deflate, br, zstd',
+        'Accept-Language: de-DE,de;q=0.9,en-US;q=0.8,en;q=0.7',
+        'Sec-Fetch-Site: none',
+        'Sec-Fetch-Mode: navigate',
+        'Sec-Fetch-User: ?1',
+        'Sec-Fetch-Dest: document',
+        'Connection: close',
+        '',
+        '',
+      ].join('\r\n'),
+    );
+    expect(v2.length + chromeRequest.length).toBeGreaterThan(512);
+
+    const proxied = await sendRaw(address.port, Buffer.concat([v2, chromeRequest]));
+    expect(proxied).toContain('HTTP/1.1 200');
+    expect(proxied).toContain('KMBHelp');
+
+    const plain = await sendRaw(address.port, chromeRequest);
+    expect(plain).toContain('HTTP/1.1 200');
+    expect(plain).toContain('KMBHelp');
+  });
 });
 
 function sendRaw(port: number, payload: Buffer): Promise<string> {

@@ -1,6 +1,6 @@
 # Auslieferung über SeDat und Seda
 
-Stand: 24.12.2026, Fassung V 0.4.41. Gelesen wurden die lokalen Repositories `secure-acme-dns` 0.0.19, Seda 0.2.11, SeDat 0.3.3, M-Con 0.2.8 und tannbru 0.1.0.7. Die Vorlagen liegen unter `infra/seda/kmbhelp.toml` und `infra/sedat/kmbhelp.toml`. Die Live-Dateien `/etc/seda/seda.toml` und `/etc/sedat/sedat.toml` gehören nicht ins Git und werden von einem KMBHelp-Update nicht überschrieben. Auf `kmbhelp` kein `sedat --resetconfig` und kein `seda --resetconfig`.
+Stand: 25.12.2026, Fassung V 0.4.42. Gelesen wurden die lokalen Repositories `secure-acme-dns` 0.0.19, Seda 0.2.11, SeDat 0.3.3, M-Con 0.2.8 und tannbru 0.1.0.7. Die Vorlagen liegen unter `infra/seda/kmbhelp.toml` und `infra/sedat/kmbhelp.toml`. Die Live-Dateien `/etc/seda/seda.toml` und `/etc/sedat/sedat.toml` gehören nicht ins Git und werden von einem KMBHelp-Update nicht überschrieben. Auf `kmbhelp` kein `sedat --resetconfig` und kein `seda --resetconfig`.
 
 ## Was am 24.12.2026 von außen sichtbar war
 
@@ -26,7 +26,7 @@ Browser
 
 ## Was auf dem Server noch fehlt
 
-1. V 0.4.41 einspielen, `kmbhelp-web` auf `127.0.0.1:8005` aktivieren, SeDat `/` auf `127.0.0.1:8005` zeigen lassen. Port 8004 bleibt bei Seda. `kmbhelp-web` muss den PROXY-Vorspann lesen.
+1. V 0.4.42 einspielen, `kmbhelp-web` auf `127.0.0.1:8005` aktivieren, SeDat `/` auf `127.0.0.1:8005` zeigen lassen. Port 8004 bleibt bei Seda. `kmbhelp-web` muss den PROXY-Vorspann lesen und die HTTP-Anfrage danach unverändert durchlassen, auch wenn das erste Paket länger als 512 Byte ist.
 2. Nach jedem Web-Build `kmbhelp-web` neu starten. Seda muss für den Helpdesk nicht neu laden, weil `kmbhelp-web` die Dateien bei jedem Aufruf liest.
 3. Body-Limit und Timeouts wie in der SeDat-Vorlage. 1 MiB und 30 Sekunden reichen für Anhänge und den KI-Mailtest nicht.
 4. API-TLS erst, wenn die interne CA ein Serverzertifikat und ein SeDat-Client-Zertifikat ausstellt.

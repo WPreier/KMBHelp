@@ -1,12 +1,12 @@
 # Version
 
-Aktueller Stand: **V 0.4.41**
+Aktueller Stand: **V 0.4.42**
 
 | | |
 |---|---|
 | Datum | 24.12.2026 |
-| Commit | dieser Stand, Branch `phase/12-haerten` |
-| Branch | `phase/12-haerten` |
+| Commit | dieser Stand, Branch `main` |
+| Branch | `main` |
 | Datei auf dem Server | `/opt/kmbhelp/version.md` |
 
 ## Zählung
@@ -19,11 +19,15 @@ Die Fassung wird `V 0.1.1` geschrieben. Die drei Stellen sind Major, Minor und P
 | 4 | Minor | Nur wenn Wolfgang das ausdrücklich sagt. Am 07.11.2026 Minor 2, am 26.11.2026 Minor 3, am 08.12.2026 Minor 4. |
 | 41 | Patch | Bei jedem Update, das auf den Server `kmbhelp` kommt. Der Patchstand läuft weiter und beginnt nicht wieder bei 0. |
 
-Ein Update ist ein Commit, der auf `kmbhelp` eingespielt wird. Im selben Commit steht der neue Abschnitt in dieser Datei. Die nächste Änderung wird **V 0.4.42**. Die Minor-Stelle bleibt 4, bis Wolfgang eine weitere Minor freigibt. Die Major-Stelle bleibt 0, bis der Kunde damit arbeitet. Die erste Major danach heißt **V 1.0.0**.
+Ein Update ist ein Commit, der auf `kmbhelp` eingespielt wird. Im selben Commit steht der neue Abschnitt in dieser Datei. Die nächste Änderung wird **V 0.4.43**. Die Minor-Stelle bleibt 4, bis Wolfgang eine weitere Minor freigibt. Die Major-Stelle bleibt 0, bis der Kunde damit arbeitet. Die erste Major danach heißt **V 1.0.0**.
 
 Gezählt wird nur diese Datei. Die `version` in `package.json` bleibt `0.0.0` und ist keine Kundenfassung.
 
 ## Änderungen
+
+### V 0.4.42 — 25.12.2026
+
+`kmbhelp-web` und die API lesen den PROXY-Vorspann und danach die HTTP-Anfrage, auch wenn beide im ersten Paket zusammen länger als 512 Byte sind. Ein Browser mit den üblichen Kopfzeilen bekam sonst von SeDat 502, während ein kurzes `curl` 200 lieferte.
 
 ### V 0.4.41 — 24.12.2026
 
