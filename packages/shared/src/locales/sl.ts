@@ -309,8 +309,7 @@ export const ui = {
   mailTestModelCost: '{cost} $/M',
   mailTestModelOk: 'Model je na voljo na strežniku UI in je bil shranjen kot privzeti.',
   mailTestModelMissing: 'Tega modela na strežniku UI ni.',
-  mailTestModelDown:
-    'Strežnik UI ne odgovarja. Preverite MAILCHECK_AI_URL ali OPENROUTER_API_KEY.',
+  mailTestModelDown: 'Strežnik UI ne odgovarja. Preverite MAILCHECK_AI_URL ali OPENROUTER_API_KEY.',
   mailTestProviderOllama: 'Ponudnik: lokalni strežnik Ollama (MAILCHECK_AI_URL).',
   mailTestProviderOpenRouter:
     'Ponudnik: OpenRouter. Maskirani izseki pošte zapustijo lokalno omrežje.',

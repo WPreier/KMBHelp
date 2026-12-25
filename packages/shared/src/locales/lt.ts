@@ -176,8 +176,7 @@ export const ui = {
   oneTimeCode: 'Vienkartinis kodas',
   signInSubmit: 'Prisijungti su slaptažodžiu',
   passkeyCode: 'Passkey',
-  passkeyHint:
-    'Dabartinis šešių skaitmenų skaičius iš programėlės. Jis keičiasi kas 30 sekundžių.',
+  passkeyHint: 'Dabartinis šešių skaitmenų skaičius iš programėlės. Jis keičiasi kas 30 sekundžių.',
   enrollLead:
     'Nustatykite vienkartinį kodą arba passkey. Užklausų turinys lieka užrakintas, kol tai neatlikta.',
   enrollTotp: 'Nustatyti vienkartinį kodą',
@@ -311,8 +310,7 @@ export const ui = {
   mailTestModelCost: '{cost} $/M',
   mailTestModelOk: 'Modelis pasiekiamas DI serveryje ir išsaugotas kaip numatytasis.',
   mailTestModelMissing: 'Šio modelio DI serveryje nėra.',
-  mailTestModelDown:
-    'DI serveris neatsako. Patikrinkite MAILCHECK_AI_URL arba OPENROUTER_API_KEY.',
+  mailTestModelDown: 'DI serveris neatsako. Patikrinkite MAILCHECK_AI_URL arba OPENROUTER_API_KEY.',
   mailTestProviderOllama: 'Teikėjas: vietinis Ollama serveris (MAILCHECK_AI_URL).',
   mailTestProviderOpenRouter:
     'Teikėjas: OpenRouter. Maskuotos laiško ištraukos palieka vietinį tinklą.',
@@ -320,8 +318,7 @@ export const ui = {
   mailTestAutoActive: 'Automatinė pašto patikra aktyvi',
   mailTestAutoHint:
     'Iš karto perjungia darbuotojo pašto patikrą. Išjungus sustoja prieš kitą laišką ir tarp modelio žingsnių. Rankinis bandymas šiame puslapyje lieka prieinamas.',
-  mailTestDropHint:
-    'Čia numeskite Outlook laišką arba .eml failą. Tekstas nukopijuojamas į lauką.',
+  mailTestDropHint: 'Čia numeskite Outlook laišką arba .eml failą. Tekstas nukopijuojamas į lauką.',
   mailTestDropMsg:
     'Outlook perdavė .msg failą. Outlook išsaugokite jį kaip .eml ir numeskite tą failą čia arba įklijuokite laiško tekstą.',
   mailTestRun: 'Bandymas',

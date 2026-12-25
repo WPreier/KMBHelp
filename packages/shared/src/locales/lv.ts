@@ -197,8 +197,7 @@ export const ui = {
   deleteTerm: 'Dzēst',
   inactiveStaff: 'Neaktīvie darbinieki',
   readDirectory: 'Lasīt Active Directory',
-  missingLead:
-    'Šīs personas ir datubāzē, bet vairs nav HelpdeskAdmins. Ierakstus var deaktivizēt.',
+  missingLead: 'Šīs personas ir datubāzē, bet vairs nav HelpdeskAdmins. Ierakstus var deaktivizēt.',
   deactivateMissing: 'Deaktivizēt ierakstus',
   inactive: 'neaktīvs',
   addedStaff: 'Jauni no direktorija:',
