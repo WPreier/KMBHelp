@@ -116,7 +116,7 @@ export {
 } from './priority.js';
 export { displayDateToIso, isoDateToDisplay } from './dates.js';
 export { defaultPublicLinks, publicLinkTargets, type PublicLinkTargets } from './links.js';
-export { messages, publicErrors, type Lang, type MessageKey } from './messages.js';
+export { copyFor, messages, publicErrors, type MessageKey } from './messages.js';
 export {
   configFieldResultSchema,
   configValueSchema,
@@ -282,9 +282,18 @@ export {
 export {
   LANG_COOKIE,
   THEME_COOKIE,
+  languages,
   readCookie,
   resolveLang,
   resolveTheme,
   serializePreferenceCookie,
+  type Lang,
   type ThemeName,
 } from './preferences.js';
+export {
+  catalogLabel,
+  isLang,
+  languageLocales,
+  languageNames,
+  localizedText,
+} from './languages.js';

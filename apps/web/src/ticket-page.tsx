@@ -7,6 +7,8 @@ import {
   staffTicketViewSchema,
   unreadMailListSchema,
   type StaffTicketView,
+  catalogLabel,
+  localizedText,
 } from '@kmbhelp/shared';
 import { useEffect, useState, type FormEvent } from 'react';
 import { Link, useParams } from 'react-router-dom';
@@ -30,7 +32,11 @@ export function TicketPage() {
   function fail(caught: unknown) {
     setNotice('');
     setError(
-      caught instanceof RequestFailed ? (caught.text?.[lang] ?? copy.loadFailed) : copy.loadFailed,
+      caught instanceof RequestFailed
+        ? caught.text
+          ? localizedText(lang, caught.text)
+          : copy.loadFailed
+        : copy.loadFailed,
     );
   }
 
@@ -161,7 +167,7 @@ export function TicketPage() {
                 <select name="categoryCode" defaultValue={data.categoryCode} required>
                   {categories.map((item) => (
                     <option key={item.code} value={item.code}>
-                      {lang === 'de' ? item.labelDe : item.labelEn}
+                      {catalogLabel(lang, item.labelDe, item.labelEn)}
                     </option>
                   ))}
                 </select>

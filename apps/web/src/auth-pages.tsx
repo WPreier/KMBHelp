@@ -3,6 +3,7 @@
 
 import {
   adminStaffSchema,
+  localizedText,
   loginResultSchema,
   messages,
   sessionViewSchema,
@@ -10,6 +11,7 @@ import {
   totpSetupSchema,
   type AdminStaffList,
   type LoginResult,
+  catalogLabel,
 } from '@kmbhelp/shared';
 import { startAuthentication, startRegistration } from '@simplewebauthn/browser';
 import QRCode from 'qrcode';
@@ -18,7 +20,7 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { getJson, postJson, RequestFailed } from './api.js';
 import { useLocale } from './locale.js';
 
-type CopyText = { de: string; en: string };
+type CopyText = { de: string; en: string } & Record<string, string>;
 
 function bilingual(caught: unknown): CopyText {
   if (caught instanceof RequestFailed && caught.text) return caught.text;
@@ -253,7 +255,7 @@ export function SignInPage() {
       <h2>{copy.signIn}</h2>
       {error ? (
         <p className="form-error" role="alert">
-          {error[lang]}
+          {localizedText(lang, error)}
         </p>
       ) : null}
       {step === 'staff' ? (
@@ -501,7 +503,7 @@ export function AdminPage() {
 
   return (
     <section>
-      {error ? <p role="alert">{error[lang]}</p> : null}
+      {error ? <p role="alert">{localizedText(lang, error)}</p> : null}
       {notice ? <p role="status">{notice}</p> : null}
       <div className="title-row">
         <h2>{copy.itStaff}</h2>
@@ -551,7 +553,7 @@ export function AdminPage() {
                     value={item.code}
                     defaultChecked={person.skillCodes.includes(item.code)}
                   />
-                  {lang === 'de' ? item.labelDe : item.labelEn}
+                  {catalogLabel(lang, item.labelDe, item.labelEn)}
                 </label>
               ))}
             </fieldset>
@@ -565,7 +567,7 @@ export function AdminPage() {
                     value={item.code}
                     defaultChecked={person.categoryCodes.includes(item.code)}
                   />
-                  {lang === 'de' ? item.labelDe : item.labelEn}
+                  {catalogLabel(lang, item.labelDe, item.labelEn)}
                 </label>
               ))}
             </fieldset>

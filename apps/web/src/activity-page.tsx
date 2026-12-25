@@ -9,6 +9,7 @@ import {
   readCookie,
   type LogLine,
   type LogName,
+  localizedText,
 } from '@kmbhelp/shared';
 import { useEffect, useState } from 'react';
 import { getJson, RequestFailed } from './api.js';
@@ -74,7 +75,9 @@ export function ActivityPage() {
       done(
         emptyLogs(),
         caught instanceof RequestFailed
-          ? (caught.text?.[lang] ?? copy.loadFailed)
+          ? caught.text
+            ? localizedText(lang, caught.text)
+            : copy.loadFailed
           : copy.loadFailed,
       );
     } finally {

@@ -8,6 +8,10 @@ import {
   type DashboardRange,
   type DashboardReport,
   type PieSliceKey,
+  type Lang,
+  catalogLabel,
+  languageLocales,
+  localizedText,
 } from '@kmbhelp/shared';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
@@ -61,7 +65,9 @@ export function DashboardPage() {
           setData(null);
           setError(
             caught instanceof RequestFailed
-              ? (caught.text?.[lang] ?? copy.loadFailed)
+              ? caught.text
+                ? localizedText(lang, caught.text)
+                : copy.loadFailed
               : copy.loadFailed,
           );
         }
@@ -129,7 +135,7 @@ export function DashboardPage() {
                 {copy.dashboardOpenTicket} {row.number}: {row.subject}
               </Link>
               <span>
-                {lang === 'de' ? row.categoryLabelDe : row.categoryLabelEn} · {row.priority} ·{' '}
+                {catalogLabel(lang, row.categoryLabelDe, row.categoryLabelEn)} · {row.priority} ·{' '}
                 {row.status}
               </span>
               <span>
@@ -149,9 +155,9 @@ export function DashboardPage() {
   );
 }
 
-function when(value: string | null, lang: 'de' | 'en'): string {
+function when(value: string | null, lang: Lang): string {
   if (!value) return '–';
-  return new Date(value).toLocaleString(lang === 'de' ? 'de-AT' : 'en-GB', {
+  return new Date(value).toLocaleString(languageLocales[lang], {
     dateStyle: 'medium',
     timeStyle: 'short',
   });

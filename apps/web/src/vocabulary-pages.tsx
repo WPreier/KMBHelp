@@ -1,7 +1,14 @@
 // Copyright 2026 KMB Steuerberatung & Partner GmbH
 // SPDX-License-Identifier: Apache-2.0
 
-import { publicErrors, vocabularySchema, type Vocabulary } from '@kmbhelp/shared';
+import {
+  catalogLabel,
+  localizedText,
+  publicErrors,
+  vocabularySchema,
+  type Lang,
+  type Vocabulary,
+} from '@kmbhelp/shared';
 import { useEffect, useState } from 'react';
 import { deleteJson, getJson, postJson, RequestFailed } from './api.js';
 import { useLocale } from './locale.js';
@@ -35,7 +42,11 @@ export function TermPage(props: { kind: 'skill' | 'category' }) {
     const text = draft.trim();
     const names = items.flatMap((item) => [item.labelDe, item.labelEn, item.code]);
     if (!sensible(text) || names.some((name) => name.toLowerCase() === text.toLowerCase())) {
-      setError(!sensible(text) ? publicErrors.invalidTerm[lang] : publicErrors.duplicateTerm[lang]);
+      setError(
+        !sensible(text)
+          ? localizedText(lang, publicErrors.invalidTerm)
+          : localizedText(lang, publicErrors.duplicateTerm),
+      );
       return;
     }
     setError('');
@@ -64,7 +75,7 @@ export function TermPage(props: { kind: 'skill' | 'category' }) {
       <h2>{title}</h2>
       {items.map((item) => (
         <div className="term-row" key={item.code}>
-          <input readOnly value={lang === 'de' ? item.labelDe : item.labelEn} />
+          <input readOnly value={catalogLabel(lang, item.labelDe, item.labelEn)} />
           <button type="button" onClick={() => void remove(item.code)}>
             {copy.deleteTerm}
           </button>
@@ -94,7 +105,7 @@ function sensible(text: string): boolean {
   return text.length > 0 && text.length <= termMax && /\p{L}/u.test(text) && !/[\r\n]/u.test(text);
 }
 
-function failureText(caught: unknown, lang: 'de' | 'en', fallback: string): string {
-  if (caught instanceof RequestFailed && caught.text) return caught.text[lang];
+function failureText(caught: unknown, lang: Lang, fallback: string): string {
+  if (caught instanceof RequestFailed && caught.text) return localizedText(lang, caught.text);
   return fallback;
 }

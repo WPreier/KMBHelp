@@ -147,7 +147,7 @@ describe('placeholder page', () => {
     expect(screen.getByRole('button', { name: 'Sign out' }).closest('header')).toBeTruthy();
     expect(screen.getByText('Administrator, ada@example.invalid')).toBeTruthy();
     expect(screen.getByRole('link', { name: 'Log' })).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'Deutsch' }).closest('header')).toBeTruthy();
+    expect(screen.getByRole('combobox', { name: 'Language' }).closest('header')).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Light' }).closest('header')).toBeTruthy();
     expect(screen.getAllByRole('option', { name: 'Very important' }).length).toBeGreaterThan(0);
     expect(document.body.textContent).not.toMatch(/Age:/);
@@ -222,7 +222,9 @@ describe('placeholder page', () => {
 
   it('stores the language and theme choices', () => {
     render(<App />);
-    fireEvent.click(screen.getByRole('button', { name: 'Deutsch' }));
+    fireEvent.change(screen.getByRole('combobox', { name: 'Language' }), {
+      target: { value: 'de' },
+    });
     expect(document.documentElement.lang).toBe('de');
     expect(document.cookie).toContain('kmbhelp_lang=de');
     expect(screen.getByRole('heading', { name: 'Ticket erfassen' })).toBeTruthy();

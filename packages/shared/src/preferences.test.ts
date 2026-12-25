@@ -24,9 +24,14 @@ describe('preferences', () => {
   it('prefers the saved language over the browser language', () => {
     expect(resolveLang('de', 'en-US')).toBe('de');
     expect(resolveLang('en', 'de-AT')).toBe('en');
-    expect(resolveLang('fr', 'en-GB')).toBe('en');
+    expect(resolveLang('fr', 'en-GB')).toBe('fr');
+    expect(resolveLang('el', 'en-GB')).toBe('en');
     expect(resolveLang(undefined, 'de-AT')).toBe('de');
-    expect(resolveLang(undefined, 'fr-FR')).toBe('de');
+    expect(resolveLang(undefined, 'fr-FR')).toBe('fr');
+    expect(resolveLang(undefined, 'el-GR')).toBe('en');
+    expect(resolveLang(undefined, 'bg-BG')).toBe('en');
+    expect(resolveLang(undefined, undefined, ['nl-NL', 'en-US'])).toBe('nl');
+    expect(resolveLang(undefined, 'xx-YY', ['pt-BR'])).toBe('pt');
   });
 
   it('prefers the saved theme over the system theme', () => {

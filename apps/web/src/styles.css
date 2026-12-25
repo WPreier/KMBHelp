@@ -178,6 +178,17 @@ nav span {
   max-width: 100%;
 }
 
+.language-select select {
+  min-height: 32px;
+  max-width: 11rem;
+  padding: 0 8px;
+  border: 1px solid var(--control-border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+}
+
 header .icon-button {
   width: 32px;
   height: 32px;
@@ -802,6 +813,7 @@ fieldset.check-list input {
   display: block;
   width: auto;
   /* h2 + Abstände bis „Kategorie“, abzüglich Rail-Gap und Nav-Zeilenmitte */
+  /* h2 plus spacing down to “Kategorie”, minus rail gap and nav line center */
   height: calc(1.15rem * 1.5 + 8px + 20px + 16px - 0.75rem - 0.375rem);
   max-width: 100%;
   object-fit: contain;

@@ -19,6 +19,8 @@ import {
   ticketSavedSchema,
   ticketWorkSchema,
   type TicketPage,
+  catalogLabel,
+  localizedText,
 } from '@kmbhelp/shared';
 import { useEffect, useRef, useState, type DragEvent, type ReactNode } from 'react';
 import { Link, useParams } from 'react-router-dom';
@@ -335,7 +337,7 @@ export function TicketWikiPage() {
     } catch (error) {
       setNotice('');
       const text = error instanceof RequestFailed ? error.text : null;
-      setFileError(text ? text[lang] : copy.saveFailed);
+      setFileError(text ? localizedText(lang, text) : copy.saveFailed);
       return false;
     }
   }
@@ -352,7 +354,7 @@ export function TicketWikiPage() {
       setFileError('');
     } catch (error) {
       const text = error instanceof RequestFailed ? error.text : null;
-      setFileError(text ? text[lang] : copy.saveFailed);
+      setFileError(text ? localizedText(lang, text) : copy.saveFailed);
     }
   }
 
@@ -369,7 +371,7 @@ export function TicketWikiPage() {
     } catch (error) {
       setNotice('');
       const text = error instanceof RequestFailed ? error.text : null;
-      setFileError(text ? text[lang] : copy.sendFailed);
+      setFileError(text ? localizedText(lang, text) : copy.sendFailed);
     }
   }
 
@@ -392,7 +394,7 @@ export function TicketWikiPage() {
       setAssigneeEmail(previous);
       setNotice('');
       const text = error instanceof RequestFailed ? error.text : null;
-      setFileError(text ? text[lang] : copy.saveFailed);
+      setFileError(text ? localizedText(lang, text) : copy.saveFailed);
     }
   }
 
@@ -410,7 +412,7 @@ export function TicketWikiPage() {
     } catch (error) {
       setNotice('');
       const text = error instanceof RequestFailed ? error.text : null;
-      setFileError(text ? text[lang] : copy.saveFailed);
+      setFileError(text ? localizedText(lang, text) : copy.saveFailed);
     }
   }
 
@@ -423,7 +425,7 @@ export function TicketWikiPage() {
     } catch (error) {
       setNotice('');
       const text = error instanceof RequestFailed ? error.text : null;
-      setFileError(text ? text[lang] : copy.sendFailed);
+      setFileError(text ? localizedText(lang, text) : copy.sendFailed);
     }
   }
 
@@ -459,7 +461,7 @@ export function TicketWikiPage() {
       pendingFile.current = null;
     } catch (error) {
       const text = error instanceof RequestFailed ? error.text : null;
-      setFileError(text ? text[lang] : copy.fileContentRejected);
+      setFileError(text ? localizedText(lang, text) : copy.fileContentRejected);
     }
   }
 
@@ -499,7 +501,7 @@ export function TicketWikiPage() {
   }
 
   const frozen = header?.frozen ?? false;
-  const category = header ? (lang === 'de' ? header.categoryLabelDe : header.categoryLabelEn) : '';
+  const category = header ? catalogLabel(lang, header.categoryLabelDe, header.categoryLabelEn) : '';
 
   return (
     <>

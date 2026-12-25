@@ -11,6 +11,9 @@ import {
   mailTestResultSchema,
   type MailboxRow,
   type MailTestResult,
+  catalogLabel,
+  localizedText,
+  type Lang,
 } from '@kmbhelp/shared';
 import { useEffect, useState, type DragEvent, type FormEvent } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
@@ -158,7 +161,7 @@ export function MailTestPage() {
         mailTestActiveResultSchema.parse,
       );
       setActive(saved.active);
-      setNote(lang === 'de' ? saved.textDe : saved.textEn);
+      setNote(catalogLabel(lang, saved.textDe, saved.textEn));
     } catch (caught) {
       setError(failure(caught, lang, copy.loadFailed));
     } finally {
@@ -174,7 +177,7 @@ export function MailTestPage() {
     );
     setPrompt(saved.prompt);
     setSavedPrompt(saved.prompt);
-    setNote(lang === 'de' ? saved.textDe : saved.textEn);
+    setNote(catalogLabel(lang, saved.textDe, saved.textEn));
   }
 
   async function onPromptBlur() {
@@ -206,7 +209,7 @@ export function MailTestPage() {
       setModel(saved.model);
       setOpenRouterModel('');
       setProvider('ollama');
-      setNote(lang === 'de' ? saved.textDe : saved.textEn);
+      setNote(catalogLabel(lang, saved.textDe, saved.textEn));
     } catch (caught) {
       setError(failure(caught, lang, copy.mailTestModelDown));
     } finally {
@@ -235,7 +238,7 @@ export function MailTestPage() {
         setOpenRouterModel(saved.model);
         setProvider('openrouter');
       }
-      setNote(lang === 'de' ? saved.textDe : saved.textEn);
+      setNote(catalogLabel(lang, saved.textDe, saved.textEn));
     } catch (caught) {
       setError(failure(caught, lang, copy.mailTestModelDown));
     } finally {
@@ -377,7 +380,7 @@ export function MailTestPage() {
               <pre className="exchange">{exchange.answer}</pre>
             </article>
           ))}
-          <p>{lang === 'de' ? result.textDe : result.textEn}</p>
+          <p>{catalogLabel(lang, result.textDe, result.textEn)}</p>
           <p>{copy.mailTestSeconds.replace('{seconds}', String(result.seconds))}</p>
         </>
       ) : null}
@@ -581,8 +584,12 @@ function formatMailboxDate(value: string): string {
   return `${pick('day')}.${pick('month')} ${pick('hour')}:${pick('minute')}`;
 }
 
-function failure(caught: unknown, lang: 'de' | 'en', fallback: string): string {
-  return caught instanceof RequestFailed ? (caught.text?.[lang] ?? fallback) : fallback;
+function failure(caught: unknown, lang: Lang, fallback: string): string {
+  return caught instanceof RequestFailed
+    ? caught.text
+      ? localizedText(lang, caught.text)
+      : fallback
+    : fallback;
 }
 
 async function readDroppedMail(event: DragEvent<HTMLTextAreaElement>): Promise<string> {

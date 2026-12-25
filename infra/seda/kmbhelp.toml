@@ -6,12 +6,18 @@
 # nicht von dieser Seda-Site. Port 8004 bleibt bei Seda. Die Datei bleibt als
 # Hinweis, falls Seda später einen Fallback bekommt. Andere Sites in
 # /etc/seda/seda.toml stehen lassen. Vor dem Eintragen mit ss -lnt prüfen.
+# Seda 0.2.11 returns 404 for unknown paths and has no SPA fallback.
+# The helpdesk site on kmbhelp therefore comes from kmbhelp-web on 127.0.0.1:8005,
+# not from this Seda site. Port 8004 stays with Seda. The file remains as a
+# note in case Seda later gains a fallback. Leave other sites in
+# /etc/seda/seda.toml. Check with ss -lnt before entering it.
 
 schema_version = 2
 
 [sites.kmbhelp]
 listen = "127.0.0.1:8004"
 # Diese Seda-Site nicht auf 8005 legen. 8005 gehört kmbhelp-web.
+# Do not put this Seda site on 8005. 8005 belongs to kmbhelp-web.
 
 [sites.kmbhelp.embedded_docs]
 enabled = false

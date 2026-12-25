@@ -6,7 +6,7 @@ import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-
 import * as SecureStore from 'expo-secure-store';
 import {
   impacts,
-  messages,
+  copyFor,
   type CategoryOption,
   type CreatedTicket,
   type DashboardRange,
@@ -14,6 +14,7 @@ import {
   type Lang,
   type Priority,
   type PriorityReason,
+  catalogLabel,
 } from '@kmbhelp/shared';
 import { createHelpdeskClient, HelpdeskRequestError } from './src/client.js';
 import { apiOrigin } from './src/origin.js';
@@ -61,7 +62,7 @@ export default function App() {
   const [screen, setScreen] = useState<Screen>('file');
   const [session, setSession] = useState<SessionCookies | null>(null);
   const [query, setQuery] = useState('');
-  const text = messages[lang];
+  const text = copyFor(lang);
   const colors = theme === 'dark' ? dark : light;
   useEffect(() => {
     void (async () => {
@@ -210,7 +211,7 @@ function ToolButton(props: {
 type Client = ReturnType<typeof createHelpdeskClient>;
 
 function FileScreen(props: { lang: Lang; client: Client; colors: Palette }) {
-  const text = messages[props.lang];
+  const text = copyFor(props.lang);
   const [categories, setCategories] = useState<CategoryOption[]>([]);
   const [categoryCode, setCategoryCode] = useState('');
   const [impact, setImpact] = useState<Impact | ''>('workplace');
@@ -257,9 +258,11 @@ function FileScreen(props: { lang: Lang; client: Client; colors: Palette }) {
           { value: '', label: '' },
           ...categories.map((category) => ({
             value: category.code,
-            label: `${props.lang === 'de' ? category.groupLabelDe : category.groupLabelEn} / ${
-              props.lang === 'de' ? category.labelDe : category.labelEn
-            }`,
+            label: `${catalogLabel(props.lang, category.groupLabelDe, category.groupLabelEn)} / ${catalogLabel(
+              props.lang,
+              category.labelDe,
+              category.labelEn,
+            )}`,
           })),
         ]}
       />
@@ -370,7 +373,7 @@ function FileScreen(props: { lang: Lang; client: Client; colors: Palette }) {
 }
 
 function FaqScreen(props: { lang: Lang; client: Client; colors: Palette }) {
-  const text = messages[props.lang];
+  const text = copyFor(props.lang);
   const [articles, setArticles] = useState<Array<{ slug: string; title: string }>>([]);
   const [open, setOpen] = useState<{ title: string; body: string } | null>(null);
   useEffect(() => {
@@ -378,7 +381,7 @@ function FaqScreen(props: { lang: Lang; client: Client; colors: Palette }) {
       setArticles(
         list.articles.map((article) => ({
           slug: article.slug,
-          title: props.lang === 'de' ? article.titleDe : article.titleEn,
+          title: catalogLabel(props.lang, article.titleDe, article.titleEn),
         })),
       ),
     );
@@ -395,8 +398,8 @@ function FaqScreen(props: { lang: Lang; client: Client; colors: Palette }) {
           onPress={() =>
             void props.client.faqArticle(article.slug).then((loaded) =>
               setOpen({
-                title: props.lang === 'de' ? loaded.titleDe : loaded.titleEn,
-                body: props.lang === 'de' ? loaded.bodyDe : loaded.bodyEn,
+                title: catalogLabel(props.lang, loaded.titleDe, loaded.titleEn),
+                body: catalogLabel(props.lang, loaded.bodyDe, loaded.bodyEn),
               }),
             )
           }
@@ -416,7 +419,7 @@ function FaqScreen(props: { lang: Lang; client: Client; colors: Palette }) {
 }
 
 function SearchScreen(props: { lang: Lang; client: Client; colors: Palette; query: string }) {
-  const text = messages[props.lang];
+  const text = copyFor(props.lang);
   const [hits, setHits] = useState<Array<{ title: string; sentence: string }>>([]);
   useEffect(() => {
     const q = props.query.trim();
@@ -449,7 +452,7 @@ function SearchScreen(props: { lang: Lang; client: Client; colors: Palette; quer
 }
 
 function DashboardScreen(props: { lang: Lang; client: Client; colors: Palette }) {
-  const text = messages[props.lang];
+  const text = copyFor(props.lang);
   const [range, setRange] = useState<DashboardRange>('month');
   const [lines, setLines] = useState<string[]>([]);
   const [error, setError] = useState('');
@@ -601,7 +604,7 @@ function reasonText(reason: PriorityReason, text: (typeof messages)['de']): stri
 
 function failureText(error: unknown, lang: Lang): string {
   if (error instanceof HelpdeskRequestError && error.text) return error.text[lang];
-  return messages[lang].sendFailed;
+  return copyFor(lang).sendFailed;
 }
 
 function GermanFlag() {

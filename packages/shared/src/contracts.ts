@@ -329,10 +329,12 @@ export const faqListSchema = z.object({ articles: z.array(faqSummarySchema) }).s
 export const searchResultSchema = z.object({ hits: z.array(searchHitSchema) }).strict();
 
 const publicErrorBodySchema = z.object({
-  message: z.object({ de: z.string(), en: z.string() }).strict(),
+  message: z.object({ de: z.string(), en: z.string() }).catchall(z.string()),
 });
 
-export function readPublicError(body: unknown): { de: string; en: string } | null {
+export function readPublicError(
+  body: unknown,
+): ({ de: string; en: string } & Record<string, string>) | null {
   const parsed = publicErrorBodySchema.safeParse(body);
   return parsed.success ? parsed.data.message : null;
 }

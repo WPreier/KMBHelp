@@ -19,6 +19,8 @@ import {
   type CreatedTicket,
   type PriorityReason,
   type PublicTicket,
+  catalogLabel,
+  localizedText,
 } from '@kmbhelp/shared';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
@@ -124,7 +126,7 @@ export function HomePage() {
       return result;
     } catch (error) {
       const text = error instanceof RequestFailed ? error.text : null;
-      setFormError(text ? text[lang] : copy.sendFailed);
+      setFormError(text ? localizedText(lang, text) : copy.sendFailed);
       return null;
     } finally {
       setPending(false);
@@ -141,7 +143,7 @@ export function HomePage() {
       setAskNotice(copy.closeQueued);
     } catch (error) {
       const text = error instanceof RequestFailed ? error.text : null;
-      setFormError(text ? text[lang] : copy.sendFailed);
+      setFormError(text ? localizedText(lang, text) : copy.sendFailed);
     }
   }
 
@@ -154,7 +156,7 @@ export function HomePage() {
       setAskNotice(copy.mailSent);
     } catch (error) {
       const text = error instanceof RequestFailed ? error.text : null;
-      setFormError(text ? text[lang] : copy.sendFailed);
+      setFormError(text ? localizedText(lang, text) : copy.sendFailed);
     }
   }
 
@@ -174,9 +176,9 @@ export function HomePage() {
             <option value=""></option>
             {categories.map((entry) => (
               <option key={entry.code} value={entry.code}>
-                {lang === 'de' ? entry.groupLabelDe : entry.groupLabelEn}
+                {catalogLabel(lang, entry.groupLabelDe, entry.groupLabelEn)}
                 {' / '}
-                {lang === 'de' ? entry.labelDe : entry.labelEn}
+                {catalogLabel(lang, entry.labelDe, entry.labelEn)}
               </option>
             ))}
           </select>
@@ -416,7 +418,7 @@ export function OpenTicketList({
       setAskNotice(copy.mailSent);
     } catch (error) {
       const text = error instanceof RequestFailed ? error.text : null;
-      setActionError(text ? text[lang] : copy.sendFailed);
+      setActionError(text ? localizedText(lang, text) : copy.sendFailed);
     }
   }
 
@@ -429,7 +431,7 @@ export function OpenTicketList({
       setRevision((value) => value + 1);
     } catch (error) {
       const text = error instanceof RequestFailed ? error.text : null;
-      setActionError(text ? text[lang] : copy.sendFailed);
+      setActionError(text ? localizedText(lang, text) : copy.sendFailed);
     }
   }
 
@@ -460,7 +462,9 @@ export function OpenTicketList({
       ) : null}
       {[...groups.entries()].map(([groupCode, entries]) => (
         <section className="group" key={groupCode}>
-          <h3>{lang === 'de' ? entries[0]?.groupLabelDe : entries[0]?.groupLabelEn}</h3>
+          <h3>
+            {catalogLabel(lang, entries[0]?.groupLabelDe ?? '', entries[0]?.groupLabelEn ?? '')}
+          </h3>
           <div className="ticket-panel">
             <div className="ticket-scroll">
               <table className="ticket-table">
@@ -636,7 +640,7 @@ export function FaqListPage() {
         setTitles(
           body.articles.map((article) => ({
             slug: article.slug,
-            title: lang === 'de' ? article.titleDe : article.titleEn,
+            title: catalogLabel(lang, article.titleDe, article.titleEn),
           })),
         );
       })
@@ -676,8 +680,8 @@ export function FaqPage() {
       .then((body) => {
         if (cancelled) return;
         setArticle({
-          title: lang === 'de' ? body.titleDe : body.titleEn,
-          body: lang === 'de' ? body.bodyDe : body.bodyEn,
+          title: catalogLabel(lang, body.titleDe, body.titleEn),
+          body: catalogLabel(lang, body.bodyDe, body.bodyEn),
         });
       })
       .catch(() => {
@@ -751,9 +755,9 @@ export function SearchPage() {
         if (cancelled) return;
         setHits(
           body.hits.map((hit) => ({
-            title: lang === 'de' ? hit.titleDe : hit.titleEn,
+            title: catalogLabel(lang, hit.titleDe, hit.titleEn),
             href: hit.href,
-            sentence: lang === 'de' ? hit.sentenceDe : hit.sentenceEn,
+            sentence: catalogLabel(lang, hit.sentenceDe, hit.sentenceEn),
           })),
         );
         setFailed(false);
