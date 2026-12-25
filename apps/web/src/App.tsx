@@ -4,6 +4,9 @@
 import {
   LANG_COOKIE,
   THEME_COOKIE,
+  isLang,
+  languageNames,
+  languages,
   publicLinkTargets,
   sessionViewSchema,
   type Lang,
@@ -187,28 +190,23 @@ function Shell({
           >
             {session?.signedIn && !session.internalAdmin ? copy.signOut : copy.signIn}
           </button>
-          <div className="header-tools" role="group" aria-label={copy.language}>
-            <button
-              type="button"
-              className="icon-button"
-              aria-pressed={lang === 'de'}
-              aria-label={copy.langDe}
-              title={copy.langDe}
-              onClick={() => onLang('de')}
+          <label className="language-select">
+            <span className="visually-hidden">{copy.language}</span>
+            <select
+              aria-label={copy.language}
+              value={lang}
+              onChange={(event) => {
+                const next = event.target.value;
+                if (isLang(next)) onLang(next);
+              }}
             >
-              <GermanFlag />
-            </button>
-            <button
-              type="button"
-              className="icon-button"
-              aria-pressed={lang === 'en'}
-              aria-label={copy.langEn}
-              title={copy.langEn}
-              onClick={() => onLang('en')}
-            >
-              <EnglishFlag />
-            </button>
-          </div>
+              {languages.map((code) => (
+                <option key={code} value={code}>
+                  {languageNames[code]}
+                </option>
+              ))}
+            </select>
+          </label>
           <div className="header-tools" role="group" aria-label={copy.theme}>
             <button
               type="button"
@@ -344,28 +342,6 @@ function SearchForm() {
         <SearchIcon />
       </button>
     </form>
-  );
-}
-
-function GermanFlag() {
-  return (
-    <svg viewBox="0 0 5 3" width="22" height="14" aria-hidden="true">
-      <rect width="5" height="1" fill="#000" />
-      <rect y="1" width="5" height="1" fill="#dd0000" />
-      <rect y="2" width="5" height="1" fill="#ffce00" />
-    </svg>
-  );
-}
-
-function EnglishFlag() {
-  return (
-    <svg viewBox="0 0 60 30" width="22" height="14" aria-hidden="true">
-      <rect width="60" height="30" fill="#012169" />
-      <path d="M0 0 L60 30 M60 0 L0 30" stroke="#fff" strokeWidth="6" />
-      <path d="M0 0 L60 30 M60 0 L0 30" stroke="#c8102e" strokeWidth="3" />
-      <path d="M30 0 V30 M0 15 H60" stroke="#fff" strokeWidth="10" />
-      <path d="M30 0 V30 M0 15 H60" stroke="#c8102e" strokeWidth="6" />
-    </svg>
   );
 }
 

@@ -92,8 +92,7 @@ export const ui = {
   dropHint: 'Træk og slip her, eller vælg en fil',
   fileTypeRejected: 'Filtypen er ikke tilladt',
   fileTooBig: 'Filen er for stor',
-  fileContentRejected:
-    'Filindholdet matcher ikke filtypen. Denne fil accepteres ikke.',
+  fileContentRejected: 'Filindholdet matcher ikke filtypen. Denne fil accepteres ikke.',
   deleteFile: 'slet',
   confirmDelete: 'Slette denne fil?',
   fileName: 'Navn',
@@ -115,7 +114,8 @@ export const ui = {
   saveTextTitle: 'Gemmer den formaterede tekst for dette ticket.',
   createPdf: 'Opret PDF',
   createCsv: 'Opret CSV',
-  createPdfTitle: 'Opretter den samme PDF som ved lukning og downloader den. Ticketet forbliver åbent.',
+  createPdfTitle:
+    'Opretter den samme PDF som ved lukning og downloader den. Ticketet forbliver åbent.',
   createCsvTitle: 'Downloader det komplette ticket, inklusive historikken, som CSV.',
   discard: 'Kassér',
   discardTitle: 'Kassérer ugemte ændringer og genindlæser ticketet fra databasen.',
@@ -234,8 +234,7 @@ export const ui = {
   passkeyAccepted: 'Passkey accepteret',
   passkeyRejected: 'Passkey forkert',
   noticesTitle: 'Meddelelser',
-  noticesLead:
-    'Kun den lokale admin afgør, om en meddelelse udløses, og hvilken kategori den har.',
+  noticesLead: 'Kun den lokale admin afgør, om en meddelelse udløses, og hvilken kategori den har.',
   configurationTitle: 'Konfiguration',
   configurationExpand: 'Fold kategori ud',
   configurationCollapse: 'Fold kategori sammen',
@@ -311,7 +310,8 @@ export const ui = {
   mailTestModelCost: '{cost} $/M',
   mailTestModelOk: 'Modellen er tilgængelig på AI-serveren og blev gemt som standard.',
   mailTestModelMissing: 'Denne model findes ikke på AI-serveren.',
-  mailTestModelDown: 'AI-serveren svarer ikke. Kontrollér MAILCHECK_AI_URL eller OPENROUTER_API_KEY.',
+  mailTestModelDown:
+    'AI-serveren svarer ikke. Kontrollér MAILCHECK_AI_URL eller OPENROUTER_API_KEY.',
   mailTestProviderOllama: 'Udbyder: lokal Ollama-server (MAILCHECK_AI_URL).',
   mailTestProviderOpenRouter:
     'Udbyder: OpenRouter. Maskerede mailuddrag forlader det lokale netværk.',

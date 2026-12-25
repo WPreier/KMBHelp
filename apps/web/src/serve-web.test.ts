@@ -144,6 +144,55 @@ describe('web file server', () => {
     expect(plain).toContain('HTTP/1.1 200');
     expect(plain).toContain('KMBHelp');
   });
+
+  it('accepts a long browser header and rejects an oversized header', async () => {
+    const root = mkdtempSync(join(tmpdir(), 'kmbhelp-web-'));
+    writeFileSync(join(root, 'index.html'), '<!doctype html><title>KMBHelp</title>');
+    const server = createWebServer(root);
+    servers.push(server);
+    await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
+    const address = server.address();
+    if (!address || typeof address === 'string') throw new Error('listen');
+
+    const signature = Buffer.from([
+      0x0d, 0x0a, 0x0d, 0x0a, 0x00, 0x0d, 0x0a, 0x51, 0x55, 0x49, 0x54, 0x0a,
+    ]);
+    const v2 = Buffer.concat([
+      signature,
+      Buffer.from([0x21, 0x11, 0x00, 0x0c]),
+      Buffer.from([192, 168, 36, 20, 127, 0, 0, 1, 0xc0, 0x00, 0x1f, 0x45]),
+    ]);
+    const longHeader = Buffer.from(
+      `GET /anmelden HTTP/1.1\r\nHost: helpdesk.kmbcloud.at\r\nX-Long: ${'a'.repeat(4000)}\r\nConnection: close\r\n\r\n`,
+    );
+    const accepted = await sendRaw(address.port, Buffer.concat([v2, longHeader]));
+    expect(accepted).toContain('HTTP/1.1 200');
+
+    const oversized = Buffer.from(
+      `GET /anmelden HTTP/1.1\r\nHost: helpdesk.kmbcloud.at\r\nX-Long: ${'b'.repeat(20000)}\r\nConnection: close\r\n\r\n`,
+    );
+    const rejected = await sendRaw(address.port, Buffer.concat([v2, oversized]));
+    expect(rejected).toMatch(/HTTP\/1\.1 431|HTTP\/1\.1 400/);
+    expect(rejected).not.toContain('KMBHelp');
+  });
+
+  it('rejects an incomplete PROXY preface that grows past the cap', async () => {
+    const root = mkdtempSync(join(tmpdir(), 'kmbhelp-web-'));
+    writeFileSync(join(root, 'index.html'), '<!doctype html><title>KMBHelp</title>');
+    const server = createWebServer(root);
+    servers.push(server);
+    await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
+    const address = server.address();
+    if (!address || typeof address === 'string') throw new Error('listen');
+
+    const incomplete = Buffer.concat([
+      Buffer.from([0x0d, 0x0a, 0x0d, 0x0a, 0x00, 0x0d, 0x0a, 0x51, 0x55, 0x49, 0x54, 0x0a]),
+      Buffer.from([0x21, 0x11, 0xff, 0xff]),
+      Buffer.alloc(600, 1),
+    ]);
+    const rejected = await sendRaw(address.port, incomplete);
+    expect(rejected).not.toContain('KMBHelp');
+  });
 });
 
 function sendRaw(port: number, payload: Buffer): Promise<string> {

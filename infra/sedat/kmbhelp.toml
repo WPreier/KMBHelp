@@ -12,6 +12,17 @@
 # upstream_mtls_cert, upstream_mtls_key und upstream_mtls_ca.
 # Die Live-Datei /etc/sedat/sedat.toml schreibt ein KMBHelp-Update nicht um.
 # /api/ von tannbru gehört nicht auf helpdesk.kmbcloud.at.
+# Excerpt for /etc/sedat/sedat.toml. Do not replace the live file from Git
+# and do not run sedat --resetconfig on kmbhelp.
+# Replace 192.0.2.10 with API_HOST, production 192.168.36.55.
+# The API must not be reached via 127.0.0.1.
+# proxy_protocol.outbound stays globally "v2". The KMBHelp API reads the
+# PROXY preface when the socket comes from API_HOST or loopback.
+# While the API has no certificate, the upstream stays HTTP.
+# After API_TLS_CERT this becomes https://192.0.2.10:3000 with
+# upstream_mtls_cert, upstream_mtls_key and upstream_mtls_ca.
+# A KMBHelp update does not rewrite the live file /etc/sedat/sedat.toml.
+# /api/ from tannbru does not belong on helpdesk.kmbcloud.at.
 
 [[routes.hosts]]
 host = "helpdesk.kmbcloud.at"
@@ -32,6 +43,8 @@ upstream = "http://127.0.0.1:8005"
 upstream_allowlist = ["127.0.0.1"]
 # Port 8005 ist kmbhelp-web. Port 8004 bleibt bei Seda. Der Dienst liest den PROXY-Vorspann
 # und liefert index.html für /anmelden und die übrigen React-Pfade.
+# Port 8005 is kmbhelp-web. Port 8004 stays with Seda. The service reads the PROXY preface
+# and returns index.html for /anmelden and the other React paths.
 response_headers = [
   { name = "content-security-policy", value = "default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; form-action 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'" },
 ]

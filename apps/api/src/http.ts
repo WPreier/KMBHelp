@@ -10,9 +10,13 @@ import { accessLog, type Database } from '@kmbhelp/db';
 export class PublicError extends Error {
   readonly statusCode: number;
   readonly error: string;
-  readonly text: { readonly de: string; readonly en: string };
+  readonly text: { readonly de: string; readonly en: string } & { readonly [lang: string]: string };
 
-  constructor(statusCode: number, error: string, text: { de: string; en: string }) {
+  constructor(
+    statusCode: number,
+    error: string,
+    text: { de: string; en: string } & { readonly [lang: string]: string },
+  ) {
     super(error);
     this.statusCode = statusCode;
     this.error = error;

@@ -115,7 +115,8 @@ export const ui = {
   saveTextTitle: 'Slaat de opgemaakte tekst van dit ticket op.',
   createPdf: 'PDF maken',
   createCsv: 'CSV maken',
-  createPdfTitle: 'Maakt dezelfde PDF als bij het sluiten en downloadt die. Het ticket blijft open.',
+  createPdfTitle:
+    'Maakt dezelfde PDF als bij het sluiten en downloadt die. Het ticket blijft open.',
   createCsvTitle: 'Downloadt het volledige ticket, inclusief de geschiedenis, als CSV.',
   discard: 'Verwerpen',
   discardTitle: 'Verwerpt niet-opgeslagen wijzigingen en laadt het ticket opnieuw uit de database.',
@@ -311,7 +312,8 @@ export const ui = {
   mailTestModelCost: '{cost} $/M',
   mailTestModelOk: 'Het model is beschikbaar op de AI-server en is als standaard opgeslagen.',
   mailTestModelMissing: 'Dit model is niet aanwezig op de AI-server.',
-  mailTestModelDown: 'De AI-server antwoordt niet. Controleer MAILCHECK_AI_URL of OPENROUTER_API_KEY.',
+  mailTestModelDown:
+    'De AI-server antwoordt niet. Controleer MAILCHECK_AI_URL of OPENROUTER_API_KEY.',
   mailTestProviderOllama: 'Provider: lokale Ollama-server (MAILCHECK_AI_URL).',
   mailTestProviderOpenRouter:
     'Provider: OpenRouter. Gemaskeerde mailfragmenten verlaten het lokale netwerk.',
@@ -319,7 +321,8 @@ export const ui = {
   mailTestAutoActive: 'Automatische mailcontrole actief',
   mailTestAutoHint:
     'Schakelt de worker-mailcontrole onmiddellijk om. Uit stopt vóór de volgende mail en tussen modelstappen. De handmatige test op deze pagina blijft beschikbaar.',
-  mailTestDropHint: 'Sleep hier een Outlook-mail of een .eml-bestand. De tekst wordt in het veld gekopieerd.',
+  mailTestDropHint:
+    'Sleep hier een Outlook-mail of een .eml-bestand. De tekst wordt in het veld gekopieerd.',
   mailTestDropMsg:
     'Outlook heeft een .msg-bestand overgedragen. Sla het in Outlook op als .eml en sleep dat bestand hierheen, of plak de mailtekst.',
   mailTestRun: 'Testen',
@@ -338,7 +341,8 @@ export const ui = {
   mailboxMarkRead: 'Als gelezen markeren',
   mailboxMarkUnread: 'Als ongelezen markeren',
   mailboxNone: 'De inbox is leeg.',
-  mailboxTruncated: 'De nieuwste {count} berichten worden getoond. Oudere mail blijft in de mailbox.',
+  mailboxTruncated:
+    'De nieuwste {count} berichten worden getoond. Oudere mail blijft in de mailbox.',
   mailboxFrom: 'Van',
   mailboxTo: 'Aan',
   mailboxCc: 'Cc',
@@ -417,7 +421,8 @@ export const errors = {
   invalidInput: 'De invoer is ongeldig.',
   fileType: 'Bestandstype niet toegestaan',
   fileTooBig: 'Bestand is te groot',
-  fileContent: 'De bestandsinhoud komt niet overeen met de extensie. Dit bestand wordt niet geaccepteerd.',
+  fileContent:
+    'De bestandsinhoud komt niet overeen met de extensie. Dit bestand wordt niet geaccepteerd.',
   unknownCategory: 'Deze categorie bestaat niet.',
   unauthorized: 'Aanmelden is vereist.',
   productionDenied: 'Productie is alleen bereikbaar vanuit 192.168.36.0/24 en 192.168.191.0/24.',

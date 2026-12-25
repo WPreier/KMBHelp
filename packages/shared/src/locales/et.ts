@@ -92,8 +92,7 @@ export const ui = {
   dropHint: 'Lohista siia või vali fail',
   fileTypeRejected: 'Failitüüp pole lubatud',
   fileTooBig: 'Fail on liiga suur',
-  fileContentRejected:
-    'Faili sisu ei vasta laiendile. Seda faili ei võeta vastu.',
+  fileContentRejected: 'Faili sisu ei vasta laiendile. Seda faili ei võeta vastu.',
   deleteFile: 'kustuta',
   confirmDelete: 'Kas kustutada see fail?',
   fileName: 'Nimi',
@@ -178,8 +177,7 @@ export const ui = {
   signInSubmit: 'Logi sisse parooliga',
   passkeyCode: 'Passkey',
   passkeyHint: 'Rakenduse praegune kuuekohaline number. See muutub iga 30 sekundi järel.',
-  enrollLead:
-    'Seadista ühekordne kood või passkey. Pileti sisu jääb lukku, kuni see on tehtud.',
+  enrollLead: 'Seadista ühekordne kood või passkey. Pileti sisu jääb lukku, kuni see on tehtud.',
   enrollTotp: 'Seadista ühekordne kood',
   scanCode: 'Skanni see autentimisrakendusega.',
   previewCode:

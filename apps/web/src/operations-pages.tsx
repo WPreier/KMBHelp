@@ -11,6 +11,8 @@ import {
   type ConfigurationReport,
   type NoticeList,
   type ServiceRow,
+  catalogLabel,
+  localizedText,
 } from '@kmbhelp/shared';
 import { useEffect, useState, type FormEvent } from 'react';
 import { NavLink } from 'react-router-dom';
@@ -52,7 +54,9 @@ export function NoticesPage() {
         if (!cancelled) {
           setError(
             caught instanceof RequestFailed
-              ? (caught.text?.[lang] ?? copy.loadFailed)
+              ? caught.text
+                ? localizedText(lang, caught.text)
+                : copy.loadFailed
               : copy.loadFailed,
           );
         }
@@ -77,7 +81,9 @@ export function NoticesPage() {
     } catch (caught) {
       setError(
         caught instanceof RequestFailed
-          ? (caught.text?.[lang] ?? copy.loadFailed)
+          ? caught.text
+            ? localizedText(lang, caught.text)
+            : copy.loadFailed
           : copy.loadFailed,
       );
     }
@@ -99,7 +105,7 @@ export function NoticesPage() {
       {notice ? <p role="status">{notice}</p> : null}
       {data.notices.map((entry) => (
         <form key={entry.code} className="form" onSubmit={(event) => void save(event, entry.code)}>
-          <h3>{lang === 'de' ? entry.textDe : entry.textEn}</h3>
+          <h3>{catalogLabel(lang, entry.textDe, entry.textEn)}</h3>
           <p>{entry.code}</p>
           <label>
             {copy.noticeCategory}
@@ -147,12 +153,14 @@ function ConfigField({ entry }: { entry: ConfigurationReport['entries'][number] 
     setSaved(false);
     try {
       const next = await postJson(path, { key: entry.key, value }, configFieldResultSchema.parse);
-      setResult(lang === 'de' ? next.check.textDe : next.check.textEn);
+      setResult(catalogLabel(lang, next.check.textDe, next.check.textEn));
       setSaved(path.endsWith('/value'));
     } catch (caught) {
       setError(
         caught instanceof RequestFailed
-          ? (caught.text?.[lang] ?? copy.loadFailed)
+          ? caught.text
+            ? localizedText(lang, caught.text)
+            : copy.loadFailed
           : copy.loadFailed,
       );
     } finally {
@@ -169,7 +177,7 @@ function ConfigField({ entry }: { entry: ConfigurationReport['entries'][number] 
       }}
     >
       <h3>{entry.key}</h3>
-      <p>{lang === 'de' ? entry.textDe : entry.textEn}</p>
+      <p>{catalogLabel(lang, entry.textDe, entry.textEn)}</p>
       {entry.secret ? <p>{copy.secretKeep}</p> : null}
       <label>
         {entry.key}
@@ -241,7 +249,9 @@ export function ConfigurationPage() {
     } catch (caught) {
       setError(
         caught instanceof RequestFailed
-          ? (caught.text?.[lang] ?? copy.loadFailed)
+          ? caught.text
+            ? localizedText(lang, caught.text)
+            : copy.loadFailed
           : copy.loadFailed,
       );
     }
@@ -260,7 +270,9 @@ export function ConfigurationPage() {
         if (!cancelled) {
           setError(
             caught instanceof RequestFailed
-              ? (caught.text?.[lang] ?? copy.loadFailed)
+              ? caught.text
+                ? localizedText(lang, caught.text)
+                : copy.loadFailed
               : copy.loadFailed,
           );
         }
@@ -336,7 +348,7 @@ export function ConfigurationPage() {
           <ul>
             {data.checks.map((entry) => (
               <li key={entry.code}>
-                {entry.status}: {lang === 'de' ? entry.textDe : entry.textEn}
+                {entry.status}: {catalogLabel(lang, entry.textDe, entry.textEn)}
               </li>
             ))}
           </ul>
@@ -455,7 +467,7 @@ export function ServiceChecks() {
               T
             </button>
             <Mark ok={service.status === 'ok'} />
-            <span>{lang === 'de' ? service.textDe : service.textEn}</span>
+            <span>{catalogLabel(lang, service.textDe, service.textEn)}</span>
           </li>
         ))}
       </ul>

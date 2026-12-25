@@ -92,8 +92,7 @@ export const ui = {
   dropHint: 'Dra och släpp här eller välj en fil',
   fileTypeRejected: 'Filtypen är inte tillåten',
   fileTooBig: 'Filen är för stor',
-  fileContentRejected:
-    'Filinnehållet stämmer inte med filändelsen. Den här filen accepteras inte.',
+  fileContentRejected: 'Filinnehållet stämmer inte med filändelsen. Den här filen accepteras inte.',
   deleteFile: 'ta bort',
   confirmDelete: 'Ta bort den här filen?',
   fileName: 'Namn',
@@ -311,7 +310,8 @@ export const ui = {
   mailTestModelCost: '{cost} $/M',
   mailTestModelOk: 'Modellen är tillgänglig på AI-servern och sparades som standard.',
   mailTestModelMissing: 'Den här modellen finns inte på AI-servern.',
-  mailTestModelDown: 'AI-servern svarar inte. Kontrollera MAILCHECK_AI_URL eller OPENROUTER_API_KEY.',
+  mailTestModelDown:
+    'AI-servern svarar inte. Kontrollera MAILCHECK_AI_URL eller OPENROUTER_API_KEY.',
   mailTestProviderOllama: 'Leverantör: lokal Ollama-server (MAILCHECK_AI_URL).',
   mailTestProviderOpenRouter:
     'Leverantör: OpenRouter. Maskerade mejlutdrag lämnar det lokala nätverket.',
@@ -438,7 +438,8 @@ export const errors = {
   fallbackRequired: 'Ändringen kan inte godkännas utan en återställningstext.',
   supplierNotApproved:
     'Fjärrsupport kräver en godkänd leverantör med ett AVV-datum och ett sekretessdatum.',
-  backupRestoreRequired: 'Stängning kräver uppgift om huruvida säkerhetskopian faktiskt återställdes.',
+  backupRestoreRequired:
+    'Stängning kräver uppgift om huruvida säkerhetskopian faktiskt återställdes.',
   offboardingDueRequired: 'Offboarding kräver den sista arbetsdagen.',
   securityDowngrade: 'En säkerhetsincident förblir P1 om inte en motivering sänker den.',
   supervisorRequired: 'Det här beloppet kräver chefens e-post.',

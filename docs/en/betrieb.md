@@ -65,7 +65,7 @@ Documentation: `docs/cra/`. Seal service: `PPCSEAL_URL` (production `https://sea
 
 ## Version
 
-The state is in `version.md` in the project root. On the server that is `/opt/kmbhelp/version.md`. The release is named `V 0.4.42`: major, minor, patch. Every update on `kmbhelp` increases the patch and gets a section with date, commit and a summary in the same commit. The minor place increases only when Wolfgang says so explicitly. The major place increases only when the customer actually works with KMBHelp. The `version` in `package.json` is not a customer release.
+The state is in `version.md` in the project root. On the server that is `/opt/kmbhelp/version.md`. The release is named `V 0.4.43`: major, minor, patch. Every update on `kmbhelp` increases the patch and gets a section with date, commit and a summary in the same commit. The minor place increases only when Wolfgang says so explicitly. The major place increases only when the customer actually works with KMBHelp. The `version` in `package.json` is not a customer release.
 
 Secrets are in `/etc/kmbhelp/kmbhelp.env`, not in the repository. The file is not overwritten during an update. `pnpm db:migrate` reads the database URL from it if it is missing in `.env`. nginx and Apache under `/etc` likewise remain untouched. The placeholder `192.0.2.10` and an empty `SESSION_SECRET` survive an update.
 

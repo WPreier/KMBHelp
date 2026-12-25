@@ -67,13 +67,9 @@ describe('GET /api/health', () => {
     await app.ready();
     const response = await request(app.server).get('/__test/boom');
     expect(response.status).toBe(500);
-    expect(response.body).toEqual({
-      error: 'internal_error',
-      message: {
-        de: 'Die Anfrage konnte nicht verarbeitet werden.',
-        en: 'The request could not be processed.',
-      },
-    });
+    expect(response.body.error).toBe('internal_error');
+    expect(response.body.message.de).toBe('Die Anfrage konnte nicht verarbeitet werden.');
+    expect(response.body.message.en).toBe('The request could not be processed.');
     expect(JSON.stringify(response.body)).not.toContain('secret stack detail');
   });
 
@@ -83,6 +79,16 @@ describe('GET /api/health', () => {
     expect(response.status).toBe(404);
     expect(response.body.message.de).toContain('nicht');
     expect(response.body.message.en).toContain('does not exist');
+  });
+
+  it('keeps a long request header and rejects an oversized header', async () => {
+    const app = await start({ checkDatabase: async () => true });
+    const accepted = await request(app.server).get('/api/health').set('x-long', 'a'.repeat(4000));
+    expect(accepted.status).toBe(200);
+
+    const rejected = await request(app.server).get('/api/health').set('x-long', 'b'.repeat(20000));
+    expect(rejected.status).toBeGreaterThanOrEqual(400);
+    expect(rejected.status).not.toBe(200);
   });
 
   it('hides the employee list unless the API secret is presented', async () => {

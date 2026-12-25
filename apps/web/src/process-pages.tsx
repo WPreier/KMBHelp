@@ -1,6 +1,7 @@
 // Copyright 2026 KMB Steuerberatung & Partner GmbH
 // SPDX-License-Identifier: Apache-2.0
 
+import { localizedText, publicErrors } from '@kmbhelp/shared';
 import { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { postJson, RequestFailed } from './api.js';
@@ -66,7 +67,7 @@ export function ProcurementDecisionPage() {
   );
 }
 
-function errorText(error: unknown, lang: 'de' | 'en'): string {
-  if (error instanceof RequestFailed && error.text) return error.text[lang];
-  return lang === 'de' ? 'Die Eingabe ist ungültig.' : 'The input is invalid.';
+function errorText(error: unknown, lang: Parameters<typeof localizedText>[0]): string {
+  if (error instanceof RequestFailed && error.text) return localizedText(lang, error.text);
+  return localizedText(lang, publicErrors.invalidInput);
 }

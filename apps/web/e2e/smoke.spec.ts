@@ -70,13 +70,13 @@ test('files a ticket, hides the description, and switches language and theme', a
   });
 
   await page.goto('/');
-  await page.getByRole('button', { name: 'Deutsch' }).click();
+  await page.getByRole('combobox', { name: 'Language' }).selectOption('de');
   await expect(page.getByRole('button', { name: 'Ticket anlegen' })).toBeVisible();
-  await page.getByRole('button', { name: 'English' }).click();
+  await page.getByRole('combobox', { name: 'Language' }).selectOption('en');
   await expect(page.getByRole('button', { name: 'Create ticket' })).toBeVisible();
   await page.getByRole('button', { name: 'Dark' }).click();
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
-  await page.getByRole('button', { name: 'Deutsch' }).click();
+  await page.getByRole('combobox', { name: 'Language' }).selectOption('de');
   await page.getByLabel('Betreff').fill('Sichtbarer Betreff');
   await page.getByLabel('Beschreibung').fill(description);
   await page.getByRole('button', { name: 'Ticket anlegen' }).click();

@@ -1,6 +1,9 @@
 # Schwachstellenbewertungen (VEX-Vorstufe) für KMBHelp.
 # status: betroffen | nicht_betroffen | behoben | in_arbeit
 # Nach jeder Änderung: pnpm cra:evidence (und --seal bei gesetztem Mandanten).
+# Vulnerability assessments (VEX precursor) for KMBHelp.
+# status: betroffen | nicht_betroffen | behoben | in_arbeit
+# After every change: pnpm cra:evidence (and --seal when the tenant is set).
 
 [[bewertung]]
 id = "drizzle-orm-sqli"

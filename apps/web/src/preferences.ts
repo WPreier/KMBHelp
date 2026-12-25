@@ -4,6 +4,7 @@
 import {
   LANG_COOKIE,
   THEME_COOKIE,
+  isLang,
   readCookie,
   resolveLang,
   resolveTheme,
@@ -14,7 +15,11 @@ import {
 
 export function readClientPreferences(): { lang: Lang; theme: ThemeName } {
   return {
-    lang: resolveLang(readCookie(document.cookie, LANG_COOKIE), navigator.language),
+    lang: resolveLang(
+      readCookie(document.cookie, LANG_COOKIE),
+      navigator.language,
+      navigator.languages,
+    ),
     theme: resolveTheme(
       readCookie(document.cookie, THEME_COOKIE),
       window.matchMedia('(prefers-color-scheme: dark)').matches,
@@ -24,7 +29,7 @@ export function readClientPreferences(): { lang: Lang; theme: ThemeName } {
 
 export function writeClientPreference(name: string, value: string): void {
   document.cookie = serializePreferenceCookie(name, value, window.location.protocol === 'https:');
-  if (name === LANG_COOKIE && (value === 'de' || value === 'en')) {
+  if (name === LANG_COOKIE && isLang(value)) {
     document.documentElement.lang = value;
   }
   if (name === THEME_COOKIE && (value === 'light' || value === 'dark')) {

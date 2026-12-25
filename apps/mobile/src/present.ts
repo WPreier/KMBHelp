@@ -3,15 +3,16 @@
 
 import {
   isoDateToDisplay,
-  messages,
+  copyFor,
   type DashboardReport,
   type Lang,
   type PublicTicket,
   type SearchHit,
+  catalogLabel,
 } from '@kmbhelp/shared';
 
 export function formatAge(seconds: number, lang: Lang): string {
-  const copy = messages[lang];
+  const copy = copyFor(lang);
   const minutes = Math.max(0, Math.floor(seconds / 60));
   if (minutes < 60) return `${minutes} ${copy.minutes}`;
   const hours = Math.floor(minutes / 60);
@@ -20,7 +21,7 @@ export function formatAge(seconds: number, lang: Lang): string {
 }
 
 export function priorityLabel(priority: string, lang: Lang): string {
-  const copy = messages[lang];
+  const copy = copyFor(lang);
   if (priority === 'p1') return copy.priorityP1;
   if (priority === 'p2') return copy.priorityP2;
   if (priority === 'p3') return copy.priorityP3;
@@ -28,7 +29,7 @@ export function priorityLabel(priority: string, lang: Lang): string {
 }
 
 export function statusLabel(status: string, lang: Lang): string {
-  const copy = messages[lang];
+  const copy = copyFor(lang);
   if (status === 'open') return copy.statusOpen;
   if (status === 'in_progress') return copy.statusInProgress;
   if (status === 'waiting_approval') return copy.statusWaiting;
@@ -43,7 +44,7 @@ export function presentPublicRow(
   ticket: PublicTicket,
   lang: Lang,
 ): { number: number; subject: string; meta: string } {
-  const copy = messages[lang];
+  const copy = copyFor(lang);
   const due = ticket.dueOn ? isoDateToDisplay(ticket.dueOn) : copy.noDue;
   return {
     number: ticket.number,
@@ -54,13 +55,13 @@ export function presentPublicRow(
 
 export function presentSearchHit(hit: SearchHit, lang: Lang): { title: string; sentence: string } {
   return {
-    title: lang === 'de' ? hit.titleDe : hit.titleEn,
-    sentence: lang === 'de' ? hit.sentenceDe : hit.sentenceEn,
+    title: catalogLabel(lang, hit.titleDe, hit.titleEn),
+    sentence: catalogLabel(lang, hit.sentenceDe, hit.sentenceEn),
   };
 }
 
 export function presentDashboard(report: DashboardReport, lang: Lang): string[] {
-  const copy = messages[lang];
+  const copy = copyFor(lang);
   const lines = [
     `${copy.dashboardIncoming} ${report.incoming}`,
     `${copy.dashboardClosed} ${report.closed}`,

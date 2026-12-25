@@ -92,8 +92,7 @@ export const ui = {
   dropHint: 'Vedä ja pudota tähän tai valitse tiedosto',
   fileTypeRejected: 'Tiedostotyyppi ei ole sallittu',
   fileTooBig: 'Tiedosto on liian suuri',
-  fileContentRejected:
-    'Tiedoston sisältö ei vastaa päätettä. Tätä tiedostoa ei hyväksytä.',
+  fileContentRejected: 'Tiedoston sisältö ei vastaa päätettä. Tätä tiedostoa ei hyväksytä.',
   deleteFile: 'poista',
   confirmDelete: 'Poistetaanko tämä tiedosto?',
   fileName: 'Nimi',
@@ -234,8 +233,7 @@ export const ui = {
   passkeyAccepted: 'Passkey hyväksytty',
   passkeyRejected: 'Passkey väärin',
   noticesTitle: 'Ilmoitukset',
-  noticesLead:
-    'Vain paikallinen ylläpitäjä päättää, nostetaanko ilmoitus ja mikä luokka sillä on.',
+  noticesLead: 'Vain paikallinen ylläpitäjä päättää, nostetaanko ilmoitus ja mikä luokka sillä on.',
   configurationTitle: 'Asetukset',
   configurationExpand: 'Laajenna luokka',
   configurationCollapse: 'Supista luokka',
@@ -438,7 +436,8 @@ export const errors = {
   fallbackRequired: 'Muutosta ei voi hyväksyä ilman palautustekstiä.',
   supplierNotApproved:
     'Etätuki tarvitsee hyväksytyn toimittajan, jolla on AVV-päivämäärä ja salassapitopäivämäärä.',
-  backupRestoreRequired: 'Sulkeminen edellyttää tietoa siitä, palautettiinko varmuuskopio oikeasti.',
+  backupRestoreRequired:
+    'Sulkeminen edellyttää tietoa siitä, palautettiinko varmuuskopio oikeasti.',
   offboardingDueRequired: 'Offboarding tarvitsee viimeisen työpäivän.',
   securityDowngrade: 'Tietoturvapoikkeama pysyy P1-tasolla, ellei perustelu laske sitä.',
   supervisorRequired: 'Tämä summa tarvitsee esimiehen sähköpostin.',

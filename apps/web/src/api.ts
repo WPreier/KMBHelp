@@ -4,9 +4,9 @@
 import { readCookie, readPublicError } from '@kmbhelp/shared';
 
 export class RequestFailed extends Error {
-  readonly text: { de: string; en: string } | null;
+  readonly text: ({ de: string; en: string } & Record<string, string>) | null;
 
-  constructor(text: { de: string; en: string } | null) {
+  constructor(text: ({ de: string; en: string } & Record<string, string>) | null) {
     super('request failed');
     this.text = text;
   }
@@ -67,7 +67,9 @@ async function readResponse<T>(response: Response, parse: (value: unknown) => T)
   }
 }
 
-function gatewayError(status: number): { de: string; en: string } | null {
+function gatewayError(
+  status: number,
+): ({ de: string; en: string } & Record<string, string>) | null {
   if (status === 502 || status === 504) {
     return {
       de: 'Die Anfrage wurde vom Webserver abgebrochen (Zeitlimit). Für den KI-Mailtest braucht nginx proxy_read_timeout mindestens 360s unter location /api/.',

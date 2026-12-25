@@ -1,10 +1,10 @@
 # Version
 
-Current state: **V 0.4.42**
+Current state: **V 0.4.43**
 
 | | |
 |---|---|
-| Date | 24.12.2026 |
+| Date | 25.12.2026 |
 | Commit | this state, branch `main` |
 | Branch | `main` |
 | File on the server | `/opt/kmbhelp/version.md` |
@@ -19,11 +19,15 @@ The release is written `V 0.1.1`. The three places are major, minor and patch.
 | 4 | Minor | Only when Wolfgang says so explicitly. On 07.11.2026 minor 2, on 26.11.2026 minor 3, on 08.12.2026 minor 4. |
 | 41 | Patch | On every update that comes onto the server `kmbhelp`. The patch number continues and does not start again at 0. |
 
-An update is a commit that is deployed to `kmbhelp`. In the same commit the new section is in this file. The next change will be **V 0.4.43**. The minor place stays 4 until Wolfgang releases a further minor. The major place stays 0 until the customer works with it. The first major after that is named **V 1.0.0**.
+An update is a commit that is deployed to `kmbhelp`. In the same commit the new section is in this file. The next change will be **V 0.4.44**. The minor place stays 4 until Wolfgang releases a further minor. The major place stays 0 until the customer works with it. The first major after that is named **V 1.0.0**.
 
 Only this file is counted. The `version` in `package.json` stays `0.0.0` and is not a customer release.
 
 ## Changes
+
+### V 0.4.43 — 25.12.2026
+
+The UI speaks the living EU languages with more than one million native speakers, without Greek and Bulgarian. The header has a select list. Without a choice the client language applies, otherwise English. German documents stay; English versions sit beside them. The API returns the same error texts in these languages, with English as the fallback. The steps are in `docs/i18n.md` and `docs/en/i18n.md`.
 
 ### V 0.4.42 — 25.12.2026
 
