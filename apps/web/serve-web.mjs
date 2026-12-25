@@ -106,12 +106,11 @@ function acceptProxyPreface(socket, ready) {
   const onReadable = () => {
     const chunk = socket.read();
     if (chunk && chunk.length > 0) buffer = Buffer.concat([buffer, chunk]);
-    if (buffer.length > maxPrefaceBytes) {
-      finish({ kind: 'invalid' });
+    const preface = parseProxyPreface(buffer);
+    if (preface.kind === 'need-more') {
+      if (buffer.length > maxPrefaceBytes) finish({ kind: 'invalid' });
       return;
     }
-    const preface = parseProxyPreface(buffer);
-    if (preface.kind === 'need-more') return;
     finish(preface);
   };
   const onError = () => {
